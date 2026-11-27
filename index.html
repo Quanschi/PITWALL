@@ -6060,10 +6060,13 @@ async function openDiscordEventImport(){
         startChecks.push({ cb, date: d });
       });
       preview.appendChild(box);
-      // Pre-pick something the editor can hold: if all future starts don't fit, keep the first one.
+      // Pre-pick something the editor can hold: the future starts; if they don't fit
+      // (event already running, so today misses its early times) the whole plan -
+      // past slots just show greyed out; else only the first future start.
       if(chosenPlan().error){
         const firstOn = startChecks.find(c => c.cb.checked);
-        startChecks.forEach(c => { c.cb.checked = c === firstOn; });
+        startChecks.forEach(c => { c.cb.checked = true; });
+        if(chosenPlan().error) startChecks.forEach(c => { c.cb.checked = c === firstOn; });
       }
     }else{
       const p = document.createElement('p');
