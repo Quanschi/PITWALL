@@ -8233,7 +8233,7 @@ function renderStintPlan(team, ev){
     if(!myStintsOnly || isMyStint) wrap.appendChild(row);
   });
   if(refuel){
-    const parts = refuelStripEl();
+    const parts = refuelStripEl(team);
     parts.strip.classList.add('in-editor');
     wrap.appendChild(parts.strip);
     const sorted = stintWeights(team, raceMinutes);
@@ -8595,14 +8595,18 @@ function tireChangeSummary(s){
 // ---- Last stop: what has to be in the tank (L) / battery (% VE) for the
 // last stint = its laps x consumption + reserve laps, capped at a full
 // tank, rounded up. Worked out on every render from the stints' laps, so a
-// new Ist entry (which changes those laps) updates it right away. ----
-const REFUEL_RESERVE_KEY = 'pitwall.refuelReserveLaps';
-function refuelReserveLaps(){
-  try{
-    const raw = localStorage.getItem(REFUEL_RESERVE_KEY);
-    const v = Number(raw);
-    return raw !== null && [0, 1, 2].includes(v) ? v : 1;
-  }catch(e){ return 1; }
+// new Ist entry (which changes those laps) updates it right away. The
+// reserve is the team's (team_event_teams.refuel_reserve_laps, default 1),
+// the same for everyone. ----
+function refuelReserveLaps(team){
+  const v = Number(team && team.refuel_reserve_laps);
+  return [0, 1, 2].includes(v) && team.refuel_reserve_laps != null ? v : 1;
+}
+// Same rule as the other team data: the "Teamdaten ändern" right, as a member (or admin).
+function canChangeRefuelReserve(team){
+  if(currentProfile && currentProfile.is_admin) return true;
+  const meId = currentProfile && currentProfile.id;
+  return !!meId && !isTeamReadOnly(team) && can('teams_edit') && (team.team_event_members || []).some(m => m.user_id === meId);
 }
 function lastStopRefuel(team, stints, laps, game){
   const cons = Number(team.consumption_per_lap);
@@ -8612,7 +8616,7 @@ function lastStopRefuel(team, stints, laps, game){
   if(idx < 1) return null; // one stint only: no stop
   const fuel = game === 'acc' || team.resource_type === 'Fuel';
   const cap = fuel ? (Number(team.tank_liters) > 0 ? Number(team.tank_liters) : null) : 100;
-  const reserve = refuelReserveLaps();
+  const reserve = refuelReserveLaps(team);
   const raw = (laps[idx] + reserve) * cons;
   const target = Math.ceil((cap != null ? Math.min(cap, raw) : raw) - 1e-9); // no float noise (29.000…4 → 30)
   return {
@@ -8631,7 +8635,7 @@ function refuelBadgeEl(){
   b.className = 'sl-refuel-badge';
   return b;
 }
-function refuelStripEl(){
+function refuelStripEl(team){
   const strip = document.createElement('div');
   strip.className = 'sl-refuel';
   const text = document.createElement('span');
@@ -8646,10 +8650,17 @@ function refuelStripEl(){
     o.textContent = t;
     sel.appendChild(o);
   });
-  sel.addEventListener('change', () => {
-    try{ localStorage.setItem(REFUEL_RESERVE_KEY, sel.value); }catch(e){}
-    refreshRefuelViews();
-  });
+  if(canChangeRefuelReserve(team)){
+    sel.addEventListener('change', () => {
+      const v = Number(sel.value);
+      team.refuel_reserve_laps = v; // show it at once; the save reloads everyone's view
+      refreshRefuelViews();
+      updateTeamCalcInputs(team.id, { refuel_reserve_laps: v });
+    });
+  }else{
+    sel.disabled = true;
+    sel.title = 'Ändern darf, wer die Teamdaten ändern darf';
+  }
   lab.appendChild(sel);
   strip.append(text, lab);
   return { strip, text, sel };
@@ -9041,7 +9052,7 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
   });
   if(refuel){
     list.classList.add('has-refuel');
-    const parts = refuelStripEl();
+    const parts = refuelStripEl(team);
     list.appendChild(parts.strip);
     bindRefuel(parts, refuelBadge, () => lastStopRefuel(team, stints, laps, refuelGame),
       idx => startMs != null ? startMs + timeline[idx].from * 60000 : null);
@@ -10024,7 +10035,7 @@ function formatDayTab(d){
 // Shared between the main list and the single-event draft editor so the
 // two select() calls can't silently drift apart the way they already have
 // once this session.
-const TEAM_EVENT_TEAMS_COLUMNS = 'id,event_id,slot_time,name,car,created_by,est_lap_time_seconds,tank_liters,consumption_per_lap,resource_type,max_stint_minutes,stints_locked,dnf,dnf_at,lap_time_locked,quali_tyre_sets,durations_locked,recalc_locked,team_event_members(id,user_id,manual_name,note,leave_requested,profiles(username)),team_stints(id,position,user_id,spotter_id,duration_minutes,laps,laps_increased,driver_name,spotter_name,edited,tire_fl,tire_fr,tire_rl,tire_rr,tires_from_quali,remaining_minutes,ist_added,team_stint_comments(id,user_id,body,created_at,updated_at,profiles(username)),driver:profiles!user_id(username),spotter:profiles!spotter_id(username))';
+const TEAM_EVENT_TEAMS_COLUMNS = 'id,event_id,slot_time,name,car,created_by,est_lap_time_seconds,tank_liters,consumption_per_lap,resource_type,max_stint_minutes,refuel_reserve_laps,stints_locked,dnf,dnf_at,lap_time_locked,quali_tyre_sets,durations_locked,recalc_locked,team_event_members(id,user_id,manual_name,note,leave_requested,profiles(username)),team_stints(id,position,user_id,spotter_id,duration_minutes,laps,laps_increased,driver_name,spotter_name,edited,tire_fl,tire_fr,tire_rl,tire_rr,tires_from_quali,remaining_minutes,ist_added,team_stint_comments(id,user_id,body,created_at,updated_at,profiles(username)),driver:profiles!user_id(username),spotter:profiles!spotter_id(username))';
 
 // Every team query wants the same columns and the same order (teams by
 // creation, stints by position) - `filter` adds the event condition.
