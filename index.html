@@ -291,9 +291,7 @@ body{
 .sl-name.open{color:var(--muted);}
 .sl-name.colored{font-weight:600;}
 .sl-row.colored .sl-num, .sl-row.colored .sl-time{font-weight:700;}
-.sl.has-refuel .sl-row{grid-template-columns:38px 150px 54px minmax(130px,0.9fr) minmax(0,1fr) minmax(0,1fr) 84px;}
 .sl .sl-row.refuel-last, .stint-row.refuel-last{background:rgba(255,176,32,0.08);}
-.sl-refuel-badge{justify-self:end; align-self:center; margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700; color:#2A1A00; background:var(--amber); border-radius:999px; padding:2px 9px; white-space:nowrap;}
 .sl-refuel{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; padding:8px; border-bottom:1px solid var(--line); background:rgba(255,176,32,0.08); font-size:12.5px; color:var(--text);}
 .sl-refuel.in-editor{border:1px solid var(--line); border-radius:8px; margin:2px 0 8px;}
 .sl-refuel-head{color:var(--amber); font-weight:600;}
@@ -313,8 +311,6 @@ body{
   .sl-laps{grid-column:1 / 2;}
   .sl-tires{grid-column:2 / 3;}
   .sl-name{grid-column:1 / -1;}
-  .sl.has-refuel .sl-row{grid-template-columns:auto minmax(0,1fr);}
-  .sl-refuel-badge{grid-column:1 / -1; justify-self:start;}
   .sl-k{display:inline;}
   .dnf-overlay-mark{font-size:48px;}
 }
@@ -7955,7 +7951,6 @@ function renderStintPlan(team, ev){
   const timeline = stintTimeline(stints, raceMinutes);
   const refuelData = () => { const w = stintWeights(team, raceMinutes); return lastStopRefuel(team, w.stints, w.laps, ev.game); };
   const refuel = refuelData();
-  let refuelBadge = null;
   stints.forEach((stint, stintIdx) => {
     const stintStart = new Date(startMs + timeline[stintIdx].from * 60000);
     const stintEnd = new Date(startMs + timeline[stintIdx].to * 60000);
@@ -8224,11 +8219,7 @@ function renderStintPlan(team, ev){
       groupPeople.appendChild(driverText);
     }
 
-    if(refuel && stint.id === refuel.stintId){
-      row.classList.add('refuel-last');
-      refuelBadge = refuelBadgeEl();
-      row.appendChild(refuelBadge);
-    }
+    if(refuel && stint.id === refuel.stintId) row.classList.add('refuel-last');
     const isMyStint = currentProfile && (stint.user_id === currentProfile.id || stint.spotter_id === currentProfile.id);
     if(!myStintsOnly || isMyStint) wrap.appendChild(row);
   });
@@ -8237,7 +8228,7 @@ function renderStintPlan(team, ev){
     parts.strip.classList.add('in-editor');
     wrap.appendChild(parts.strip);
     const sorted = stintWeights(team, raceMinutes);
-    bindRefuel(parts, refuelBadge, refuelData, idx => startMs + sorted.timeline[idx].from * 60000);
+    bindRefuel(parts, null, refuelData, idx => startMs + sorted.timeline[idx].from * 60000);
   }
 
   if(canEdit){
@@ -8630,11 +8621,6 @@ const refuelViews = new Set();
 function refreshRefuelViews(){
   refuelViews.forEach(fn => { if(!fn()) refuelViews.delete(fn); });
 }
-function refuelBadgeEl(){
-  const b = document.createElement('span');
-  b.className = 'sl-refuel-badge';
-  return b;
-}
 function refuelStripEl(team){
   const strip = document.createElement('div');
   strip.className = 'sl-refuel';
@@ -8966,7 +8952,6 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
   const dnfInfo = teamDnfInfo(team, startMs, raceMinutes);
   const refuelGame = shareMeta && shareMeta.game;
   const refuel = lastStopRefuel(team, stints, laps, refuelGame);
-  let refuelBadge = null;
   let dstFirst = null;
   const dstStints = [];
   stints.forEach((s, i) => {
@@ -9043,18 +9028,13 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     row.appendChild(tireEl);
     row.appendChild(nameEl('Fahrer', driver, driverColor));
     row.appendChild(nameEl('Spotter', spotter, spotterColor));
-    if(refuel && i === refuel.idx){
-      row.classList.add('refuel-last');
-      refuelBadge = refuelBadgeEl();
-      row.appendChild(refuelBadge);
-    }
+    if(refuel && i === refuel.idx) row.classList.add('refuel-last');
     list.appendChild(row);
   });
   if(refuel){
-    list.classList.add('has-refuel');
     const parts = refuelStripEl(team);
     list.appendChild(parts.strip);
-    bindRefuel(parts, refuelBadge, () => lastStopRefuel(team, stints, laps, refuelGame),
+    bindRefuel(parts, null, () => lastStopRefuel(team, stints, laps, refuelGame),
       idx => startMs != null ? startMs + timeline[idx].from * 60000 : null);
   }
   stripeStintRows(list);
