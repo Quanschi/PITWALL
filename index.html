@@ -291,6 +291,15 @@ body{
 .sl-name.open{color:var(--muted);}
 .sl-name.colored{font-weight:600;}
 .sl-row.colored .sl-num, .sl-row.colored .sl-time{font-weight:700;}
+.sl.has-refuel .sl-row{grid-template-columns:38px 150px 54px minmax(130px,0.9fr) minmax(0,1fr) minmax(0,1fr) 84px;}
+.sl .sl-row.refuel-last, .stint-row.refuel-last{background:rgba(255,176,32,0.08);}
+.sl-refuel-badge{justify-self:end; align-self:center; margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700; color:#2A1A00; background:var(--amber); border-radius:999px; padding:2px 9px; white-space:nowrap;}
+.sl-refuel{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; padding:8px; border-bottom:1px solid var(--line); background:rgba(255,176,32,0.08); font-size:12.5px; color:var(--text);}
+.sl-refuel.in-editor{border:1px solid var(--line); border-radius:8px; margin:2px 0 8px;}
+.sl-refuel-head{color:var(--amber); font-weight:600;}
+.sl-refuel-value{color:var(--amber); font-family:'JetBrains Mono',monospace;}
+.sl-refuel-reserve{display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px;}
+.sl-refuel-reserve select{height:30px; border-radius:6px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); font-size:12.5px; padding:0 6px;}
 .sl-k{display:none; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.5px; text-transform:uppercase; color:var(--muted); margin-right:6px;}
 @media(max-width:640px){
   .ns-hero{padding:18px; gap:18px;}
@@ -304,6 +313,8 @@ body{
   .sl-laps{grid-column:1 / 2;}
   .sl-tires{grid-column:2 / 3;}
   .sl-name{grid-column:1 / -1;}
+  .sl.has-refuel .sl-row{grid-template-columns:auto minmax(0,1fr);}
+  .sl-refuel-badge{grid-column:1 / -1; justify-self:start;}
   .sl-k{display:inline;}
   .dnf-overlay-mark{font-size:48px;}
 }
@@ -7942,6 +7953,9 @@ function renderStintPlan(team, ev){
   }
 
   const timeline = stintTimeline(stints, raceMinutes);
+  const refuelData = () => { const w = stintWeights(team, raceMinutes); return lastStopRefuel(team, w.stints, w.laps, ev.game); };
+  const refuel = refuelData();
+  let refuelBadge = null;
   stints.forEach((stint, stintIdx) => {
     const stintStart = new Date(startMs + timeline[stintIdx].from * 60000);
     const stintEnd = new Date(startMs + timeline[stintIdx].to * 60000);
@@ -8210,9 +8224,21 @@ function renderStintPlan(team, ev){
       groupPeople.appendChild(driverText);
     }
 
+    if(refuel && stint.id === refuel.stintId){
+      row.classList.add('refuel-last');
+      refuelBadge = refuelBadgeEl();
+      row.appendChild(refuelBadge);
+    }
     const isMyStint = currentProfile && (stint.user_id === currentProfile.id || stint.spotter_id === currentProfile.id);
     if(!myStintsOnly || isMyStint) wrap.appendChild(row);
   });
+  if(refuel){
+    const parts = refuelStripEl();
+    parts.strip.classList.add('in-editor');
+    wrap.appendChild(parts.strip);
+    const sorted = stintWeights(team, raceMinutes);
+    bindRefuel(parts, refuelBadge, refuelData, idx => startMs + sorted.timeline[idx].from * 60000);
+  }
 
   if(canEdit){
     const addBtn = document.createElement('button');
@@ -8566,6 +8592,100 @@ function tireChangeSummary(s){
   return s.tires_from_quali && countedTires(s) > 0 ? `${text} (Quali)` : text;
 }
 
+// ---- Last stop: what has to be in the tank (L) / battery (% VE) for the
+// last stint = its laps x consumption + reserve laps, capped at a full
+// tank, rounded up. Worked out on every render from the stints' laps, so a
+// new Ist entry (which changes those laps) updates it right away. ----
+const REFUEL_RESERVE_KEY = 'pitwall.refuelReserveLaps';
+function refuelReserveLaps(){
+  try{
+    const raw = localStorage.getItem(REFUEL_RESERVE_KEY);
+    const v = Number(raw);
+    return raw !== null && [0, 1, 2].includes(v) ? v : 1;
+  }catch(e){ return 1; }
+}
+function lastStopRefuel(team, stints, laps, game){
+  const cons = Number(team.consumption_per_lap);
+  if(!(cons > 0)) return null;
+  let idx = -1;
+  laps.forEach((l, i) => { if(l > 0) idx = i; });
+  if(idx < 1) return null; // one stint only: no stop
+  const fuel = game === 'acc' || team.resource_type === 'Fuel';
+  const cap = fuel ? (Number(team.tank_liters) > 0 ? Number(team.tank_liters) : null) : 100;
+  const reserve = refuelReserveLaps();
+  const raw = (laps[idx] + reserve) * cons;
+  const target = Math.ceil((cap != null ? Math.min(cap, raw) : raw) - 1e-9); // no float noise (29.000…4 → 30)
+  return {
+    idx, stintId: stints[idx].id, laps: laps[idx], cons, reserve, target, fuel,
+    full: cap != null && raw >= cap,
+    label: fuel ? `${target} L` : `${target} % VE`,
+  };
+}
+// Strips/badges on the page, so changing the reserve updates them all at once.
+const refuelViews = new Set();
+function refreshRefuelViews(){
+  refuelViews.forEach(fn => { if(!fn()) refuelViews.delete(fn); });
+}
+function refuelBadgeEl(){
+  const b = document.createElement('span');
+  b.className = 'sl-refuel-badge';
+  return b;
+}
+function refuelStripEl(){
+  const strip = document.createElement('div');
+  strip.className = 'sl-refuel';
+  const text = document.createElement('span');
+  text.className = 'sl-refuel-text';
+  const lab = document.createElement('label');
+  lab.className = 'sl-refuel-reserve';
+  lab.textContent = 'Reserve ';
+  const sel = document.createElement('select');
+  [[0, 'keine'], [1, '1 Runde'], [2, '2 Runden']].forEach(([v, t]) => {
+    const o = document.createElement('option');
+    o.value = String(v);
+    o.textContent = t;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', () => {
+    try{ localStorage.setItem(REFUEL_RESERVE_KEY, sel.value); }catch(e){}
+    refreshRefuelViews();
+  });
+  lab.appendChild(sel);
+  strip.append(text, lab);
+  return { strip, text, sel };
+}
+// Wires a strip (+ the badge on the last stint's row) to the live numbers.
+// getInfo() is re-run on every refresh; returns false once off the page.
+function bindRefuel(parts, badge, getInfo, stopMsOf){
+  // First paint happens before the strip is on the page; later refreshes
+  // drop it once it is gone (re-renders build a fresh one).
+  const paint = (first) => {
+    if(!first && !parts.strip.isConnected) return false;
+    const info = getInfo();
+    parts.strip.hidden = !info;
+    if(badge) badge.hidden = !info;
+    if(!info) return true;
+    const num = v => String(Math.round(v * 10) / 10).replace('.', ',');
+    const stopMs = stopMsOf ? stopMsOf(info.idx) : null;
+    parts.text.textContent = '';
+    const head = document.createElement('b');
+    head.className = 'sl-refuel-head';
+    head.textContent = `Letzter Stopp${stopMs != null ? ` ~${formatClock(stopMs)}` : ''}:`;
+    const value = document.createElement('b');
+    value.className = 'sl-refuel-value';
+    value.textContent = info.label;
+    parts.text.append(head, document.createTextNode(
+      ` ${info.laps} Runden × ${num(info.cons)} ${info.fuel ? 'L' : '%'}`
+      + (info.reserve ? ` + ${info.reserve} Runde${info.reserve > 1 ? 'n' : ''} Reserve` : '') + ' = '), value);
+    if(info.full) parts.text.appendChild(document.createTextNode(' (voll)'));
+    parts.sel.value = String(info.reserve);
+    if(badge) badge.textContent = info.label;
+    return true;
+  };
+  paint(true);
+  refuelViews.add(() => paint(false));
+}
+
 // Read-only stint list, shared by the "Dein nächstes Event" tile and the
 // team cards: one row per stint with its time, driver and spotter, each
 // in that person's team color (you: always --mine).
@@ -8833,6 +8953,9 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
   list.dataset.teamId = team.id;
   list.innerHTML = '<div class="sl-row sl-head"><span>Stint</span><span>Zeit</span><span>Runden</span><span>Reifen</span><span>Fahrer</span><span>Spotter</span></div>';
   const dnfInfo = teamDnfInfo(team, startMs, raceMinutes);
+  const refuelGame = shareMeta && shareMeta.game;
+  const refuel = lastStopRefuel(team, stints, laps, refuelGame);
+  let refuelBadge = null;
   let dstFirst = null;
   const dstStints = [];
   stints.forEach((s, i) => {
@@ -8909,8 +9032,20 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     row.appendChild(tireEl);
     row.appendChild(nameEl('Fahrer', driver, driverColor));
     row.appendChild(nameEl('Spotter', spotter, spotterColor));
+    if(refuel && i === refuel.idx){
+      row.classList.add('refuel-last');
+      refuelBadge = refuelBadgeEl();
+      row.appendChild(refuelBadge);
+    }
     list.appendChild(row);
   });
+  if(refuel){
+    list.classList.add('has-refuel');
+    const parts = refuelStripEl();
+    list.appendChild(parts.strip);
+    bindRefuel(parts, refuelBadge, () => lastStopRefuel(team, stints, laps, refuelGame),
+      idx => startMs != null ? startMs + timeline[idx].from * 60000 : null);
+  }
   stripeStintRows(list);
   if(dstFirst) wrap.appendChild(dstBannerEl(dstFirst, dstStints));
   wrap.appendChild(list);
@@ -9061,7 +9196,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
     }
     info.appendChild(membersEl);
     // The read-only list steps aside while the full editor is open below.
-    const stintOverview = ((iAmIn || t._eventDone) && teOpenStintPlan[t.id]) ? null : renderStintOverview(t, new Date(slotIso).getTime() + preRaceMinutes(ev) * 60000, ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(t, number) });
+    const stintOverview = ((iAmIn || t._eventDone) && teOpenStintPlan[t.id]) ? null : renderStintOverview(t, new Date(slotIso).getTime() + preRaceMinutes(ev) * 60000, ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(t, number), game: ev.game });
     if(stintOverview) info.appendChild(stintOverview);
     row.appendChild(info);
 
@@ -10408,7 +10543,7 @@ function renderNextStartHero(info){
   hero.appendChild(top);
 
   // Full width below: every stint's time, laps, tires, driver and spotter.
-  const overview = renderStintOverview(team, start, ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(team, teamNumber) });
+  const overview = renderStintOverview(team, start, ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(team, teamNumber), game: ev.game });
   if(overview){
     hero.appendChild(overview);
   }else{
