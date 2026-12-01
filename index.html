@@ -1627,6 +1627,9 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   transition:all .2s var(--ease);
 }
 .account-profile-btn:hover{border-color:var(--muted);}
+/* Admin: open Discord/racecontrol alerts - visible before opening the menu. */
+.account-profile-btn.has-alerts{position:relative; border-color:var(--amber); box-shadow:0 0 0 2px rgba(255,176,32,0.25);}
+.account-profile-btn.has-alerts::after{content:attr(data-alerts); position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; padding:0 5px; box-sizing:border-box; border-radius:999px; background:var(--amber); color:#2A1A00; font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid var(--carbon);}
 .account-avatar, .account-avatar-fallback{
   width:26px;
   height:26px;
@@ -4488,6 +4491,10 @@ async function loadSyncAlerts(){
   }
   btn.hidden = !syncAlerts.length;
   document.getElementById('account-alerts-count').textContent = String(syncAlerts.length);
+  const profileBtn = document.getElementById('account-profile-btn');
+  profileBtn.classList.toggle('has-alerts', syncAlerts.length > 0);
+  profileBtn.dataset.alerts = String(syncAlerts.length);
+  profileBtn.title = syncAlerts.length ? `${syncAlerts.length} Abgleich-Hinweis${syncAlerts.length === 1 ? '' : 'e'}` : '';
 }
 document.getElementById('account-alerts-btn').addEventListener('click', () => {
   document.getElementById('account-dropdown').hidden = true;
