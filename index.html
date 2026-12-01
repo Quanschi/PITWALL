@@ -446,7 +446,7 @@ body{
   letter-spacing:0.5px;
   margin-bottom:2px;
 }
-.schedule-meta{font-size:14.5px;color:var(--muted);margin-bottom:12px;}
+.schedule-meta{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:14.5px; color:var(--muted); margin-bottom:10px;}
 .class-badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;}
 .class-badge{
   font-family:'JetBrains Mono',monospace;
@@ -467,18 +467,6 @@ body{
   border-radius:20px;
   color:#fff;
   white-space:nowrap;
-}
-.schedule-times-label{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  gap:10px;
-  font-family:'JetBrains Mono',monospace;
-  font-size:11.5px;
-  letter-spacing:1.5px;
-  text-transform:uppercase;
-  color:var(--muted);
-  margin-bottom:8px;
 }
 .schedule-countdown{
   font-family:'JetBrains Mono',monospace;
@@ -3464,17 +3452,13 @@ function buildScheduleCard(card, now, colorByClassName, opts){
     const metaParts = [];
     if(card.race_duration_minutes) metaParts.push(`${card.race_duration_minutes} Min`);
     if(card.seasonLabel) metaParts.push(card.seasonLabel);
+    // Duration and the countdown to the next start share one row (times are
+    // always shown in the viewer's own time zone - no label needed).
     const meta = document.createElement('div');
     meta.className = 'schedule-meta';
-    meta.textContent = metaParts.join(' · ');
-
-    const timesLabel = document.createElement('div');
-    timesLabel.className = 'schedule-times-label';
-    const timesLabelText = document.createElement('span');
-    timesLabelText.textContent = card.timesUnknown
-      ? 'Termin'
-      : (card.type === 'daily' ? 'Heute · deine Zeitzone' : 'Termine · deine Zeitzone');
-    timesLabel.appendChild(timesLabelText);
+    const metaText = document.createElement('span');
+    metaText.textContent = metaParts.join(' · ');
+    meta.appendChild(metaText);
 
     const nextTime = card.times.find(t => t.getTime() >= now);
     if(nextTime){
@@ -3482,7 +3466,7 @@ function buildScheduleCard(card, now, colorByClassName, opts){
       countdown.className = 'schedule-countdown';
       countdown.dataset.target = nextTime.getTime();
       countdown.textContent = formatCountdown(nextTime.getTime() - now);
-      timesLabel.appendChild(countdown);
+      meta.appendChild(countdown);
     }
 
     let times;
@@ -3539,8 +3523,7 @@ function buildScheduleCard(card, now, colorByClassName, opts){
     if(location.textContent) el.appendChild(location);
     el.appendChild(series);
     if(classBadges) el.appendChild(classBadges);
-    el.appendChild(meta);
-    el.appendChild(timesLabel);
+    if(metaText.textContent || nextTime) el.appendChild(meta);
     el.appendChild(toggle);
     el.appendChild(expandBlock);
 
