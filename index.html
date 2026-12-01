@@ -1781,17 +1781,8 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .schedule-offline{display:flex; flex-direction:column; gap:6px; margin:8px 0; padding:22px 20px; border:1px solid var(--line); border-radius:14px; background:var(--panel); color:var(--muted); font-size:14px; line-height:1.5;}
 .schedule-offline[hidden]{display:none;}
 .schedule-offline b{font-family:'Rajdhani',sans-serif; font-size:20px; color:var(--text);}
-.dc-import{display:flex; flex-direction:column; gap:12px;}
-.dc-import-text{width:100%; box-sizing:border-box; min-height:140px; resize:vertical; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.45;}
-.dc-import-preview{display:flex; flex-direction:column; gap:8px; max-height:44vh; overflow-y:auto;}
-.dc-import-row{border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--panel-2);}
-.dc-import-name{font-weight:600; font-size:13.5px; color:var(--text); display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
-.dc-import-meta{font-size:12px; color:var(--muted); margin-top:3px; line-height:1.4;}
-.dc-import-team{display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12.5px; color:var(--text); cursor:pointer;}
-.dc-import-warn{margin:0; font-size:12.5px; color:var(--amber);}
-.dc-import-starts{display:flex; flex-direction:column; gap:2px;}
 .account-dropdown-item.admin{color:var(--amber); font-weight:600; display:flex; align-items:center; gap:8px;}
-.account-alerts-count{min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--amber); color:#2A1A00; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center;}
+.account-dropdown-item.admin .account-alerts-count{min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--amber); color:#2A1A00; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center;}
 .sync-alert{padding:10px 0; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:3px; font-size:13px;}
 .sync-alert small{color:var(--muted); font-size:11.5px;}
 .account-dropdown-item.admin span{margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.8px; color:#C9A25A;}
@@ -1863,6 +1854,23 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .dv-right-tag.own{color:var(--amber);}
 .dv-ui-only{font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:0.5px; padding:2px 6px; border-radius:4px; border:1px solid #3A404B; color:var(--muted); font-weight:500;}
 .pitwall-modal-btn.dv-link-btn{border:none; background:transparent; text-decoration:underline; margin-right:auto; text-transform:none; font-family:'Inter',sans-serif;}
+/* Rolle & Rechte: phones keep the compact dialog; on a PC it gets room -
+   wider, larger type, rights in two columns. */
+@media (min-width:900px){
+  .pitwall-modal.dv-rights{max-width:920px; padding:30px 32px;}
+  .dv-rights .pitwall-modal-title{font-size:24px;}
+  .dv-rights .dv-dialog-body{gap:18px;}
+  .dv-rights .dv-right-tabs .filter-pill{height:40px; padding:0 16px; font-size:12.5px;}
+  .dv-rights .dv-right-list{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;}
+  .dv-rights .dv-right-head{grid-column:1 / -1; font-size:11.5px; padding-top:10px;}
+  .dv-rights .dv-right-row{min-height:64px; padding:10px 16px;}
+  .dv-rights .dv-right-row.tabrow{grid-column:1 / -1;}
+  .dv-rights .dv-right-name{font-size:15px;}
+  .dv-rights .dv-right-note{font-size:12.5px;}
+  .dv-rights .dv-right-tag{font-size:11px;}
+  .dv-rights .dv-admin-row{min-height:64px; padding:10px 18px;}
+  .dv-rights .te-move-k{font-size:11.5px;}
+}
 .dv-dialog .pitwall-modal-actions{flex-wrap:wrap;}
 .dv-gr-table{border:1px solid var(--line); border-radius:14px; background:var(--panel); overflow:hidden; margin-top:14px;}
 .dv-gr-row{display:grid; grid-template-columns:minmax(0,1fr) repeat(var(--dv-gr-cols), 110px); gap:0 12px; align-items:center; padding:10px 16px; border-top:1px solid var(--line);}
@@ -1905,7 +1913,6 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .dv-stats{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px;}
 .dv-stats div{display:flex; flex-direction:column; gap:3px; font-size:14px;}
 .dv-code-actions{display:flex; flex-wrap:wrap; gap:8px; border-top:1px solid var(--line); padding-top:12px;}
-.dc-import-preview select{height:42px; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:0 10px;}
 .pitwall-modal-btn{
   font-family:'JetBrains Mono',monospace;
   font-size:12.5px;
@@ -2253,7 +2260,6 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
               <button type="button" class="filter-pill active" data-game="lmu">LMU</button>
               <button type="button" class="filter-pill" data-game="acc">ACC</button>
             </div>
-            <button type="button" class="ec-ghost-btn" id="te-discord-btn">Aus Discord-Post</button>
             <button type="button" class="ec-ghost-btn" id="te-editor-close-btn">Später weiter bearbeiten</button>
           </div>
         </header>
@@ -2743,8 +2749,8 @@ async function fetchScheduleCards(type, difficulty){
   await Promise.all([type === 'daily' ? ensureDailyRacesFresh() : null, ensureDiscordFresh()]);
   const currentWeekKey = toWeekKey(mostRecentTuesdayUtc(new Date()));
   let q = pitwallClient.from('lmu_schedule').select(OWN_SCHEDULE_COLUMNS).eq('type', type);
-  // Special events have no tier - they stay visible under every filter.
-  if(difficulty !== 'all' && type !== 'special') q = q.eq('tier_name', difficulty);
+  // Weekly races and special events have no tier - they stay visible under every filter.
+  if(difficulty !== 'all' && type === 'daily') q = q.eq('tier_name', difficulty);
   if(type === 'special'){
     const since = new Date(currentWeekKey + 'T00:00:00Z');
     since.setUTCDate(since.getUTCDate() - 21);
@@ -2834,204 +2840,8 @@ async function fetchScheduleCards(type, difficulty){
   return usable;
 }
 
-// ---- LMU Discord posts -> special events (Team Event editor, "Aus
-// Discord-Post"), plus the lmu_schedule row shape the Schedule tab reads
-// (daily races come from racecontrol.gg via the rc-schedule-sync function). ----
-const DC_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-const DC_DAYS = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
-// Discord emoji <:RookieDriver:123> -> "Rookie"; markdown stars/underscores off.
-function dcClean(s){
-  return String(s || '').replace(/<a?:([A-Za-z]+?)(?:Driver)?:\d+>/g, '$1').replace(/\*\*|__/g, '').replace(/\s+/g, ' ').trim();
-}
-function dcNum(re, s){ const m = String(s || '').match(re); return m ? Number(m[1]) : null; }
+// Name -> slug, for matching LMU's series names (Discord vs racecontrol).
 function dcSlug(s){ return foldAccents(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60); }
-// "Bahrain (Outer)" -> ['Bahrain', 'Outer']
-function dcTrack(part){
-  const m = String(part || '').match(/^(.+?)\s*\(([^)]+)\)\s*$/);
-  return m ? [m[1].trim(), m[2].trim()] : [String(part || '').trim() || null, null];
-}
-function dcClasses(text){
-  const t = String(text || ''), out = [];
-  const add = c => { if(!out.includes(c)) out.push(c); };
-  if(/hypercar/i.test(t)) add('Hypercar');
-  for(const m of t.matchAll(/LMP2(\s*\((ELMS|WEC)\))?/gi)) add(m[2] && m[2].toUpperCase() === 'ELMS' ? 'LMP2_ELMS' : 'LMP2');
-  if(/LMP3/i.test(t)) add('LMP3');
-  if(/LMGT3/i.test(t)) add('LMGT3');
-  if(/\b(LM)?GTE\b/i.test(t)) add('GTE');
-  return out;
-}
-function dcSetup(text){ return /fixed setup/i.test(text) ? 'Fixed' : /open setup/i.test(text) ? 'Open' : null; }
-function dcWarmers(text){ return /no tyre warmers|tyre warmers disabled/i.test(text) ? false : /tyre warmers enabled/i.test(text) ? true : null; }
-// Start times of a special event, in any of the forms LMU posts them:
-//   "Fri, Sat, Sun @ 0200 0900 1200 1700 2200"  (every day at every time)
-//   "Fri 23rd @ 1100, Sat 24th @ 1330"           (each day its own time)
-//   "Monday every 3h from midnight UTC", "Tue Wed @ every 2h from 0100 UTC"
-// Weekdays mean the Mon-Sun week that contains `monday`.
-function dcStarts(spec, monday){
-  const str = String(spec || '');
-  const dayOf = name => DC_DAYS[name.slice(0, 3).toLowerCase()];
-  const dateFor = name => {
-    const d = new Date(monday);
-    d.setUTCDate(d.getUTCDate() + (dayOf(name) + 6) % 7);
-    return d;
-  };
-  const dayNames = s => s.match(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?/gi) || [];
-  const out = [];
-  const every = str.match(/^(.*?)every\s+(\d+)\s*h[a-z]*(?:\s+from\s+(midnight|\d{1,2}:?\d{2}))?/i);
-  if(every){
-    const step = Number(every[2]) * 60;
-    let first = 0;
-    if(every[3] && !/midnight/i.test(every[3])){
-      const t = every[3].replace(':', '').padStart(4, '0');
-      first = Number(t.slice(0, 2)) * 60 + Number(t.slice(2));
-    }
-    dayNames(every[1]).forEach(n => {
-      for(let m = first; m < 1440 && step > 0; m += step){
-        const d = dateFor(n);
-        d.setUTCMinutes(m);
-        out.push(d);
-      }
-    });
-    return out;
-  }
-  const pairs = [...str.matchAll(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s*(\d{1,2})(?:st|nd|rd|th)\s*@\s*(\d{1,2}):?(\d{2})/gi)];
-  if(pairs.length){
-    pairs.forEach(m => {
-      let day = dateFor(m[1]);
-      // The day of month wins over the weekday guess (posts can reach into the next week).
-      for(let off = -7; off <= 13; off++){
-        const c = new Date(monday);
-        c.setUTCDate(c.getUTCDate() + off);
-        if(c.getUTCDate() === Number(m[2]) && c.getUTCDay() === dayOf(m[1])){ day = c; break; }
-      }
-      day.setUTCHours(Number(m[3]), Number(m[4]), 0, 0);
-      out.push(day);
-    });
-    return out;
-  }
-  const at = str.split('@');
-  if(at.length === 2){
-    const times = [...at[1].matchAll(/\b(\d{1,2}):?(\d{2})\b/g)].filter(t => Number(t[1]) < 24 && Number(t[2]) < 60);
-    dayNames(at[0]).forEach(n => times.forEach(t => {
-      const d = dateFor(n);
-      d.setUTCHours(Number(t[1]), Number(t[2]), 0, 0);
-      out.push(d);
-    }));
-  }
-  return out;
-}
-function dcMondayOf(date){
-  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-  d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
-  return d;
-}
-function dcBaseRow(){
-  return {
-    tier_name: null, track_name: null, track_config: null, car_classes: null, race_duration_minutes: null,
-    every_minutes: null, offset_minutes: 0, race_days: null, times_utc: null, starts_utc: null, setup: null, tyre_warmers: null,
-    tyre_allowance: null, quali_tyres: false, driver_swap_enabled: false, sr_requirement: null,
-    requirements: null, qualifying_info: null, race_info: null,
-  };
-}
-function dcRaceFields(body){
-  const parts = body.split(',').map(p => p.trim());
-  const [track_name, track_config] = dcTrack(parts[0]);
-  return {
-    track_name, track_config,
-    car_classes: dcClasses(parts.slice(1).join(',')),
-    race_duration_minutes: dcNum(/(\d+)\s*m races/i, body),
-    setup: dcSetup(body), tyre_warmers: dcWarmers(body),
-    tyre_allowance: dcNum(/tyres:\s*(\d+)/i, body),
-    quali_tyres: /\(q\s*\+\s*r\)/i.test(body),
-  };
-}
-function dcSrFrom(req){ const m = String(req || '').match(/SR\s+([A-D]\d?)\b/i); return m ? m[1].toUpperCase() : null; }
-
-// Special events out of whatever was pasted from LMU's Discord: one or more
-// week posts ("Daily Race Schedule from: 10th November 2026" ... "Special
-// Events (Team)" ...) and/or a single event post ("24 Hours of Le Mans",
-// "[requirements]", body line, times). Works with and without the Discord
-// markdown (## ** __); daily and weekly races are skipped.
-function parseDiscordPost(text){
-  const rows = [];
-  const warnings = [];
-  let monday = dcMondayOf(new Date());
-  let section = 'none';
-  let ev = null;
-  let pendingTitle = null, pendingReq = null;
-
-  const finish = () => {
-    if(!ev) return;
-    const base = Object.assign(dcBaseRow(), ev.fields, {
-      type: 'special', driver_swap_enabled: true, series_name: ev.name,
-      requirements: ev.requirements, sr_requirement: dcSrFrom(ev.requirements),
-      qualifying_info: ev.quali, race_info: ev.race,
-    });
-    const iso = list => list.slice().sort((a, b) => a - b).map(d => d.toISOString());
-    if(ev.variants.length){
-      ev.variants.forEach(v => rows.push(Object.assign({}, base, {
-        series_id: `dc-special-${dcSlug(ev.name)}-${dcSlug(v.label)}`,
-        series_name: `${ev.name} – ${v.label}`,
-        starts_utc: iso(v.starts),
-      })));
-    }else{
-      const starts = ev.stamps.length ? ev.stamps : ev.starts;
-      rows.push(Object.assign({}, base, { series_id: `dc-special-${dcSlug(ev.name)}`, starts_utc: starts.length ? iso(starts) : null }));
-      if(!starts.length) warnings.push(`„${ev.name}“: keine Startzeiten gefunden`);
-    }
-    ev = null;
-  };
-  const startEvent = (name, requirements, body) => {
-    finish();
-    ev = { name: dcClean(name).replace(/:$/, ''), requirements: requirements ? dcClean(requirements) : null,
-      fields: dcRaceFields(dcClean(body)), starts: [], stamps: [], variants: [], quali: null, race: null, monday };
-    pendingTitle = pendingReq = null;
-  };
-
-  for(const raw of String(text || '').split(/\r?\n/)){
-    const line = dcClean(raw.replace(/^\s*#{1,3}\s*/, ''));
-    if(!line) continue;
-    const from = line.match(/Schedule from:?\s*(\d{1,2})[a-z]*\s+([A-Za-z]+)\s+(\d{4})/i);
-    if(from){
-      finish();
-      const month = DC_MONTHS.indexOf(from[2].toLowerCase());
-      if(month >= 0) monday = dcMondayOf(new Date(Date.UTC(Number(from[3]), month, Number(from[1]))));
-      section = 'daily';
-      continue;
-    }
-    if(/^special events?\b/i.test(line)){ finish(); section = 'special'; continue; }
-    if(/^weekly races?\b/i.test(line)){ finish(); section = 'weekly'; continue; }
-    if(/^(beginner|intermediate|advanced)\b/i.test(line)){ finish(); section = 'daily'; continue; }
-    // Discord's author line between pasted posts ("Name … — 05.11.2026 18:20")
-    if(/\s[—-]\s\d{1,2}\.\d{1,2}\.\d{2,4}\s+\d{1,2}:\d{2}\s*$/.test(line)){ finish(); section = 'none'; continue; }
-
-    const named = line.match(/^(.+?)\s*(?:\[(.*)\])?\s*:\s*(.*\b\d+\s*m races\b.*)$/i);
-    if(named && section === 'special'){ startEvent(named[1], named[2], named[3]); continue; }
-    if(section === 'special' || section === 'none'){
-      if(ev){
-        const times = line.match(/^UTC\s+Days(?:\s*&\s*Times)?\s*:?\s*(.*)$/i);
-        if(times){ ev.starts = dcStarts(times[1], ev.monday); continue; }
-        const stamps = [...raw.matchAll(/<t:(\d+)(?::[a-zA-Z])?>/g)].map(m => new Date(Number(m[1]) * 1000));
-        if(stamps.length){ ev.stamps = stamps; continue; }
-        const slot = line.match(/^['‘’"](.+?)['‘’"]\s*[-–]\s*(.+)$/);
-        if(slot){ ev.variants.push({ label: dcClean(slot[1]), starts: dcStarts(slot[2], ev.monday) }); continue; }
-        const q = line.match(/^(?:private\s+)?qualifying\b,?\s*(.*)$/i);
-        if(q){ ev.quali = q[1].replace(/^start time in-game:\s*/i, 'Start im Spiel ') || null; continue; }
-        const r = line.match(/^race\b,?\s*(.*)$/i);
-        if(r){ ev.race = r[1].replace(/^start time in-game:\s*/i, 'Start im Spiel ') || null; continue; }
-      }
-      if(section === 'none'){
-        // Single event post: title line, "[requirements]" line, then the body.
-        if(/^\[.*\]$/.test(line)){ pendingReq = line.slice(1, -1); continue; }
-        if(/\b\d+\s*m races\b/i.test(line) && pendingTitle){ startEvent(pendingTitle, pendingReq, line); continue; }
-        if(!ev && !/\b\d+\s*m races\b/i.test(line)) pendingTitle = line;
-      }
-    }
-  }
-  finish();
-  if(!rows.length) return null;
-  return { kind: 'event', rows, warnings };
-}
 
 // race_series-like shape from an lmu_schedule row (what fetchScheduleCards maps).
 function dailyTimesList(everyMin, offset){
@@ -3761,7 +3571,7 @@ const PITWALL_RIGHT_TABS = [
     ['tab_teamevents', 'Tab anzeigen', 'Ohne: kein Team-Event-Tab, auch nicht fürs eigene Team', false],
     'Events',
     ['events_view_others', 'Andere Team Events sehen', 'Ohne: nur Events, in denen er selbst im Team ist', false],
-    ['events_create', 'Team Events erstellen', '„+ Event erstellen“, auch aus Discord-Post', false],
+    ['events_create', 'Team Events erstellen', '„+ Event erstellen“', false],
     ['events_manage_own', 'Eigene Events bearbeiten & löschen', 'Name, Zeiten, Reifen, abschließen, löschen', false],
     'Teams',
     ['teams_leave', 'Team selbst verlassen', 'Ohne: nur der Teamleiter kann ihn austragen', false],
@@ -4485,6 +4295,7 @@ function openRightsDialog(d){
   const me = dvDrivers.find(x => currentProfile && x.id === currentProfile.id);
   const iAmOwner = !!(me && me.is_owner);
   const dlg = dvDialog(`Rolle & Rechte · ${d.username}`);
+  dlg.body.parentElement.classList.add('dv-rights'); // wider on big screens
   let group = d.member_group;
   let admin = !!d.is_admin;
   let overrides = Object.assign({}, d.rights_override || {});
@@ -5949,7 +5760,6 @@ async function openEventEditor(eventId){
   document.getElementById('te-publish-btn').textContent = teEditorPublished ? 'Fertig' : 'Event veröffentlichen';
   document.getElementById('te-editor-close-btn').textContent = teEditorPublished ? 'Schließen' : 'Später weiter bearbeiten';
   if(teEditorPublished) document.getElementById('te-link-schedule-field').hidden = true;
-  document.getElementById('te-discord-btn').hidden = teEditorPublished;
   // Switching LMU/ACC would scramble tracks and classes of existing teams.
   document.getElementById('te-game-select').hidden = teEditorPublished;
   teEditorLockedTimes = new Set();
@@ -6016,205 +5826,6 @@ document.getElementById('te-open-editor-btn').addEventListener('click', async ()
 });
 
 document.getElementById('te-editor-close-btn').addEventListener('click', closeEventEditor);
-document.getElementById('te-discord-btn').addEventListener('click', () => openDiscordEventImport());
-
-// Paste the Discord post of a special event: name, track, race length,
-// tyres and start times land in the draft. Nothing is published - the
-// creator checks, changes and publishes as usual. The editor's start times
-// apply to every day of the date range, so only starts that fit that
-// pattern (same times each day) can be taken over together.
-async function openDiscordEventImport(){
-  if(!teEditorEventId || teEditorPublished) return;
-  const overlay = document.createElement('div');
-  overlay.className = 'pitwall-modal-overlay';
-  const modal = document.createElement('div');
-  modal.className = 'pitwall-modal te-move dc-import';
-  modal.setAttribute('role', 'dialog');
-  modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-labelledby', 'dc-ev-title');
-  overlay.appendChild(modal);
-  const h = document.createElement('div');
-  h.className = 'pitwall-modal-title';
-  h.id = 'dc-ev-title';
-  h.textContent = 'Event aus Discord-Post';
-  const hint = document.createElement('p');
-  hint.className = 'te-move-k';
-  hint.textContent = 'Den Post des Special Events aus dem LMU-Discord komplett hineinkopieren. Danach kannst du alles prüfen und ändern – veröffentlicht wird erst, wenn du es tust.';
-  const ta = document.createElement('textarea');
-  ta.className = 'dc-import-text';
-  ta.rows = 8;
-  ta.placeholder = '## 24 Hours of Le Mans …';
-  ta.setAttribute('aria-label', 'Discord-Post');
-  const preview = document.createElement('div');
-  preview.className = 'dc-import-preview';
-  preview.hidden = true;
-  const actions = document.createElement('div');
-  actions.className = 'pitwall-modal-actions';
-  const cancel = document.createElement('button');
-  cancel.type = 'button';
-  cancel.className = 'pitwall-modal-btn';
-  cancel.textContent = 'Abbrechen';
-  const go = document.createElement('button');
-  go.type = 'button';
-  go.className = 'pitwall-modal-btn primary';
-  go.textContent = 'Übernehmen';
-  go.disabled = true;
-  actions.append(cancel, go);
-  modal.append(h, hint, ta, preview, actions);
-  const onKey = e => { if(e.key === 'Escape') close(); };
-  function close(){ overlay.remove(); document.removeEventListener('keydown', onKey); }
-  cancel.addEventListener('click', close);
-  overlay.addEventListener('click', e => { if(e.target === overlay) close(); });
-  document.addEventListener('keydown', onKey);
-  document.body.appendChild(overlay);
-  ta.focus();
-
-  let events = [], picked = 0, startChecks = [];
-  const fmt = d => `${d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })} ${formatSlotTime(d.toISOString())}`;
-  // Same set of start times on every day of a gap-free day range = what the editor can hold.
-  function chosenPlan(){
-    const starts = startChecks.filter(c => c.cb.checked).map(c => c.date);
-    if(!starts.length) return { error: 'Mindestens einen Start wählen.' };
-    const days = [...new Set(starts.map(d => localDayKey(d)))].sort();
-    const times = [...new Set(starts.map(d => formatSlotTime(d.toISOString())))].sort();
-    const span = Math.round((new Date(days[days.length - 1] + 'T12:00:00') - new Date(days[0] + 'T12:00:00')) / 86400000) + 1;
-    if(span !== days.length || starts.length !== days.length * times.length){
-      return { error: 'Diese Kombination geht nicht: Im Editor gelten die Startzeiten für jeden Tag. Wähle Starts mit gleicher Uhrzeit oder nur einen Tag.' };
-    }
-    const offGrid = times.find(t => !/:(00|30)$/.test(t));
-    if(offGrid) return { error: `Start um ${offGrid} passt nicht ins Raster (nur :00 und :30).` };
-    return { days, times };
-  }
-  function paintStarts(){
-    const plan = chosenPlan();
-    const err = preview.querySelector('.dc-import-warn.plan');
-    err.textContent = plan.error ? '⚠ ' + plan.error : '';
-    err.hidden = !plan.error;
-    go.disabled = !!plan.error;
-  }
-  function render(){
-    preview.innerHTML = '';
-    startChecks = [];
-    go.disabled = true;
-    const text = ta.value.trim();
-    preview.hidden = !text;
-    if(!text) return;
-    const parsed = parseDiscordPost(text);
-    events = parsed ? parsed.rows.filter(r => r.type === 'special') : [];
-    if(!events.length){
-      const p = document.createElement('p');
-      p.className = 'dc-import-warn';
-      p.textContent = 'Kein Special Event im Post gefunden.';
-      preview.appendChild(p);
-      return;
-    }
-    if(picked >= events.length) picked = 0;
-    if(events.length > 1){
-      const lab = document.createElement('label');
-      lab.className = 'te-move-k';
-      lab.textContent = 'WELCHES EVENT';
-      lab.htmlFor = 'dc-ev-pick';
-      const sel = document.createElement('select');
-      sel.id = 'dc-ev-pick';
-      events.forEach((r, i) => {
-        const o = document.createElement('option');
-        o.value = String(i);
-        const first = (r.starts_utc || [])[0];
-        o.textContent = r.series_name + (first ? ` · ab ${new Date(first).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}` : '');
-        sel.appendChild(o);
-      });
-      sel.value = String(picked);
-      sel.addEventListener('change', () => { picked = Number(sel.value); render(); });
-      preview.append(lab, sel);
-    }
-    const r = events[picked];
-    const row = document.createElement('div');
-    row.className = 'dc-import-row';
-    const name = document.createElement('div');
-    name.className = 'dc-import-name';
-    name.textContent = r.series_name;
-    const meta = document.createElement('div');
-    meta.className = 'dc-import-meta';
-    meta.textContent = [
-      [r.track_name, r.track_config].filter(Boolean).join(' · '),
-      r.race_duration_minutes ? `${r.race_duration_minutes} Min` : 'Dauer fehlt',
-      r.tyre_allowance != null ? `${r.tyre_allowance} Reifen` : 'Reifen fehlen',
-    ].join(' · ');
-    row.append(name, meta);
-    preview.appendChild(row);
-    const starts = (r.starts_utc || []).map(x => new Date(x)).sort((a, b) => a - b);
-    if(starts.length){
-      const k = document.createElement('p');
-      k.className = 'te-move-k';
-      k.textContent = 'STARTS · DEINE ZEIT';
-      preview.appendChild(k);
-      const box = document.createElement('div');
-      box.className = 'dc-import-starts';
-      starts.forEach(d => {
-        const lab = document.createElement('label');
-        lab.className = 'dc-import-team';
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = d.getTime() > Date.now();
-        cb.addEventListener('change', paintStarts);
-        lab.append(cb, document.createTextNode(' ' + fmt(d) + (d.getTime() <= Date.now() ? ' · vorbei' : '')));
-        box.appendChild(lab);
-        startChecks.push({ cb, date: d });
-      });
-      preview.appendChild(box);
-      // Pre-pick something the editor can hold: the future starts; if they don't fit
-      // (event already running, so today misses its early times) the whole plan -
-      // past slots just show greyed out; else only the first future start.
-      if(chosenPlan().error){
-        const firstOn = startChecks.find(c => c.cb.checked);
-        startChecks.forEach(c => { c.cb.checked = true; });
-        if(chosenPlan().error) startChecks.forEach(c => { c.cb.checked = c === firstOn; });
-      }
-    }else{
-      const p = document.createElement('p');
-      p.className = 'dc-import-warn';
-      p.textContent = '⚠ Keine Startzeiten im Post – trag sie im Editor selbst ein.';
-      preview.appendChild(p);
-    }
-    const err = document.createElement('p');
-    err.className = 'dc-import-warn plan';
-    err.hidden = true;
-    preview.appendChild(err);
-    if(starts.length) paintStarts(); else go.disabled = false;
-  }
-  let t = null;
-  ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { picked = 0; render(); }, 250); });
-
-  go.addEventListener('click', async () => {
-    const r = events[picked];
-    if(!r) return;
-    const plan = startChecks.length ? chosenPlan() : { days: [], times: [] };
-    if(plan.error) return;
-    go.disabled = true;
-    const lmuPill = document.querySelector('#te-game-select .filter-pill[data-game="lmu"]');
-    if(lmuPill && !lmuPill.classList.contains('active')){
-      document.querySelectorAll('#te-game-select .filter-pill').forEach(b => b.classList.toggle('active', b === lmuPill));
-      updateScheduleLinkVisibility('lmu');
-    }
-    let track = '';
-    try{ track = findReferenceTrackMatch(await getReferenceRows('lmu'), r) || ''; }catch(e){}
-    document.getElementById('te-name').value = r.series_name || '';
-    await populateEditorTrackOptions('lmu', track);
-    document.getElementById('te-tyre-sets').value = r.tyre_allowance > 0 ? r.tyre_allowance : '';
-    const mins = r.race_duration_minutes || 0;
-    document.getElementById('te-duration-h').value = mins ? Math.floor(mins / 60) || '' : '';
-    document.getElementById('te-duration-m').value = mins ? (mins % 60) || '' : '';
-    if(plan.days.length){
-      document.getElementById('te-date-start').value = plan.days[0];
-      document.getElementById('te-date-end').value = plan.days.length > 1 ? plan.days[plan.days.length - 1] : '';
-      teSelectedTimes = new Set(plan.times);
-      document.querySelectorAll('#te-time-tiles .filter-pill').forEach(b => b.classList.toggle('active', teSelectedTimes.has(b.dataset.time)));
-    }
-    close();
-    updateEditorChecks();
-    await saveEditorEvent();
-  });
-}
 
 document.getElementById('te-publish-btn').addEventListener('click', async () => {
   if(teEditorPublished){
