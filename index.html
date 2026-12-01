@@ -446,7 +446,7 @@ body{
   margin-bottom:2px;
 }
 .schedule-meta{font-size:14.5px;color:var(--muted);margin-bottom:12px;}
-.class-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.class-badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;}
 .class-badge{
   font-family:'JetBrains Mono',monospace;
   font-size:11.5px;
@@ -1802,6 +1802,9 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .dc-import-warn{margin:0; font-size:12.5px; color:var(--amber);}
 .dc-import-starts{display:flex; flex-direction:column; gap:2px;}
 .account-dropdown-item.admin{color:var(--amber); font-weight:600; display:flex; align-items:center; gap:8px;}
+.account-alerts-count{min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--amber); color:#2A1A00; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center;}
+.sync-alert{padding:10px 0; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:3px; font-size:13px;}
+.sync-alert small{color:var(--muted); font-size:11.5px;}
 .account-dropdown-item.admin span{margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.8px; color:#C9A25A;}
 .dv-head{display:flex; align-items:center; gap:14px; margin:4px 0 18px;}
 .dv-back{width:44px; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer;}
@@ -2088,6 +2091,7 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
               <div class="form-message" id="account-username-message" hidden></div>
             </div>
             <button type="button" class="account-dropdown-item admin" id="account-drivers-btn" hidden>Fahrerverwaltung <span>ADMIN</span></button>
+            <button type="button" class="account-dropdown-item admin" id="account-alerts-btn" hidden>Abgleich-Hinweise <span class="account-alerts-count" id="account-alerts-count">0</span></button>
             <button type="button" class="account-dropdown-item" id="account-logout-btn">Abmelden</button>
             <button type="button" class="account-dropdown-item danger" id="account-delete-btn">Konto löschen</button>
             <div class="form-message" id="account-delete-message" hidden></div>
@@ -2135,8 +2139,10 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
     <span>Der Rennplan wird gerade überarbeitet und ist bald wieder da.</span>
   </div>
 
-  <div class="filter-row" id="race-type-filter" hidden>
+  <div class="filter-row" id="race-type-filter">
     <button class="filter-pill" data-type="daily" type="button">Daily Races</button>
+    <button class="filter-pill" data-type="weekly" type="button">Weekly</button>
+    <button class="filter-pill" data-type="special" type="button">Special Events</button>
   </div>
 
   <p class="section-label">Schwierigkeit</p>
@@ -2745,7 +2751,7 @@ async function fetchScheduleCards(type, difficulty){
 
   // Own schedule since lmuportal shut down: daily races synced from
   // racecontrol.gg, special events from LMU's Discord posts.
-  if(type === 'daily') await ensureDailyRacesFresh();
+  await Promise.all([type === 'daily' ? ensureDailyRacesFresh() : null, ensureDiscordFresh()]);
   const currentWeekKey = toWeekKey(mostRecentTuesdayUtc(new Date()));
   let q = pitwallClient.from('lmu_schedule').select(OWN_SCHEDULE_COLUMNS).eq('type', type);
   // Special events have no tier - they stay visible under every filter.
@@ -2760,6 +2766,7 @@ async function fetchScheduleCards(type, difficulty){
   const { data: ownRows, error: ownErr } = await q.limit(300);
   if(ownErr) throw ownErr;
   let rows = (ownRows || []).map(ownScheduleRowToSeries);
+  if(type === 'daily') addDiscordDailyExtras(rows, await loadDiscordDaily());
   if(type !== 'special'){
     if(rows.length){
       const latestWeek = rows[0].week_key;
@@ -2861,7 +2868,7 @@ function dcClasses(text){
   for(const m of t.matchAll(/LMP2(\s*\((ELMS|WEC)\))?/gi)) add(m[2] && m[2].toUpperCase() === 'ELMS' ? 'LMP2_ELMS' : 'LMP2');
   if(/LMP3/i.test(t)) add('LMP3');
   if(/LMGT3/i.test(t)) add('LMGT3');
-  if(/\bGTE\b/i.test(t)) add('GTE');
+  if(/\b(LM)?GTE\b/i.test(t)) add('GTE');
   return out;
 }
 function dcSetup(text){ return /fixed setup/i.test(text) ? 'Fixed' : /open setup/i.test(text) ? 'Open' : null; }
@@ -3054,6 +3061,67 @@ function ownScheduleRowToSeries(r){
   });
 }
 const OWN_SCHEDULE_COLUMNS = 'series_id,week_key,type,tier_name,series_name,track_name,track_config,car_classes,race_duration_minutes,every_minutes,offset_minutes,race_days,times_utc,starts_utc,setup,tyre_warmers,tyre_allowance,quali_tyres,driver_swap_enabled,sr_requirement,requirements,qualifying_info,race_info';
+
+// LMU's Discord posts (via Pitwall's own bot on Arved's server, Edge Function
+// "discord-sync") bring weekly + special races, the daily races' classes and
+// notes. Same rhythm as the racecontrol sync: whoever opens Pitwall triggers
+// it when the stored posts are older than an hour, at most every 10 minutes
+// per browser. If it fails, the stored data still shows.
+let discordSyncPromise = null;
+function ensureDiscordFresh(){
+  if(discordSyncPromise) return discordSyncPromise;
+  discordSyncPromise = (async () => {
+    try{
+      const { data } = await pitwallClient.from('lmu_discord_posts').select('fetched_at')
+        .order('fetched_at', { ascending: false }).limit(1);
+      const last = data && data[0] ? new Date(data[0].fetched_at).getTime() : 0;
+      if(Date.now() - last < 60 * 60000) return;
+      const { data: res, error } = await pitwallClient.functions.invoke('discord-sync', { body: {} });
+      if(error) console.warn('Discord posts not refreshed:', error.message);
+      else{
+        Object.keys(scheduleCache).forEach(k => delete scheduleCache[k]);
+        discordDailyCache = null;
+        if(res && res.events_created && res.events_created.length && typeof loadTeamEvents === 'function') loadTeamEvents();
+      }
+    }catch(err){
+      console.warn('Discord posts not refreshed:', err.message || err);
+    }
+  })();
+  setTimeout(() => { discordSyncPromise = null; }, 10 * 60000);
+  return discordSyncPromise;
+}
+// Per week: the daily series from Discord (classes, duration, tyres).
+let discordDailyCache = null;
+async function loadDiscordDaily(){
+  if(discordDailyCache && Date.now() - discordDailyCache.at < 10 * 60000) return discordDailyCache.data;
+  let data = {};
+  try{
+    const { data: row } = await pitwallClient.from('lmu_catalog').select('data').eq('key', 'discord_daily').maybeSingle();
+    data = (row && row.data) || {};
+  }catch(e){}
+  discordDailyCache = { data, at: Date.now() };
+  return data;
+}
+// "Logitech McLaren G Challenge - Q4" = "Logitech McLaren G Challenge Winter - Q4"
+function dcSameSeries(a, b){
+  const tok = s => new Set(dcSlug(s).split('-').filter(t => t && !/^(20\d\d|q\d)$/.test(t)));
+  const A = tok(a), B = tok(b);
+  if(!A.size || !B.size) return false;
+  const sub = (x, y) => [...x].every(t => y.has(t));
+  return sub(A, B) || sub(B, A);
+}
+function addDiscordDailyExtras(cards, discordDaily){
+  cards.forEach(c => {
+    const week = discordDaily[c.week_key];
+    const d = week && (week.series || []).find(x => dcSameSeries(x.name, c.series_name));
+    if(!d) return;
+    if(!(c.car_classes && c.car_classes.length) && d.car_classes && d.car_classes.length) c.car_classes = d.car_classes;
+    if(c.race_duration_minutes == null) c.race_duration_minutes = d.race_duration_minutes;
+    if(c.tyre_allowance == null) c.tyre_allowance = d.tyre_allowance;
+    if(c.setup == null) c.setup = d.setup;
+    if(c.tyre_warmers == null) c.tyre_warmers = d.tyre_warmers;
+  });
+}
 
 // racecontrol.gg only lists the rest of today, so the sync (a Supabase Edge
 // Function, it may write the schedule) runs whenever our copy is older than
@@ -3338,7 +3406,7 @@ function renderScheduleCards(cards, colorByClassName){
   if(scheduleFilters.difficulty === 'all'){
     const groups = {};
     cards.forEach(card => {
-      const key = card.tier_name || (card.type === 'special' ? 'special' : 'other');
+      const key = card.tier_name || (card.type === 'special' || card.type === 'weekly' ? card.type : 'other');
       (groups[key] = groups[key] || []).push(card);
     });
     Object.keys(groups)
@@ -3348,7 +3416,7 @@ function renderScheduleCards(cards, colorByClassName){
         section.className = 'schedule-tier-section';
         const header = document.createElement('div');
         header.className = 'schedule-tier-header tier-' + key;
-        header.textContent = DIFFICULTY_LABELS[key] || (key === 'special' ? 'Special Events' : key);
+        header.textContent = DIFFICULTY_LABELS[key] || (key === 'special' ? 'Special Events' : key === 'weekly' ? 'Weekly' : key);
         section.appendChild(header);
         const grid = document.createElement('div');
         grid.className = 'schedule-tier-grid';
@@ -3376,7 +3444,7 @@ function buildScheduleCard(card, now, colorByClassName, opts){
     circuit.textContent = circuitTitle(card);
     const badge = document.createElement('span');
     badge.className = 'schedule-tier-badge tier-' + (card.tier_name || 'other');
-    badge.textContent = (card.type === 'championship' ? '\u{1F3C6} ' : '') + (card.tier_name || (card.type === 'special' ? 'special' : ''));
+    badge.textContent = (card.type === 'championship' ? '\u{1F3C6} ' : '') + (card.tier_name || (card.type === 'special' || card.type === 'weekly' ? card.type : ''));
     head.appendChild(circuit);
     head.appendChild(badge);
 
@@ -4612,6 +4680,48 @@ function renderGroupRights(){
   box.appendChild(table);
 }
 
+// Differences between Discord and racecontrol.gg (racecontrol wins) - the
+// sync writes them, admins see and clear them from the profile menu.
+let syncAlerts = [];
+async function loadSyncAlerts(){
+  const btn = document.getElementById('account-alerts-btn');
+  syncAlerts = [];
+  if(currentProfile && currentProfile.is_admin){
+    const { data } = await pitwallClient.from('lmu_sync_alerts').select('key,message,created_at')
+      .eq('seen', false).order('created_at', { ascending: false }).limit(50);
+    syncAlerts = data || [];
+  }
+  btn.hidden = !syncAlerts.length;
+  document.getElementById('account-alerts-count').textContent = String(syncAlerts.length);
+}
+document.getElementById('account-alerts-btn').addEventListener('click', () => {
+  document.getElementById('account-dropdown').hidden = true;
+  const dlg = dvDialog('Abgleich-Hinweise');
+  const intro = document.createElement('p');
+  intro.className = 'dv-text muted';
+  intro.textContent = 'Hier weichen LMU-Discord und racecontrol.gg voneinander ab. Pitwall zeigt im Schedule immer die Daten von racecontrol.';
+  dlg.body.appendChild(intro);
+  syncAlerts.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'sync-alert';
+    const t = document.createElement('span');
+    t.textContent = a.message;
+    const when = document.createElement('small');
+    when.textContent = new Date(a.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    row.append(t, when);
+    dlg.body.appendChild(row);
+  });
+  dlg.button('Schließen').addEventListener('click', dlg.close);
+  const done = dlg.button('Alle als erledigt markieren', 'primary');
+  done.addEventListener('click', async () => {
+    done.disabled = true;
+    const { error } = await pitwallClient.from('lmu_sync_alerts').update({ seen: true }).in('key', syncAlerts.map(a => a.key));
+    if(error){ dlg.showError('Fehlgeschlagen: ' + error.message); done.disabled = false; return; }
+    dlg.close();
+    loadSyncAlerts();
+  });
+});
+
 document.getElementById('account-drivers-btn').addEventListener('click', () => {
   document.getElementById('account-dropdown').hidden = true;
   showPanel('drivers');
@@ -4965,6 +5075,7 @@ pitwallClient.auth.onAuthStateChange(async (event, session) => {
   lastAuthUserId = userId;
   currentProfile = session ? await loadOwnProfile(session.user.id) : null;
   document.getElementById('account-drivers-btn').hidden = !(currentProfile && currentProfile.is_admin);
+  loadSyncAlerts().catch(() => {});
   currentRights = currentProfile ? await loadMyRights() : null;
   applyTabRights();
   saveCatalogSnapshots();

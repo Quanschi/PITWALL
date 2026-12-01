@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pitwall-shell-v231';
+const CACHE_NAME = 'pitwall-shell-v232';
 const SHELL_FILES = [
   './',
   './index.html',
