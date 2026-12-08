@@ -384,8 +384,8 @@ body{
 .daily-order-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
 .daily-order-head .schedule-tier-badge{position:static;}
 .dv-dialog a{color:var(--amber);}
-.daily-order-info{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);flex:1;}
-.daily-order-shift{display:flex;gap:6px;}
+.daily-order-info{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);flex:1;white-space:nowrap;}
+.daily-order-shift{display:flex;gap:6px;margin-left:auto;}
 .daily-order-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);}
 .daily-order-time{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--amber);min-width:44px;}
 .daily-order-name{flex:1;min-width:0;display:flex;flex-direction:column;}
@@ -468,6 +468,10 @@ body{
   margin-bottom:2px;
 }
 .schedule-meta{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:14.5px; color:var(--muted); margin-bottom:10px;}
+/* Equal-height cards (min-height set by equalizeScheduleCards): duration,
+   countdown and the details toggle sit at the bottom of every card. */
+.schedule-card{display:flex;flex-direction:column;}
+.schedule-card > .schedule-meta{margin-top:auto;}
 .class-badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;}
 .class-badge{
   font-family:'JetBrains Mono',monospace;
@@ -1887,6 +1891,11 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   .dv-rights .dv-right-tabs .filter-pill{height:40px; padding:0 16px; font-size:12.5px;}
   .dv-rights .dv-right-list{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;}
   .dv-rights .dv-right-head{grid-column:1 / -1; font-size:11.5px; padding-top:10px;}
+  /* Reihenfolge Daily-Rennen: the three tiers side by side. */
+  .pitwall-modal.daily-order{max-width:1180px; width:calc(100vw - 64px); padding:30px 32px;}
+  .daily-order .pitwall-modal-title{font-size:24px;}
+  .daily-order-grid{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; align-items:start;}
+  .daily-order-grid .daily-order-tier{margin-top:0;}
   .dv-rights .dv-right-row{min-height:64px; padding:10px 16px;}
   .dv-rights .dv-right-row.tabrow{grid-column:1 / -1;}
   .dv-rights .dv-right-name{font-size:15px;}
@@ -3294,6 +3303,19 @@ function buildTimesByDate(cardTimes, now){
   return wrap;
 }
 
+// All collapsed cards in the Schedule tab get the height of the tallest one
+// (titles wrap, class badges vary). An opened card may grow past it.
+function equalizeScheduleCards(){
+  const cards = [...document.querySelectorAll('#schedule-carousel .schedule-card')];
+  cards.forEach(c => { c.style.minHeight = ''; });
+  const closed = cards.filter(c => { const x = c.querySelector('.schedule-expand'); return !x || x.hidden; });
+  const max = Math.max(0, ...closed.map(c => c.offsetHeight));
+  if(max) cards.forEach(c => { c.style.minHeight = max + 'px'; });
+}
+let equalizeTimer = null;
+window.addEventListener('resize', () => { clearTimeout(equalizeTimer); equalizeTimer = setTimeout(equalizeScheduleCards, 150); });
+if(document.fonts) document.fonts.ready.then(equalizeScheduleCards); // titles may wrap differently once fonts load
+
 function renderScheduleCards(cards, colorByClassName){
   const carousel = document.getElementById('schedule-carousel');
   const statusText = document.getElementById('schedule-status-text');
@@ -3491,6 +3513,7 @@ async function loadScheduleView(){
     ]);
     if(isStale()) return;
     renderScheduleCards(cards, colorByClassName);
+    setTimeout(equalizeScheduleCards, 0);
   }catch(err){
     if(isStale()) return;
     document.getElementById('schedule-status-text').textContent = 'Rennplan konnte nicht geladen werden (offline?).';
@@ -4644,6 +4667,7 @@ document.getElementById('account-alerts-btn').addEventListener('click', () => {
 // slots, -5/+5 shifts the whole tier. Saved per week in lmu_catalog.
 async function openDailyOrderDialog(){
   const dlg = dvDialog('Reihenfolge Daily-Rennen');
+  dlg.body.parentElement.classList.add('daily-order');
   const intro = document.createElement('p');
   intro.className = 'dv-text muted';
   intro.append('Vergleiche mit ');
@@ -4668,11 +4692,14 @@ async function openDailyOrderDialog(){
         + new Date(weekKey + 'T00:00:00Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
       dlg.body.appendChild(wh);
     }
+    const grid = document.createElement('div');
+    grid.className = 'daily-order-grid';
+    dlg.body.appendChild(grid);
     DAILY_TIERS.filter(t => tiers[t]).forEach(tier => {
       const plan = tiers[tier];
       const box = document.createElement('div');
       box.className = 'daily-order-tier';
-      dlg.body.appendChild(box);
+      grid.appendChild(box);
       const render = () => {
         box.innerHTML = '';
         const head = document.createElement('div');
@@ -10168,6 +10195,7 @@ function showPanel(name){
   document.getElementById('panel-fuelcalc').classList.toggle('active', name==='fuelcalc');
   document.getElementById('panel-drivers').classList.toggle('active', name==='drivers');
   if(name === 'drivers') loadDriversView();
+  if(name === 'schedule') setTimeout(equalizeScheduleCards, 0); // heights are 0 while hidden
   document.getElementById('tab-fuelcalc').classList.toggle('active', name==='fuelcalc');
   document.querySelectorAll('#bottom-nav-mobile .tab').forEach(el => el.classList.toggle('active', el.dataset.panel === name));
   if(name === 'dashboard' && !dashNextRaceLoaded){
