@@ -373,9 +373,27 @@ body{
 }
 .schedule-status a{color:var(--red);}
 .schedule-counter{white-space:nowrap;color:var(--muted);}
-.schedule-status-right{display:flex;align-items:baseline;gap:12px;white-space:nowrap;}
+.schedule-status{flex-wrap:wrap;}
+.schedule-status-right{display:flex;align-items:baseline;gap:12px;white-space:nowrap;margin-left:auto;}
 .schedule-status .schedule-official{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);}
 .schedule-status .schedule-official:hover{color:var(--text);border-bottom-color:var(--muted);}
+.schedule-order-btn{font:inherit;color:var(--amber);background:none;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer;}
+.schedule-order-btn:hover{border-color:var(--amber);}
+.daily-order-week{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em;}
+.daily-order-tier{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;}
+.daily-order-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+.daily-order-head .schedule-tier-badge{position:static;}
+.dv-dialog a{color:var(--amber);}
+.daily-order-info{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);flex:1;}
+.daily-order-shift{display:flex;gap:6px;}
+.daily-order-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);}
+.daily-order-time{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--amber);min-width:44px;}
+.daily-order-name{flex:1;min-width:0;display:flex;flex-direction:column;}
+.daily-order-name small{color:var(--muted);font-size:12px;}
+.daily-order-btn{font:inherit;font-size:12px;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer;}
+.daily-order-btn.arrow{width:36px;height:36px;padding:0;font-size:16px;}
+.daily-order-btn:disabled{opacity:.3;cursor:default;}
+.daily-order-btn:not(:disabled):hover{border-color:var(--amber);}
 
 .schedule-carousel{
   display:grid;
@@ -2160,6 +2178,7 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
     <span id="schedule-status-text">Lade Rennplan…</span>
     <span class="schedule-status-right">
       <span class="schedule-counter" id="schedule-counter"></span>
+      <button type="button" class="schedule-order-btn" id="schedule-order-btn" hidden title="Startreihenfolge der Daily-Rennen festlegen (nur Admins)">⇅ Reihenfolge</button>
       <a class="schedule-official" href="https://racecontrol.gg/schedule" target="_blank" rel="noopener noreferrer" title="Offiziellen Rennplan auf racecontrol.gg öffnen">racecontrol.gg ↗</a>
     </span>
   </div>
@@ -2753,25 +2772,27 @@ async function fetchScheduleCards(type, difficulty){
     return cards;
   }
 
-  // Own schedule since lmuportal shut down: daily races synced from
-  // racecontrol.gg, special events from LMU's Discord posts.
-  await Promise.all([type === 'daily' ? ensureDailyRacesFresh() : null, ensureDiscordFresh()]);
+  // Own schedule since lmuportal shut down: everything from LMU's Discord
+  // posts (daily races since racecontrol.gg moved to RaceOS on 08.12.2026).
+  await ensureDiscordFresh();
   const currentWeekKey = toWeekKey(mostRecentTuesdayUtc(new Date()));
-  let q = pitwallClient.from('lmu_schedule').select(OWN_SCHEDULE_COLUMNS).eq('type', type);
-  // Weekly races and special events have no tier - they stay visible under every filter.
-  if(difficulty !== 'all' && type === 'daily') q = q.eq('tier_name', difficulty);
-  if(type === 'special'){
-    const since = new Date(currentWeekKey + 'T00:00:00Z');
-    since.setUTCDate(since.getUTCDate() - 21);
-    q = q.gte('week_key', toWeekKey(since));
+  let rows;
+  if(type === 'daily'){
+    rows = (await dailyRowsFromDiscord()).filter(r => difficulty === 'all' || r.tier_name === difficulty);
   }else{
-    q = q.lte('week_key', currentWeekKey).order('week_key', { ascending: false });
+    let q = pitwallClient.from('lmu_schedule').select(OWN_SCHEDULE_COLUMNS).eq('type', type);
+    if(type === 'special'){
+      const since = new Date(currentWeekKey + 'T00:00:00Z');
+      since.setUTCDate(since.getUTCDate() - 21);
+      q = q.gte('week_key', toWeekKey(since));
+    }else{
+      q = q.lte('week_key', currentWeekKey).order('week_key', { ascending: false });
+    }
+    const { data: ownRows, error: ownErr } = await q.limit(300);
+    if(ownErr) throw ownErr;
+    rows = (ownRows || []).map(ownScheduleRowToSeries);
   }
-  const { data: ownRows, error: ownErr } = await q.limit(300);
-  if(ownErr) throw ownErr;
-  let rows = (ownRows || []).map(ownScheduleRowToSeries);
-  if(type === 'daily') addDiscordDailyExtras(rows, await loadDiscordDaily());
-  if(type !== 'special'){
+  if(type === 'weekly'){
     if(rows.length){
       const latestWeek = rows[0].week_key;
       rows = rows.filter(r => r.week_key === latestWeek);
@@ -2889,6 +2910,7 @@ function ensureDiscordFresh(){
       else{
         Object.keys(scheduleCache).forEach(k => delete scheduleCache[k]);
         discordDailyCache = null;
+        dailyEveryCache = null;
         if(res && res.events_created && res.events_created.length && typeof loadTeamEvents === 'function') loadTeamEvents();
       }
     }catch(err){
@@ -2910,49 +2932,133 @@ async function loadDiscordDaily(){
   discordDailyCache = { data, at: Date.now() };
   return data;
 }
-// "Logitech McLaren G Challenge - Q4" = "Logitech McLaren G Challenge Winter - Q4"
-function dcSameSeries(a, b){
-  const tok = s => new Set(dcSlug(s).split('-').filter(t => t && !/^(20\d\d|q\d)$/.test(t)));
-  const A = tok(a), B = tok(b);
-  if(!A.size || !B.size) return false;
-  const sub = (x, y) => [...x].every(t => y.has(t));
-  return sub(A, B) || sub(B, A);
-}
-function addDiscordDailyExtras(cards, discordDaily){
-  cards.forEach(c => {
-    const week = discordDaily[c.week_key];
-    const d = week && (week.series || []).find(x => dcSameSeries(x.name, c.series_name));
-    if(!d) return;
-    if(!(c.car_classes && c.car_classes.length) && d.car_classes && d.car_classes.length) c.car_classes = d.car_classes;
-    if(c.race_duration_minutes == null) c.race_duration_minutes = d.race_duration_minutes;
-    if(c.tyre_allowance == null) c.tyre_allowance = d.tyre_allowance;
-    if(c.setup == null) c.setup = d.setup;
-    if(c.tyre_warmers == null) c.tyre_warmers = d.tyre_warmers;
-  });
+// Daily races since racecontrol.gg moved to RaceOS (08.12.2026): only from
+// LMU's weekly Discord post. Per tier it says "starts every N min" and lists
+// the series; they take turns on a fixed UTC grid - tier slot k starts at
+// Tuesday 00:00 UTC + phase + k*N and runs series order[k mod count].
+// racecontrol showed the same grid for 7 weeks: Bronze :00, Silver :10,
+// Gold :25. Which series takes which slot can't be read from the post, so
+// admins set it in the Schedule ("Reihenfolge", lmu_catalog 'daily_rotation');
+// until then the post's order is used and marked as unchecked.
+const DAILY_TIERS = ['beginner', 'intermediate', 'advanced'];
+const DAILY_DEFAULT_PHASE = { beginner: 0, intermediate: 10, advanced: 25 };
+const DAILY_DEFAULT_EVERY = { beginner: 15, intermediate: 20, advanced: 30 };
+const DAILY_SR = { beginner: 'Bronze', intermediate: 'Silver', advanced: 'Gold' };
+const POST_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+// "starts every N min" per tier and week, read from the stored posts (oldest
+// first, so a newer post about the same week wins).
+let dailyEveryCache = null;
+async function loadDailyEvery(){
+  if(dailyEveryCache && Date.now() - dailyEveryCache.at < 10 * 60000) return dailyEveryCache.data;
+  const data = {};
+  try{
+    const since = new Date(Date.now() - 35 * 86400000).toISOString();
+    const { data: posts } = await pitwallClient.from('lmu_discord_posts').select('posted_at,content')
+      .gte('posted_at', since).order('posted_at', { ascending: true });
+    (posts || []).forEach(p => {
+      let week = null, tier = null;
+      String(p.content || '').split(/\r?\n/).forEach(raw => {
+        const line = raw.replace(/^\s*#{1,3}\s*/, '').replace(/\*\*|__/g, '').trim();
+        const from = line.match(/Schedule from:?\s*(\d{1,2})[a-z]*\s+([A-Za-z]+)\s+(\d{4})/i);
+        if(from){
+          const m = POST_MONTHS.indexOf(from[2].toLowerCase());
+          week = m >= 0 ? toWeekKey(mostRecentTuesdayUtc(new Date(Date.UTC(+from[3], m, +from[1])))) : null;
+          tier = null;
+          return;
+        }
+        const head = line.match(/^(beginner|intermediate|advanced)\b/i);
+        if(head){ tier = head[1].toLowerCase(); return; }
+        if(/^(weekly|special)\b/i.test(line)){ tier = null; return; }
+        const every = line.match(/^starts every\s*(\d+)\s*min/i);
+        if(every && week && tier) (data[week] = data[week] || {})[tier] = Number(every[1]);
+      });
+    });
+  }catch(e){}
+  dailyEveryCache = { data, at: Date.now() };
+  return data;
 }
 
-// racecontrol.gg only lists the rest of today, so the sync (a Supabase Edge
-// Function, it may write the schedule) runs whenever our copy is older than
-// an hour - triggered by whoever opens Pitwall, at most once per 10 minutes
-// per browser. If it fails, the stored rows still show.
-let dailySyncPromise = null;
-function ensureDailyRacesFresh(){
-  if(dailySyncPromise) return dailySyncPromise;
-  dailySyncPromise = (async () => {
-    try{
-      const { data } = await pitwallClient.from('lmu_schedule').select('updated_at')
-        .like('series_id', 'rc-%').order('updated_at', { ascending: false }).limit(1);
-      const last = data && data[0] ? new Date(data[0].updated_at).getTime() : 0;
-      if(Date.now() - last < 60 * 60000) return;
-      const { error } = await pitwallClient.functions.invoke('rc-schedule-sync', { body: {} });
-      if(error) console.warn('Daily races not refreshed:', error.message);
-      else Object.keys(scheduleCache).forEach(k => { if(k.startsWith('daily:')) delete scheduleCache[k]; });
-    }catch(err){
-      console.warn('Daily races not refreshed:', err.message || err);
-    }
-  })();
-  setTimeout(() => { dailySyncPromise = null; }, 10 * 60000);
-  return dailySyncPromise;
+let dailyRotationCache = null;
+async function loadDailyRotation(){
+  if(dailyRotationCache && Date.now() - dailyRotationCache.at < 10 * 60000) return dailyRotationCache.data;
+  let data = {};
+  try{
+    const { data: row } = await pitwallClient.from('lmu_catalog').select('data').eq('key', 'daily_rotation').maybeSingle();
+    data = (row && row.data) || {};
+  }catch(e){}
+  dailyRotationCache = { data, at: Date.now() };
+  return data;
+}
+
+// The current week and, if its post is already there, the next one.
+async function loadDailyWeeks(){
+  const [discordDaily, everyByWeek, rotation] = await Promise.all([loadDiscordDaily(), loadDailyEvery(), loadDailyRotation()]);
+  const current = mostRecentTuesdayUtc(new Date());
+  const next = new Date(current); next.setUTCDate(next.getUTCDate() + 7);
+  return [toWeekKey(current), toWeekKey(next)].map(weekKey => {
+    const series = ((discordDaily[weekKey] || {}).series || []);
+    const tiers = {};
+    DAILY_TIERS.forEach(tier => {
+      const list = series.filter(s => s.tier === tier);
+      if(!list.length) return;
+      const slugs = list.map(s => dcSlug(s.name));
+      const rot = (rotation[weekKey] || {})[tier] || null;
+      const saved = rot && Array.isArray(rot.order) ? rot.order : [];
+      const order = saved.filter(s => slugs.includes(s));
+      slugs.forEach(s => { if(!order.includes(s)) order.push(s); });
+      tiers[tier] = {
+        order,
+        bySlug: Object.fromEntries(list.map(s => [dcSlug(s.name), s])),
+        every: ((everyByWeek[weekKey] || {})[tier]) || DAILY_DEFAULT_EVERY[tier],
+        phase: rot && Number.isFinite(rot.phase) ? rot.phase : DAILY_DEFAULT_PHASE[tier],
+        confirmed: !!(rot && rot.confirmed && saved.length === order.length && saved.every(s => slugs.includes(s))),
+      };
+    });
+    return { weekKey, tiers };
+  }).filter(w => Object.keys(w.tiers).length);
+}
+
+// Start of slot k of a tier (ms). Slot k runs plan.order[k mod count].
+function dailySlotStart(weekKey, plan, k){
+  return Date.parse(weekKey + 'T00:00:00Z') + (plan.phase + k * plan.every) * 60000;
+}
+// First slot index starting at or after `at` (never before the week starts).
+function dailyNextSlot(weekKey, plan, at){
+  const k = Math.ceil((at - dailySlotStart(weekKey, plan, 0)) / (plan.every * 60000));
+  return Math.max(0, k);
+}
+
+async function dailyRowsFromDiscord(){
+  const weeks = await loadDailyWeeks();
+  const now = Date.now(), from = now - 3 * 3600000, to = now + 24 * 3600000;
+  const rows = [];
+  weeks.forEach(({ weekKey, tiers }) => {
+    const weekEnd = Date.parse(weekKey + 'T00:00:00Z') + 7 * 86400000;
+    Object.entries(tiers).forEach(([tier, plan]) => {
+      const n = plan.order.length;
+      plan.order.forEach((slugName, idx) => {
+        const s = plan.bySlug[slugName];
+        const starts = [];
+        for(let k = dailyNextSlot(weekKey, plan, from); ; k++){
+          const t = dailySlotStart(weekKey, plan, k);
+          if(t >= to || t >= weekEnd) break;
+          if(((k % n) + n) % n === idx) starts.push(new Date(t).toISOString());
+        }
+        rows.push(ownScheduleRowToSeries({
+          series_id: 'dc-daily-' + slugName, week_key: weekKey, type: 'daily', tier_name: tier,
+          series_name: s.name, track_name: s.track_name,
+          track_config: /^rc$/i.test(s.track_config || '') ? null : s.track_config, // "(RC)" = road course, no real layout
+          car_classes: s.car_classes && s.car_classes.length ? s.car_classes : null,
+          race_duration_minutes: s.race_duration_minutes, every_minutes: plan.every * n, offset_minutes: 0,
+          starts_utc: starts, setup: s.setup, tyre_warmers: s.tyre_warmers, tyre_allowance: s.tyre_allowance,
+          quali_tyres: !!s.quali_tyres, driver_swap_enabled: false, sr_requirement: DAILY_SR[tier] || null,
+          requirements: null, qualifying_info: null, race_info: null, orderUnchecked: !plan.confirmed,
+        }));
+      });
+    });
+  });
+  return rows;
 }
 
 // Sky codes aren't officially documented anywhere we could find - this is a
@@ -3194,6 +3300,8 @@ function renderScheduleCards(cards, colorByClassName){
   const counter = document.getElementById('schedule-counter');
   carousel.innerHTML = '';
   carousel.classList.toggle('is-grouped', scheduleFilters.difficulty === 'all');
+  document.getElementById('schedule-order-btn').hidden =
+    !(currentProfile && currentProfile.is_admin && scheduleFilters.type === 'daily');
 
   if(cards.length === 0){
     statusText.textContent = 'Keine anstehenden Termine für diese Auswahl gefunden.';
@@ -3207,7 +3315,8 @@ function renderScheduleCards(cards, colorByClassName){
     return;
   }
 
-  statusText.textContent = 'Zeiten in deiner lokalen Zeitzone';
+  statusText.textContent = 'Zeiten in deiner lokalen Zeitzone'
+    + (cards.some(c => c.orderUnchecked) ? ' · Reihenfolge ungeprüft' : '');
   counter.textContent = `${cards.length} Termine`;
   const now = Date.now();
 
@@ -4529,6 +4638,128 @@ document.getElementById('account-alerts-btn').addEventListener('click', () => {
     loadSyncAlerts();
   });
 });
+
+// Admins put each tier's daily races into the order racecontrol.gg shows:
+// rows are sorted by their next start, the arrows swap two neighbouring
+// slots, -5/+5 shifts the whole tier. Saved per week in lmu_catalog.
+async function openDailyOrderDialog(){
+  const dlg = dvDialog('Reihenfolge Daily-Rennen');
+  const intro = document.createElement('p');
+  intro.className = 'dv-text muted';
+  intro.append('Vergleiche mit ');
+  const rc = document.createElement('a');
+  rc.href = 'https://racecontrol.gg/schedule'; rc.target = '_blank'; rc.rel = 'noopener noreferrer';
+  rc.textContent = 'racecontrol.gg ↗';
+  intro.append(rc, ' und bring die Rennen jeder Stufe in ihre Startreihenfolge. Zeiten in deiner Zeitzone.');
+  dlg.body.appendChild(intro);
+  const weeks = await loadDailyWeeks();
+  if(!weeks.length){
+    const none = document.createElement('p');
+    none.className = 'dv-text';
+    none.textContent = 'Für diese Woche gibt es noch keinen Discord-Post mit Daily-Rennen.';
+    dlg.body.appendChild(none);
+  }
+  const touched = new Set();
+  weeks.forEach(({ weekKey, tiers }, wi) => {
+    if(weeks.length > 1){
+      const wh = document.createElement('div');
+      wh.className = 'daily-order-week';
+      wh.textContent = (wi === 0 ? 'Diese Woche' : 'Nächste Woche') + ' · ab Di '
+        + new Date(weekKey + 'T00:00:00Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+      dlg.body.appendChild(wh);
+    }
+    DAILY_TIERS.filter(t => tiers[t]).forEach(tier => {
+      const plan = tiers[tier];
+      const box = document.createElement('div');
+      box.className = 'daily-order-tier';
+      dlg.body.appendChild(box);
+      const render = () => {
+        box.innerHTML = '';
+        const head = document.createElement('div');
+        head.className = 'daily-order-head';
+        const title = document.createElement('span');
+        title.className = 'schedule-tier-badge tier-' + tier;
+        title.textContent = DIFFICULTY_LABELS[tier];
+        const info = document.createElement('span');
+        info.className = 'daily-order-info';
+        info.textContent = `alle ${plan.every} Min · ` + (touched.has(weekKey + tier) ? 'geändert' : plan.confirmed ? 'geprüft' : 'ungeprüft');
+        const shift = document.createElement('span');
+        shift.className = 'daily-order-shift';
+        [-5, 5].forEach(d => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'daily-order-btn';
+          b.textContent = (d > 0 ? '+' : '−') + Math.abs(d) + ' Min';
+          b.title = 'Alle Startzeiten dieser Stufe verschieben';
+          b.addEventListener('click', () => { plan.phase += d; touched.add(weekKey + tier); render(); });
+          shift.appendChild(b);
+        });
+        head.append(title, info, shift);
+        box.appendChild(head);
+        const n = plan.order.length;
+        const k0 = dailyNextSlot(weekKey, plan, Date.now());
+        const pos = i => (((k0 + i) % n) + n) % n;
+        for(let i = 0; i < n; i++){
+          const s = plan.bySlug[plan.order[pos(i)]];
+          const row = document.createElement('div');
+          row.className = 'daily-order-row';
+          const time = document.createElement('span');
+          time.className = 'daily-order-time';
+          time.textContent = formatScheduleTime(new Date(dailySlotStart(weekKey, plan, k0 + i)));
+          const name = document.createElement('span');
+          name.className = 'daily-order-name';
+          name.textContent = s.name;
+          const track = document.createElement('small');
+          track.textContent = [s.track_name, /^rc$/i.test(s.track_config || '') ? null : s.track_config].filter(Boolean).join(' ');
+          name.appendChild(track);
+          row.append(time, name);
+          [[-1, '↑', 'Früher starten'], [1, '↓', 'Später starten']].forEach(([d, label, tip]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'daily-order-btn arrow';
+            b.textContent = label;
+            b.title = tip;
+            b.disabled = n < 2 || (d < 0 ? i === 0 : i === n - 1);
+            b.addEventListener('click', () => {
+              const a = pos(i), c = pos(i + d);
+              [plan.order[a], plan.order[c]] = [plan.order[c], plan.order[a]];
+              touched.add(weekKey + tier);
+              render();
+            });
+            row.appendChild(b);
+          });
+          box.appendChild(row);
+        }
+      };
+      render();
+    });
+  });
+  dlg.button('Abbrechen').addEventListener('click', dlg.close);
+  if(!weeks.length) return;
+  const save = dlg.button('Reihenfolge speichern', 'primary');
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    const { data: row } = await pitwallClient.from('lmu_catalog').select('data').eq('key', 'daily_rotation').maybeSingle();
+    const data = (row && row.data) || {};
+    const at = new Date().toISOString();
+    weeks.forEach(({ weekKey, tiers }) => {
+      data[weekKey] = data[weekKey] || {};
+      Object.entries(tiers).forEach(([tier, plan]) => {
+        data[weekKey][tier] = { order: plan.order, phase: plan.phase, confirmed: true, at };
+      });
+    });
+    const oldest = toWeekKey(new Date(Date.now() - 35 * 86400000));
+    Object.keys(data).forEach(k => { if(k < oldest) delete data[k]; });
+    const { error } = await pitwallClient.from('lmu_catalog').upsert({ key: 'daily_rotation', data, updated_at: at }, { onConflict: 'key' });
+    if(error){ dlg.showError('Speichern fehlgeschlagen: ' + error.message); save.disabled = false; return; }
+    dlg.close();
+    dailyRotationCache = null;
+    nextRaceCache = null;
+    Object.keys(scheduleCache).forEach(k => { if(k.startsWith('daily:')) delete scheduleCache[k]; });
+    loadScheduleView();
+  });
+}
+document.getElementById('schedule-order-btn').addEventListener('click', openDailyOrderDialog);
 
 document.getElementById('account-drivers-btn').addEventListener('click', () => {
   document.getElementById('account-dropdown').hidden = true;
