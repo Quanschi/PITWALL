@@ -63,12 +63,15 @@ body{
   align-items:flex-end;
   flex-wrap:wrap;
   gap:12px;
-  padding-right:110px;
+  padding-right:250px;
 }
 #account-area{
   position:absolute;
   top:28px;
   right:32px;
+  display:flex;
+  align-items:center;
+  gap:10px;
 }
 .title{
   font-family:'Rajdhani',sans-serif;
@@ -93,6 +96,15 @@ body{
   text-align:right;
   line-height:1.6;
 }
+/* Official LMU race schedule - one click away from every tab. */
+.header-rc-link{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 12px; border:1px solid var(--line); border-radius:20px;
+  color:var(--text); text-decoration:none; white-space:nowrap;
+  font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.3px;
+}
+.header-rc-link svg{width:15px; height:15px; color:var(--amber);}
+.header-rc-link:hover{border-color:var(--amber); color:var(--amber);}
 .raceline{
   width:100%;
   height:14px;
@@ -232,7 +244,7 @@ body{
 }
 .dash-mini-title{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.6px; text-transform:uppercase; color:var(--muted); margin-bottom:8px;}
 .dash-mini-title span{color:var(--text); text-transform:none; font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:0; font-size:13px;}
-.dash-mini-hint{font-size:12.5px; color:var(--muted); line-height:1.4;}
+
 .dash-mini-row{display:flex; justify-content:space-between; align-items:baseline; font-size:13px; padding:3px 0; border-bottom:1px solid var(--line);}
 .dash-mini-row:last-child{border-bottom:none;}
 .dash-mini-row .k{color:var(--muted);}
@@ -315,7 +327,6 @@ body{
   .dnf-overlay-mark{font-size:48px;}
 }
 
-
 .panel{
   padding:26px 32px 10px 32px;
   display:none;
@@ -333,7 +344,7 @@ body{
 }
 .section-label:first-child{margin-top:0;}
 
-/* ---- Schedule tab ---- */
+/* ---- Filter pills ---- */
 .filter-row{
   display:flex;
   gap:8px;
@@ -361,117 +372,6 @@ body{
 }
 .filter-pill:hover:not(.active){color:var(--text);border-color:var(--muted);}
 
-.schedule-status{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  gap:10px;
-  font-family:'JetBrains Mono',monospace;
-  font-size:12px;
-  color:var(--muted);
-  margin-bottom:14px;
-}
-.schedule-status a{color:var(--red);}
-.schedule-counter{white-space:nowrap;color:var(--muted);}
-.schedule-status{flex-wrap:wrap;}
-.schedule-status-right{display:flex;align-items:baseline;gap:12px;white-space:nowrap;margin-left:auto;}
-.schedule-status .schedule-official{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);}
-.schedule-status .schedule-official:hover{color:var(--text);border-bottom-color:var(--muted);}
-.schedule-order-btn{font:inherit;color:var(--amber);background:none;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer;}
-.schedule-order-btn:hover{border-color:var(--amber);}
-.daily-order-week{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em;}
-.daily-order-tier{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;}
-.daily-order-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
-.daily-order-head .schedule-tier-badge{position:static;}
-.dv-dialog a{color:var(--amber);}
-.daily-order-info{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);flex:1;white-space:nowrap;}
-.daily-order-shift{display:flex;gap:6px;margin-left:auto;}
-.daily-order-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);}
-.daily-order-time{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--amber);min-width:44px;}
-.daily-order-name{flex:1;min-width:0;display:flex;flex-direction:column;}
-.daily-order-name small{color:var(--muted);font-size:12px;}
-.daily-order-btn{font:inherit;font-size:12px;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer;}
-.daily-order-btn.arrow{width:36px;height:36px;padding:0;font-size:16px;}
-.daily-order-btn:disabled{opacity:.3;cursor:default;}
-.daily-order-btn:not(:disabled):hover{border-color:var(--amber);}
-
-.schedule-carousel{
-  display:grid;
-  grid-template-columns:1fr;
-  gap:14px;
-  align-items:start;
-}
-.schedule-tier-section{margin-bottom:6px;}
-.schedule-tier-header{
-  font-family:'JetBrains Mono',monospace;
-  font-size:12px;
-  letter-spacing:1px;
-  text-transform:uppercase;
-  color:var(--amber);
-  margin:4px 0 10px 0;
-}
-.schedule-tier-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start;}
-.schedule-card{
-  position:relative;
-  padding:16px 20px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--panel);
-  box-shadow:var(--shadow-md);
-  cursor:pointer;
-}
-.schedule-card-head{
-  padding-right:92px;
-  margin-bottom:2px;
-}
-.schedule-circuit{
-  font-family:'Rajdhani',sans-serif;
-  font-weight:700;
-  font-size:22px;
-  color:var(--text);
-  line-height:1.15;
-}
-.schedule-tier-badge{
-  position:absolute;
-  top:18px;
-  right:24px;
-  font-family:'JetBrains Mono',monospace;
-  font-size:11.5px;
-  padding:3px 10px;
-  border-radius:20px;
-  text-transform:uppercase;
-  background:rgba(139,144,153,0.15);
-  color:var(--muted);
-  white-space:nowrap;
-}
-/* Difficulty now actually reads as a difficulty scale (green→amber→red)
-   instead of every non-championship race sharing one red badge regardless
-   of tier - a championship keeps its own trophy marker on top of whatever
-   tier it's rated at, instead of hiding the tier behind a violet override. */
-/* Tiers in LMU's SR colours: Bronze, Silver, Gold. */
-.schedule-tier-badge.tier-beginner{background:rgba(232,128,48,0.28); color:#F0954A;}
-.schedule-tier-badge.tier-intermediate{background:rgba(214,224,238,0.26); color:#E6EDF7;}
-.schedule-tier-badge.tier-advanced{background:rgba(255,204,0,0.26); color:#FFD21F;}
-.schedule-tier-header.tier-beginner{color:#F0954A;}
-.schedule-tier-header.tier-intermediate{color:#E6EDF7;}
-.schedule-tier-header.tier-advanced{color:#FFD21F;}
-.schedule-location{
-  font-size:14.5px;
-  color:var(--muted);
-  margin-bottom:4px;
-}
-.schedule-series{
-  font-family:'JetBrains Mono',monospace;
-  font-size:13px;
-  color:var(--amber);
-  letter-spacing:0.5px;
-  margin-bottom:2px;
-}
-.schedule-meta{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:14.5px; color:var(--muted); margin-bottom:10px;}
-/* Equal-height cards (min-height set by equalizeScheduleCards): duration,
-   countdown and the details toggle sit at the bottom of every card. */
-.schedule-card{display:flex;flex-direction:column;}
-.schedule-card > .schedule-meta{margin-top:auto;}
 .class-badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;}
 .class-badge{
   font-family:'JetBrains Mono',monospace;
@@ -493,78 +393,7 @@ body{
   color:#fff;
   white-space:nowrap;
 }
-.schedule-countdown{
-  font-family:'JetBrains Mono',monospace;
-  font-size:12.5px;
-  letter-spacing:0.3px;
-  text-transform:none;
-  color:var(--start);
-  white-space:nowrap;
-}
-.schedule-times{
-  display:grid;
-  grid-template-columns:repeat(auto-fill, minmax(60px, 1fr));
-  gap:7px;
-}
-.schedule-time-chip{
-  font-family:'JetBrains Mono',monospace;
-  font-size:13px;
-  background:var(--panel-2);
-  padding:6px 4px;
-  border-radius:6px;
-  color:var(--text);
-  text-align:center;
-  transition:transform .15s var(--ease);
-}
-.schedule-time-chip.next{border:1px solid var(--red);color:var(--red);}
-.schedule-time-chip.past{color:var(--muted);text-decoration:line-through;opacity:0.55;}
 
-.schedule-date-groups{display:flex;flex-direction:column;gap:6px;}
-.schedule-date-group{}
-.schedule-date-toggle{
-  width:100%;
-  text-align:left;
-  font-family:'JetBrains Mono',monospace;
-  font-size:13.5px;
-  letter-spacing:0.3px;
-  color:var(--text);
-  background:var(--panel-2);
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:9px 13px;
-  cursor:pointer;
-  transition:all .2s var(--ease);
-}
-.schedule-date-toggle.open{border-color:var(--red);color:var(--red);}
-.schedule-date-times{margin:8px 2px 0 2px;}
-.schedule-details-toggle{
-  margin-top:14px;
-  font-family:'JetBrains Mono',monospace;
-  font-size:11.5px;
-  letter-spacing:0.5px;
-  color:var(--muted);
-}
-.schedule-expand{
-  margin-top:12px;
-  padding-top:12px;
-  border-top:1px solid var(--line);
-}
-.schedule-details{
-  margin-top:14px;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px 16px;
-}
-.schedule-detail-item{font-size:13px;}
-.schedule-detail-label{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;
-  letter-spacing:1px;
-  text-transform:uppercase;
-  color:var(--muted);
-  margin-bottom:2px;
-}
-.schedule-detail-value{color:var(--text);}
 .schedule-empty{
   display:flex;
   align-items:center;
@@ -573,13 +402,6 @@ body{
   font-size:14px;
   padding:60px 24px;
   text-align:center;
-}
-.schedule-tbd{
-  font-size:14px;
-  color:var(--muted);
-  background:var(--panel-2);
-  border-radius:8px;
-  padding:10px 12px;
 }
 
 /* ---- Logbook tab ---- */
@@ -1727,8 +1549,10 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   .tabs, .panel{padding-left:16px;padding-right:16px;}
   .title{font-size:24px;}
   .subtitle{font-size:10.5px;margin-top:2px;}
-  .header-top{padding-right:70px;}
-  .header-titles{max-width:calc(100% - 70px);}
+  .header-top{padding-right:110px;}
+  .header-titles{max-width:100%;}
+  .header-rc-link{padding:6px 9px;}
+  .header-rc-text{display:none;}
   #account-area{top:16px;right:16px;}
   #account-username-label{display:none;}
   .account-profile-btn{padding:4px;}
@@ -1739,29 +1563,13 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   .section-label{margin:16px 0 8px 0;}
   .filter-row{margin:2px 0 12px 0;gap:6px;}
   .filter-pill{padding:6px 11px;font-size:10.5px;}
-  .schedule-card{padding:14px 18px;}
+  
 
   .ref-times-table th, .ref-times-table td{padding:9px 10px;}
 }
 
 /* ---- Wide desktop ---- */
 @media(min-width:900px){
-  /* Schedule flows into a multi-column grid so many races are visible at
-     once instead of one full-height card at a time. */
-  .schedule-carousel{grid-template-columns:repeat(auto-fill, minmax(360px, 1fr));max-width:1400px;}
-
-  /* Grouped-by-difficulty view (the "All" filter): three columns side by
-     side, one per tier, instead of stacked sections - so Beginner/
-     Intermediate/Advanced can be compared at a glance. */
-  .schedule-carousel.is-grouped{
-    display:flex;
-    flex-direction:row;
-    align-items:flex-start;
-    gap:20px;
-    max-width:none;
-  }
-  .schedule-carousel.is-grouped .schedule-tier-section{flex:1;min-width:0;}
-
   /* Team Events: create-form on the left, the event list on the right -
      same order/grouping as the stacked mobile layout, just arranged as
      columns. The list stays one event per row (no side-by-side grid) but
@@ -1805,10 +1613,7 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   white-space:pre-line;
 }
 .pitwall-modal-actions{display:flex;gap:10px;justify-content:flex-end;}
-#panel-schedule.is-offline > :not(.schedule-offline){display:none !important;}
-.schedule-offline{display:flex; flex-direction:column; gap:6px; margin:8px 0; padding:22px 20px; border:1px solid var(--line); border-radius:14px; background:var(--panel); color:var(--muted); font-size:14px; line-height:1.5;}
-.schedule-offline[hidden]{display:none;}
-.schedule-offline b{font-family:'Rajdhani',sans-serif; font-size:20px; color:var(--text);}
+
 .account-dropdown-item.admin{color:var(--amber); font-weight:600; display:flex; align-items:center; gap:8px;}
 .account-dropdown-item.admin .account-alerts-count{min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--amber); color:#2A1A00; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center;}
 .sync-alert{padding:10px 0; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:3px; font-size:13px;}
@@ -1891,11 +1696,10 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   .dv-rights .dv-right-tabs .filter-pill{height:40px; padding:0 16px; font-size:12.5px;}
   .dv-rights .dv-right-list{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;}
   .dv-rights .dv-right-head{grid-column:1 / -1; font-size:11.5px; padding-top:10px;}
-  /* Reihenfolge Daily-Rennen: the three tiers side by side. */
-  .pitwall-modal.daily-order{max-width:1180px; width:calc(100vw - 64px); padding:30px 32px;}
-  .daily-order .pitwall-modal-title{font-size:24px;}
-  .daily-order-grid{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; align-items:start;}
-  .daily-order-grid .daily-order-tier{margin-top:0;}
+  
+  
+  
+  
   .dv-rights .dv-right-row{min-height:64px; padding:10px 16px;}
   .dv-rights .dv-right-row.tabrow{grid-column:1 / -1;}
   .dv-rights .dv-right-name{font-size:15px;}
@@ -2009,22 +1813,6 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .adddrivers-chip button:hover{color:var(--red);}
 .adddrivers-empty-hint{font-size:12px;color:var(--muted);}
 
-.live-strip{
-  display:flex; align-items:center; gap:10px;
-  margin:14px 32px 0 32px; padding:10px 18px;
-  background:rgba(255,176,32,0.1); border:1px solid rgba(255,176,32,0.3); border-radius:10px;
-  cursor:pointer; transition:all .2s var(--ease);
-}
-.live-strip:hover{background:rgba(255,176,32,0.16); border-color:var(--amber);}
-.live-strip-dot{width:7px; height:7px; border-radius:50%; background:var(--amber); flex-shrink:0; box-shadow:0 0 8px var(--amber); animation:pulse-dot 1.6s infinite;}
-.live-strip-label{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted);}
-.live-strip-track{font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; color:var(--text);}
-.live-strip-countdown{margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; color:var(--start); white-space:nowrap;}
-@media(max-width:640px){
-  .live-strip{margin:12px 16px 0 16px; padding:9px 14px; flex-wrap:wrap;}
-  .live-strip-label{display:none;}
-}
-
 .auth-gate-overlay{
   position:fixed; inset:0; z-index:9999;
   background:var(--carbon);
@@ -2070,10 +1858,6 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
       <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
       <span class="tab-label">Dashboard</span>
     </div>
-    <div class="tab schedule" id="tab-schedule" data-panel="schedule" onclick="showPanel('schedule')">
-      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
-      <span class="tab-label">Schedule</span>
-    </div>
     <div class="tab logbook" id="tab-logbook" data-panel="logbook" onclick="showPanel('logbook')">
       <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6M12 3v2"/></svg>
       <span class="tab-label">Rundenzeiten</span>
@@ -2097,10 +1881,11 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 <div class="header">
   <div class="header-top">
     <div class="header-titles">
-      <p class="subtitle">LMU · Dashboard · Schedule · Rundenzeiten · Team Events · Sprit-Rechner</p>
+      <p class="subtitle">LMU · Dashboard · Rundenzeiten · Team Events · Sprit-Rechner</p>
     </div>
     <div class="stamp">
       <div id="account-area">
+        <a class="header-rc-link" href="https://racecontrol.gg/schedule" target="_blank" rel="noopener noreferrer" title="Offizieller LMU-Rennplan auf racecontrol.gg (neuer Tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span class="header-rc-text">Rennplan</span><span aria-hidden="true">↗</span></a>
         <div id="account-profile" hidden>
           <button type="button" id="account-profile-btn" class="account-profile-btn">
             <img id="account-avatar-img" class="account-avatar" hidden alt="">
@@ -2135,63 +1920,9 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   </svg>
 </div>
 
-<!-- Persistent countdown - visible no matter which tab is open, so the one
-     thing that actually matters in the moment (when does the next session
-     go green) never requires a detour through Dashboard just to check. -->
-<div class="live-strip" id="live-strip" onclick="goToNextRace()" hidden>
-  <span class="live-strip-dot"></span>
-  <span class="live-strip-label">Nächstes Rennen</span>
-  <span class="live-strip-track" id="live-strip-track"></span>
-  <span class="live-strip-countdown" id="live-strip-countdown"></span>
-</div>
-
 <!-- DASHBOARD -->
 <div class="panel active" id="panel-dashboard">
   <div id="dash-next-start"><div class="schedule-empty">Lade dein nächstes Event…</div></div>
-
-  <p class="section-label" id="dash-next-race-label">Nächstes Rennen</p>
-  <div id="dash-next-race"><div class="schedule-empty">Lade nächstes Rennen…</div></div>
-
-  <div class="dash-stat-grid">
-    <div class="dash-mini-tile" id="dash-reftimes-tile">
-      <div class="dash-mini-title">⏱ Referenzzeiten <span id="dash-reftimes-track"></span></div>
-      <div class="dash-mini-body" id="dash-reftimes-body"><span class="dash-mini-hint">Lade…</span></div>
-    </div>
-  </div>
-</div>
-
-<!-- SCHEDULE -->
-<div class="panel" id="panel-schedule">
-
-  <div class="schedule-offline" id="schedule-offline" hidden>
-    <b>Schedule derzeit nicht verfügbar</b>
-    <span>Der Rennplan wird gerade überarbeitet und ist bald wieder da.</span>
-  </div>
-
-  <div class="filter-row" id="race-type-filter">
-    <button class="filter-pill" data-type="daily" type="button">Daily Races</button>
-    <button class="filter-pill" data-type="weekly" type="button">Weekly</button>
-    <button class="filter-pill" data-type="special" type="button">Special Events</button>
-  </div>
-
-  <p class="section-label">Schwierigkeit</p>
-  <div class="filter-row" id="difficulty-filter">
-    <button class="filter-pill" data-difficulty="all" type="button">All</button>
-    <button class="filter-pill" data-difficulty="beginner" type="button">Beginner</button>
-    <button class="filter-pill" data-difficulty="intermediate" type="button">Intermediate</button>
-    <button class="filter-pill" data-difficulty="advanced" type="button">Advanced</button>
-  </div>
-
-
-  <div class="schedule-status">
-    <span id="schedule-status-text">Lade Rennplan…</span>
-    <span class="schedule-status-right">
-      <span class="schedule-counter" id="schedule-counter"></span>
-      <button type="button" class="schedule-order-btn" id="schedule-order-btn" hidden title="Startreihenfolge der Daily-Rennen festlegen (nur Admins)">⇅ Reihenfolge</button>
-      <a class="schedule-official" href="https://racecontrol.gg/schedule" target="_blank" rel="noopener noreferrer" title="Offiziellen Rennplan auf racecontrol.gg öffnen">racecontrol.gg ↗</a>
-    </span>
-  </div>
-  <div class="schedule-carousel" id="schedule-carousel"></div>
 
 </div>
 
@@ -2398,10 +2129,10 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
         <footer class="ec-foot">
           <div class="ec-checks" id="te-editor-checks" aria-live="polite"></div>
           <div class="ec-foot-right">
-            <div class="ec-link" id="te-link-schedule-field" title="Verhindert, dass später ein doppeltes Event entsteht, wenn dieses Rennen auch im Schedule-Tab auftaucht. Gibt es das dort schon, werden die Teams direkt dorthin übertragen.">
-              <label for="te-link-schedule">Schedule-Rennen</label>
+            <div class="ec-link" id="te-link-schedule-field" title="Verhindert ein doppeltes Event, wenn LMU dieses Rennen auch im Discord ankündigt (daraus entsteht automatisch ein Team Event). Gibt es das schon, werden die Teams direkt dorthin übertragen.">
+              <label for="te-link-schedule">LMU-Event</label>
               <select id="te-link-schedule">
-                <option value="">Kein passendes Schedule-Rennen…</option>
+                <option value="">Kein passendes LMU-Event…</option>
               </select>
             </div>
             <button type="button" class="ec-publish" id="te-publish-btn">Event veröffentlichen</button>
@@ -2568,15 +2299,12 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
-// ---- Schedule tab: own cards rendered from lmuportal.com's public Supabase
-// data (their anon key + open REST API are meant for direct client use,
-// unlike lmuschedule.com's origin-locked API) ----
+// ---- Race data: track/car lists from lmuportal.com's public Supabase (their
+// anon key + open REST API are meant for direct client use), weekly and
+// special races from LMU's Discord posts (lmu_schedule) for Team Events. ----
 const SUPABASE_URL = 'https://db.lmuportal.space';
 const SUPABASE_ANON_KEY = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc3Njg3MDc4MCwiZXhwIjo0OTMyNTQ0MzgwLCJyb2xlIjoiYW5vbiJ9.aE59DqdkNMhjsD82MmAc2AYnwp2KENVjzoHTyWmUx3Y';
 
-let storedDifficulty = 'all';
-try{ storedDifficulty = localStorage.getItem('pitwall-difficulty') || 'all'; }catch(e){}
-let scheduleFilters = { type: 'daily', difficulty: storedDifficulty };
 const scheduleCache = {};
 
 function mostRecentTuesdayUtc(date){
@@ -2621,15 +2349,6 @@ async function supabaseSelect(table, query){
   }
 }
 
-function timesFromTodayList(hhmmssList){
-  return (hhmmssList || []).map(t => {
-    const [hh, mm, ss] = t.split(':').map(Number);
-    const d = new Date();
-    d.setUTCHours(hh, mm, ss || 0, 0);
-    return d;
-  });
-}
-
 // race_days/times_utc describe a weekly-recurring pattern anchored to week_key
 // (the Tuesday that rotation went live). weekOffset shifts by whole weeks so
 // weekly races can fall back to "next week" once this week's slots are done.
@@ -2650,7 +2369,6 @@ function occurrencesForWeek(weekKeyStr, raceDays, timesUtc, weekOffset){
   return out;
 }
 
-const WEEKDAY_NAMES_DE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const TIER_ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
 // Series explicitly not wanted on the schedule, regardless of how complete
 // their data is - matched case-insensitively against series_name.
@@ -2670,104 +2388,6 @@ function loadTracksBySlug(){
   return tracksBySlugPromise;
 }
 
-function tierFromLeaderboardId(id){
-  const m = /^championship-([a-z]+)-/.exec(id || '');
-  return m ? m[1] : null;
-}
-
-// Championships are official LMU season-long series (points, fixed rounds),
-// a different shape from the casual ranked race_series table - season and
-// series/round metadata are loaded once and cached for the page's lifetime.
-let championshipLookupsPromise = null;
-function loadChampionshipLookups(){
-  if(!championshipLookupsPromise){
-    championshipLookupsPromise = (async () => {
-      const seasons = await supabaseSelect('championship_season',
-        'select=season_id,season_name,status,current_week,total_weeks&status=eq.active&limit=1');
-      const season = seasons[0] || null;
-      if(!season) return { season: null, seriesById: {}, roundsById: {} };
-
-      const seriesRows = await supabaseSelect('championship_series',
-        `select=championship_series_id,series_name,car_classes,race_duration_minutes,setup,sr_requirement,driver_swap_enabled,fuel_multiplier,tyres_available&season_id=eq.${season.season_id}`);
-      const seriesById = {};
-      seriesRows.forEach(s => { seriesById[s.championship_series_id] = s; });
-
-      const roundRows = await supabaseSelect('championship_round',
-        'select=championship_round_id,championship_series_id,track_friendly_name,track_config,race_weather');
-      const roundsById = {};
-      roundRows.forEach(r => { roundsById[r.championship_round_id] = r; });
-
-      return { season, seriesById, roundsById };
-    })().catch(() => ({ season: null, seriesById: {}, roundsById: {} }));
-  }
-  return championshipLookupsPromise;
-}
-
-async function fetchChampionshipCards(difficulty){
-  const { season, seriesById, roundsById } = await loadChampionshipLookups();
-  if(!season) return [];
-
-  const nowIso = new Date().toISOString();
-  const events = await supabaseSelect('championship_event',
-    `select=championship_round_id,race_starts_at,leaderboard_id&race_starts_at=gte.${nowIso}&order=race_starts_at.asc&limit=500`);
-
-  const tracksBySlug = await loadTracksBySlug();
-  // championship_round only gives a friendly track name, not a slug - match
-  // it against the tracks table by name so we still get town/country/layout.
-  const tracksByName = {};
-  Object.values(tracksBySlug).forEach(t => { tracksByName[(t.short_name || '').toLowerCase()] = t; });
-
-  const seasonLabel = `${season.season_name} · Woche ${season.current_week}/${season.total_weeks}`;
-  const groups = {};
-  events.forEach(ev => {
-    const round = roundsById[ev.championship_round_id];
-    if(!round) return; // belongs to a series/season we didn't load (e.g. archived)
-    const series = seriesById[round.championship_series_id];
-    if(!series) return;
-    const tier = tierFromLeaderboardId(ev.leaderboard_id);
-    if(difficulty !== 'all' && tier !== difficulty) return;
-
-    if(!groups[ev.championship_round_id]){
-      const track = tracksByName[(round.track_friendly_name || '').toLowerCase()] || null;
-      const variants = track && track.variants ? track.variants : [];
-      groups[ev.championship_round_id] = {
-        type: 'championship',
-        tier_name: tier,
-        track_name: round.track_friendly_name,
-        track_config: round.track_config,
-        series_name: series.series_name,
-        car_classes: series.car_classes,
-        race_duration_minutes: series.race_duration_minutes,
-        setup: series.setup,
-        tyre_allowance: series.tyres_available,
-        fuel_multiplier: series.fuel_multiplier,
-        driver_swap_enabled: series.driver_swap_enabled,
-        sr_requirement: series.sr_requirement,
-        race_weather: round.race_weather,
-        town: track ? track.town : null,
-        country: track ? track.country : null,
-        defaultLayout: variants.length ? variants[0] : null,
-        hasLayoutChoice: variants.length > 1,
-        seasonLabel,
-        times: [],
-      };
-    }
-    groups[ev.championship_round_id].times.push(new Date(ev.race_starts_at));
-  });
-
-  const cards = Object.values(groups);
-  cards.forEach(c => c.times.sort((a, b) => a - b));
-  cards.sort((a, b) => {
-    if(difficulty === 'all'){
-      const rankA = TIER_ORDER[a.tier_name] ?? 99;
-      const rankB = TIER_ORDER[b.tier_name] ?? 99;
-      if(rankA !== rankB) return rankA - rankB;
-    }
-    return a.times[0] - b.times[0];
-  });
-  return cards;
-}
-
 async function fetchScheduleCards(type, difficulty){
   const cacheKey = `${type}:${difficulty}`;
   // Cached cards hold today's start times - after 30 min (or past midnight
@@ -2775,32 +2395,22 @@ async function fetchScheduleCards(type, difficulty){
   const cached = scheduleCache[cacheKey];
   if(cached && Date.now() - cached.at < 30 * 60000) return cached.cards;
 
-  if(type === 'championship'){
-    const cards = await fetchChampionshipCards(difficulty);
-    scheduleCache[cacheKey] = { cards: cards, at: Date.now() };
-    return cards;
-  }
-
-  // Own schedule since lmuportal shut down: everything from LMU's Discord
-  // posts (daily races since racecontrol.gg moved to RaceOS on 08.12.2026).
+  // Weekly and special races from LMU's Discord posts (Edge Function
+  // "discord-sync"); daily races are no longer shown (Schedule tab removed
+  // 08.12.2026 - racecontrol.gg has the official schedule).
   await ensureDiscordFresh();
   const currentWeekKey = toWeekKey(mostRecentTuesdayUtc(new Date()));
-  let rows;
-  if(type === 'daily'){
-    rows = (await dailyRowsFromDiscord()).filter(r => difficulty === 'all' || r.tier_name === difficulty);
+  let q = pitwallClient.from('lmu_schedule').select(OWN_SCHEDULE_COLUMNS).eq('type', type);
+  if(type === 'special'){
+    const since = new Date(currentWeekKey + 'T00:00:00Z');
+    since.setUTCDate(since.getUTCDate() - 21);
+    q = q.gte('week_key', toWeekKey(since));
   }else{
-    let q = pitwallClient.from('lmu_schedule').select(OWN_SCHEDULE_COLUMNS).eq('type', type);
-    if(type === 'special'){
-      const since = new Date(currentWeekKey + 'T00:00:00Z');
-      since.setUTCDate(since.getUTCDate() - 21);
-      q = q.gte('week_key', toWeekKey(since));
-    }else{
-      q = q.lte('week_key', currentWeekKey).order('week_key', { ascending: false });
-    }
-    const { data: ownRows, error: ownErr } = await q.limit(300);
-    if(ownErr) throw ownErr;
-    rows = (ownRows || []).map(ownScheduleRowToSeries);
+    q = q.lte('week_key', currentWeekKey).order('week_key', { ascending: false });
   }
+  const { data: ownRows, error: ownErr } = await q.limit(300);
+  if(ownErr) throw ownErr;
+  let rows = (ownRows || []).map(ownScheduleRowToSeries);
   if(type === 'weekly'){
     if(rows.length){
       const latestWeek = rows[0].week_key;
@@ -2814,9 +2424,6 @@ async function fetchScheduleCards(type, difficulty){
     let times;
     if(r.starts_utc && r.starts_utc.length){
       times = r.starts_utc.map(s => new Date(s));
-    }else if(type === 'daily'){
-      // Daily races only ever cover "today" - no other day is meaningful here.
-      times = timesFromTodayList(r.todays_start_times_utc);
     }else{
       times = occurrencesForWeek(r.week_key, r.race_days, r.times_utc, 0);
       if(type === 'weekly' && times.length > 0 && times.every(d => d.getTime() < now)){
@@ -2879,20 +2486,8 @@ async function fetchScheduleCards(type, difficulty){
   return usable;
 }
 
-// Name -> slug, for matching LMU's series names (Discord vs racecontrol).
-function dcSlug(s){ return foldAccents(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60); }
-
-// race_series-like shape from an lmu_schedule row (what fetchScheduleCards maps).
-function dailyTimesList(everyMin, offset){
-  const out = [];
-  for(let m = (offset || 0) % everyMin; m < 1440; m += everyMin){
-    out.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00`);
-  }
-  return out;
-}
 function ownScheduleRowToSeries(r){
   return Object.assign({}, r, {
-    todays_start_times_utc: r.every_minutes ? dailyTimesList(r.every_minutes, r.offset_minutes) : [],
     race_days: r.race_days || [], times_utc: r.times_utc || [],
     track_slug: null, fuel_multiplier: null, race_weather: null,
     practice_duration_minutes: null, qualifying_duration_minutes: null,
@@ -2901,10 +2496,10 @@ function ownScheduleRowToSeries(r){
 const OWN_SCHEDULE_COLUMNS = 'series_id,week_key,type,tier_name,series_name,track_name,track_config,car_classes,race_duration_minutes,every_minutes,offset_minutes,race_days,times_utc,starts_utc,setup,tyre_warmers,tyre_allowance,quali_tyres,driver_swap_enabled,sr_requirement,requirements,qualifying_info,race_info';
 
 // LMU's Discord posts (via Pitwall's own bot on Arved's server, Edge Function
-// "discord-sync") bring weekly + special races, the daily races' classes and
-// notes. Same rhythm as the racecontrol sync: whoever opens Pitwall triggers
-// it when the stored posts are older than an hour, at most every 10 minutes
-// per browser. If it fails, the stored data still shows.
+// "discord-sync") bring weekly + special races; special events with driver
+// swap become Team Events automatically. Whoever opens Pitwall triggers it
+// when the stored posts are older than an hour, at most every 10 minutes per
+// browser. If it fails, the stored data still shows.
 let discordSyncPromise = null;
 function ensureDiscordFresh(){
   if(discordSyncPromise) return discordSyncPromise;
@@ -2918,8 +2513,6 @@ function ensureDiscordFresh(){
       if(error) console.warn('Discord posts not refreshed:', error.message);
       else{
         Object.keys(scheduleCache).forEach(k => delete scheduleCache[k]);
-        discordDailyCache = null;
-        dailyEveryCache = null;
         if(res && res.events_created && res.events_created.length && typeof loadTeamEvents === 'function') loadTeamEvents();
       }
     }catch(err){
@@ -2929,619 +2522,11 @@ function ensureDiscordFresh(){
   setTimeout(() => { discordSyncPromise = null; }, 10 * 60000);
   return discordSyncPromise;
 }
-// Per week: the daily series from Discord (classes, duration, tyres).
-let discordDailyCache = null;
-async function loadDiscordDaily(){
-  if(discordDailyCache && Date.now() - discordDailyCache.at < 10 * 60000) return discordDailyCache.data;
-  let data = {};
-  try{
-    const { data: row } = await pitwallClient.from('lmu_catalog').select('data').eq('key', 'discord_daily').maybeSingle();
-    data = (row && row.data) || {};
-  }catch(e){}
-  discordDailyCache = { data, at: Date.now() };
-  return data;
-}
-// Daily races since racecontrol.gg moved to RaceOS (08.12.2026): only from
-// LMU's weekly Discord post. Per tier it says "starts every N min" and lists
-// the series; they take turns on a fixed UTC grid - tier slot k starts at
-// Tuesday 00:00 UTC + phase + k*N and runs series order[k mod count].
-// racecontrol showed the same grid for 7 weeks: Bronze :00, Silver :10,
-// Gold :25. Which series takes which slot can't be read from the post, so
-// admins set it in the Schedule ("Reihenfolge", lmu_catalog 'daily_rotation');
-// until then the post's order is used and marked as unchecked.
-const DAILY_TIERS = ['beginner', 'intermediate', 'advanced'];
-const DAILY_DEFAULT_PHASE = { beginner: 0, intermediate: 10, advanced: 25 };
-const DAILY_DEFAULT_EVERY = { beginner: 15, intermediate: 20, advanced: 30 };
-const DAILY_SR = { beginner: 'Bronze', intermediate: 'Silver', advanced: 'Gold' };
-const POST_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-
-// "starts every N min" per tier and week, read from the stored posts (oldest
-// first, so a newer post about the same week wins).
-let dailyEveryCache = null;
-async function loadDailyEvery(){
-  if(dailyEveryCache && Date.now() - dailyEveryCache.at < 10 * 60000) return dailyEveryCache.data;
-  const data = {};
-  try{
-    const since = new Date(Date.now() - 35 * 86400000).toISOString();
-    const { data: posts } = await pitwallClient.from('lmu_discord_posts').select('posted_at,content')
-      .gte('posted_at', since).order('posted_at', { ascending: true });
-    (posts || []).forEach(p => {
-      let week = null, tier = null;
-      String(p.content || '').split(/\r?\n/).forEach(raw => {
-        const line = raw.replace(/^\s*#{1,3}\s*/, '').replace(/\*\*|__/g, '').trim();
-        const from = line.match(/Schedule from:?\s*(\d{1,2})[a-z]*\s+([A-Za-z]+)\s+(\d{4})/i);
-        if(from){
-          const m = POST_MONTHS.indexOf(from[2].toLowerCase());
-          week = m >= 0 ? toWeekKey(mostRecentTuesdayUtc(new Date(Date.UTC(+from[3], m, +from[1])))) : null;
-          tier = null;
-          return;
-        }
-        const head = line.match(/^(beginner|intermediate|advanced)\b/i);
-        if(head){ tier = head[1].toLowerCase(); return; }
-        if(/^(weekly|special)\b/i.test(line)){ tier = null; return; }
-        const every = line.match(/^starts every\s*(\d+)\s*min/i);
-        if(every && week && tier) (data[week] = data[week] || {})[tier] = Number(every[1]);
-      });
-    });
-  }catch(e){}
-  dailyEveryCache = { data, at: Date.now() };
-  return data;
-}
-
-let dailyRotationCache = null;
-async function loadDailyRotation(){
-  if(dailyRotationCache && Date.now() - dailyRotationCache.at < 10 * 60000) return dailyRotationCache.data;
-  let data = {};
-  try{
-    const { data: row } = await pitwallClient.from('lmu_catalog').select('data').eq('key', 'daily_rotation').maybeSingle();
-    data = (row && row.data) || {};
-  }catch(e){}
-  dailyRotationCache = { data, at: Date.now() };
-  return data;
-}
-
-// The current week and, if its post is already there, the next one.
-async function loadDailyWeeks(){
-  const [discordDaily, everyByWeek, rotation] = await Promise.all([loadDiscordDaily(), loadDailyEvery(), loadDailyRotation()]);
-  const current = mostRecentTuesdayUtc(new Date());
-  const next = new Date(current); next.setUTCDate(next.getUTCDate() + 7);
-  return [toWeekKey(current), toWeekKey(next)].map(weekKey => {
-    const series = ((discordDaily[weekKey] || {}).series || []);
-    const tiers = {};
-    DAILY_TIERS.forEach(tier => {
-      const list = series.filter(s => s.tier === tier);
-      if(!list.length) return;
-      const slugs = list.map(s => dcSlug(s.name));
-      const rot = (rotation[weekKey] || {})[tier] || null;
-      const saved = rot && Array.isArray(rot.order) ? rot.order : [];
-      const order = saved.filter(s => slugs.includes(s));
-      slugs.forEach(s => { if(!order.includes(s)) order.push(s); });
-      tiers[tier] = {
-        order,
-        bySlug: Object.fromEntries(list.map(s => [dcSlug(s.name), s])),
-        every: ((everyByWeek[weekKey] || {})[tier]) || DAILY_DEFAULT_EVERY[tier],
-        phase: rot && Number.isFinite(rot.phase) ? rot.phase : DAILY_DEFAULT_PHASE[tier],
-        confirmed: !!(rot && rot.confirmed && saved.length === order.length && saved.every(s => slugs.includes(s))),
-      };
-    });
-    return { weekKey, tiers };
-  }).filter(w => Object.keys(w.tiers).length);
-}
-
-// Start of slot k of a tier (ms). Slot k runs plan.order[k mod count].
-function dailySlotStart(weekKey, plan, k){
-  return Date.parse(weekKey + 'T00:00:00Z') + (plan.phase + k * plan.every) * 60000;
-}
-// First slot index starting at or after `at` (never before the week starts).
-function dailyNextSlot(weekKey, plan, at){
-  const k = Math.ceil((at - dailySlotStart(weekKey, plan, 0)) / (plan.every * 60000));
-  return Math.max(0, k);
-}
-
-async function dailyRowsFromDiscord(){
-  const weeks = await loadDailyWeeks();
-  const now = Date.now(), from = now - 3 * 3600000, to = now + 24 * 3600000;
-  const rows = [];
-  weeks.forEach(({ weekKey, tiers }) => {
-    const weekEnd = Date.parse(weekKey + 'T00:00:00Z') + 7 * 86400000;
-    Object.entries(tiers).forEach(([tier, plan]) => {
-      const n = plan.order.length;
-      plan.order.forEach((slugName, idx) => {
-        const s = plan.bySlug[slugName];
-        const starts = [];
-        for(let k = dailyNextSlot(weekKey, plan, from); ; k++){
-          const t = dailySlotStart(weekKey, plan, k);
-          if(t >= to || t >= weekEnd) break;
-          if(((k % n) + n) % n === idx) starts.push(new Date(t).toISOString());
-        }
-        rows.push(ownScheduleRowToSeries({
-          series_id: 'dc-daily-' + slugName, week_key: weekKey, type: 'daily', tier_name: tier,
-          series_name: s.name, track_name: s.track_name,
-          track_config: /^rc$/i.test(s.track_config || '') ? null : s.track_config, // "(RC)" = road course, no real layout
-          car_classes: s.car_classes && s.car_classes.length ? s.car_classes : null,
-          race_duration_minutes: s.race_duration_minutes, every_minutes: plan.every * n, offset_minutes: 0,
-          starts_utc: starts, setup: s.setup, tyre_warmers: s.tyre_warmers, tyre_allowance: s.tyre_allowance,
-          quali_tyres: !!s.quali_tyres, driver_swap_enabled: false, sr_requirement: DAILY_SR[tier] || null,
-          requirements: null, qualifying_info: null, race_info: null, orderUnchecked: !plan.confirmed,
-        }));
-      });
-    });
-  });
-  return rows;
-}
-
-// Sky codes aren't officially documented anywhere we could find - this is a
-// reasonable best-effort reading of the observed 0-3 range, not confirmed by
-// Studio 397/lmuportal docs.
-function skyLabel(code){
-  const n = parseInt(code, 10);
-  if(isNaN(n)) return null;
-  if(n <= 0) return 'Sonnig';
-  if(n === 1) return 'Leicht bewölkt';
-  if(n === 2) return 'Bewölkt';
-  if(n === 3) return 'Stark bewölkt';
-  return 'Regen möglich';
-}
-
-function dayNightLabel(timeOfDay, startTimeMinutes){
-  let hour = null;
-  const m = /^(\d+)h/.exec(timeOfDay || '');
-  if(m){
-    hour = parseInt(m[1], 10);
-  }else if(startTimeMinutes !== undefined && startTimeMinutes !== null){
-    hour = Math.floor(Number(startTimeMinutes) / 60) % 24;
-  }
-  if(hour === null || isNaN(hour)) return null;
-  return (hour < 6 || hour >= 20) ? 'Nacht' : 'Tag';
-}
-
-// Best-effort reading of real_road/water_depth - Studio 397/lmuportal don't
-// publicly document these values, so this is an approximation, not a
-// guaranteed-accurate reading.
-function trackConditionLabel(seg){
-  if(!seg) return null;
-  const wdRaw = seg.water_depth !== undefined ? seg.water_depth : seg.waterDepth;
-  const wd = wdRaw === undefined || wdRaw === null ? null : parseFloat(wdRaw);
-  const rr = String(seg.real_road || seg.realRoad || '').toUpperCase();
-  if(rr.includes('SATURATED') || rr.includes('FLOOD')) return 'Nass';
-  if(rr.includes('WET')) return 'Nass';
-  if(rr.includes('DAMP')) return 'Feucht';
-  if(wd !== null){
-    if(wd > 0.3) return 'Nass';
-    if(wd > 0) return 'Feucht';
-    return 'Trocken';
-  }
-  if(rr.includes('DRY') || rr.includes('GREEN') || rr.includes('FAST') || rr === 'NATURAL') return 'Trocken';
-  return null;
-}
-
-function summarizeWeather(weatherField){
-  let segments = weatherField;
-  if(segments && !Array.isArray(segments) && Array.isArray(segments.weather)) segments = segments.weather;
-  if(!Array.isArray(segments) || segments.length === 0) return null;
-  const num = (seg, keyA, keyB) => {
-    const v = seg[keyA] !== undefined ? seg[keyA] : seg[keyB];
-    return v === undefined || v === null ? null : parseFloat(v);
-  };
-  const first = segments[0];
-  const temp = num(first, 'temperature', 'temperature');
-  const humidity = num(first, 'humidity', 'humidity');
-  const wind = num(first, 'windSpeed', 'wind_speed');
-  const sky = skyLabel(first.sky);
-  const dayNight = dayNightLabel(first.time_of_day || first.timeOfDay, first.start_time !== undefined ? first.start_time : first.startTime);
-  const rainValues = segments.map(s => num(s, 'rainChange', 'rain_change')).filter(v => v !== null);
-  const maxRain = rainValues.length ? Math.max(...rainValues) : null;
-  // real_road/water_depth are only present on some entries; when missing but
-  // rain chance is known and 0 throughout, "dry" is still a safe inference.
-  let track = trackConditionLabel(first);
-  if(!track && maxRain === 0) track = 'Trocken';
-  return { temp, humidity, wind, maxRain, sky, dayNight, track };
-}
-
-function buildScheduleDetails(card){
-  const items = [];
-  if(card.setup) items.push(['Setup', card.setup]);
-  if(card.tyre_warmers !== null && card.tyre_warmers !== undefined){
-    items.push(['Tyre Warmers', card.tyre_warmers ? 'Aktiviert' : 'Deaktiviert']);
-  }
-  if(card.tyre_allowance !== null && card.tyre_allowance !== undefined){
-    items.push(['Reifen', String(card.tyre_allowance) + (card.quali_tyres ? ' (inkl. Quali)' : '')]);
-  }
-  if(card.fuel_multiplier !== null && card.fuel_multiplier !== undefined){
-    items.push(['Rank Multiplikator', `${card.fuel_multiplier}×`]);
-  }
-  if(card.driver_swap_enabled !== null && card.driver_swap_enabled !== undefined){
-    items.push(['Fahrerwechsel', card.driver_swap_enabled ? 'Ja' : 'Nein']);
-  }
-  if(card.sr_requirement) items.push(['SR-Anforderung', card.sr_requirement]);
-  if(card.requirements) items.push(['Bedingungen', card.requirements]);
-  if(card.qualifying_info) items.push(['Qualifying', card.qualifying_info]);
-  if(card.race_info) items.push(['Rennen', card.race_info]);
-
-  const weather = summarizeWeather(card.race_weather);
-  if(weather){
-    if(weather.dayNight) items.push(['Tageszeit', weather.dayNight]);
-    if(weather.sky) items.push(['Wetter', weather.sky]);
-    if(weather.track) items.push(['Strecke', weather.track]);
-    if(weather.temp !== null) items.push(['Temperatur', `${weather.temp}°C`]);
-    if(weather.maxRain !== null) items.push(['Regenwahrscheinlichkeit', `${weather.maxRain}%`]);
-    if(weather.humidity !== null) items.push(['Luftfeuchtigkeit', `${weather.humidity}%`]);
-    if(weather.wind !== null) items.push(['Wind', String(weather.wind)]);
-  }
-  return items;
-}
-
-// lmuportal uses these as placeholders meaning "no specific layout was set",
-// not an actual variant name - treat them the same as an empty track_config.
-const GENERIC_LAYOUT_WORDS = new Set(['default', 'standard', 'normal', 'full', 'base', 'gp']);
-
 // Strip accents so "Portimao" (config value) reads as identical to "Portimão"
 // (track name) instead of being shown as a fake distinct layout.
 function foldAccents(str){
   return String(str).normalize('NFD').replace(new RegExp('[̀-ͯ]', 'g'), '').toLowerCase();
 }
-
-function circuitTitle(card){
-  const name = card.track_name || '';
-  const config = (card.track_config || '').trim();
-  const hasRealConfig = config
-    && !GENERIC_LAYOUT_WORDS.has(config.toLowerCase())
-    && foldAccents(config) !== foldAccents(name);
-  // Only call out a layout when there's actually a choice to make (a track
-  // with just one listed variant has nothing to disambiguate, so naming it
-  // would just repeat the track name) - or when the data explicitly names one.
-  if(!hasRealConfig && !card.hasLayoutChoice) return name;
-  const layout = hasRealConfig
-    ? config.charAt(0).toUpperCase() + config.slice(1)
-    : card.defaultLayout;
-  if(!layout || foldAccents(layout) === foldAccents(name)) return name;
-  return `${name} – ${layout}`;
-}
-
-function formatScheduleTime(date){
-  return date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-}
-
-function formatCountdown(msRemaining){
-  if(msRemaining <= 0) return 'Jetzt';
-  const totalMin = Math.floor(msRemaining / 60000);
-  const days = Math.floor(totalMin / 1440);
-  const hours = Math.floor((totalMin % 1440) / 60);
-  const mins = totalMin % 60;
-  if(days > 0) return `Startet in ${days}T ${hours}Std`;
-  if(hours > 0) return `Startet in ${hours}Std ${mins}Min`;
-  if(totalMin < 1) return 'Startet in <1Min';
-  return `Startet in ${mins}Min`;
-}
-
-// One shared interval keeps every visible countdown accurate without
-// re-rendering the whole schedule (which would reset scroll/expand state).
-setInterval(() => {
-  document.querySelectorAll('.schedule-countdown').forEach(el => {
-    const target = Number(el.dataset.target);
-    if(!target) return;
-    el.textContent = formatCountdown(target - Date.now());
-  });
-}, 15000);
-
-function buildTimesGrid(cardTimes, now){
-  const times = document.createElement('div');
-  times.className = 'schedule-times';
-  let nextMarked = false;
-  cardTimes.forEach(t => {
-    const chip = document.createElement('span');
-    const isPast = t.getTime() < now;
-    let cls = 'schedule-time-chip';
-    if(isPast) cls += ' past';
-    else if(!nextMarked){ cls += ' next'; nextMarked = true; }
-    chip.className = cls;
-    chip.textContent = formatScheduleTime(t);
-    times.appendChild(chip);
-  });
-  return times;
-}
-
-function dateGroupKey(date){
-  return date.toLocaleDateString('de-DE', { year: 'numeric', month: '2-digit', day: '2-digit' });
-}
-function dateGroupLabel(date){
-  const weekday = date.toLocaleDateString('de-DE', { weekday: 'long' });
-  const day = date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
-  return `${weekday}, ${day}`;
-}
-
-// Weekly/Special races can span several days - group by local calendar date,
-// each date collapsed behind a tap except the one holding the next upcoming
-// race, so the card stays compact until you ask for more.
-function buildTimesByDate(cardTimes, now){
-  const wrap = document.createElement('div');
-  wrap.className = 'schedule-date-groups';
-
-  const groups = [];
-  const byKey = {};
-  cardTimes.forEach(t => {
-    const key = dateGroupKey(t);
-    if(!byKey[key]){
-      byKey[key] = { key, date: t, times: [] };
-      groups.push(byKey[key]);
-    }
-    byKey[key].times.push(t);
-  });
-
-  let nextGroupKey = null;
-  for(const g of groups){
-    if(g.times.some(t => t.getTime() >= now)){ nextGroupKey = g.key; break; }
-  }
-
-  groups.forEach(g => {
-    const section = document.createElement('div');
-    section.className = 'schedule-date-group';
-
-    const header = document.createElement('button');
-    header.type = 'button';
-    header.className = 'schedule-date-toggle';
-    header.textContent = dateGroupLabel(g.date) + ' ▾';
-
-    const body = buildTimesGrid(g.times, now);
-    body.classList.add('schedule-date-times');
-    const isOpen = g.key === nextGroupKey;
-    body.style.display = isOpen ? 'grid' : 'none';
-    header.classList.toggle('open', isOpen);
-
-    header.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const nowOpen = body.style.display !== 'none';
-      body.style.display = nowOpen ? 'none' : 'grid';
-      header.classList.toggle('open', !nowOpen);
-    });
-
-    section.appendChild(header);
-    section.appendChild(body);
-    wrap.appendChild(section);
-  });
-
-  return wrap;
-}
-
-// All collapsed cards in the Schedule tab get the height of the tallest one
-// (titles wrap, class badges vary). An opened card may grow past it.
-function equalizeScheduleCards(){
-  const cards = [...document.querySelectorAll('#schedule-carousel .schedule-card')];
-  cards.forEach(c => { c.style.minHeight = ''; });
-  const closed = cards.filter(c => { const x = c.querySelector('.schedule-expand'); return !x || x.hidden; });
-  const max = Math.max(0, ...closed.map(c => c.offsetHeight));
-  if(max) cards.forEach(c => { c.style.minHeight = max + 'px'; });
-}
-let equalizeTimer = null;
-window.addEventListener('resize', () => { clearTimeout(equalizeTimer); equalizeTimer = setTimeout(equalizeScheduleCards, 150); });
-if(document.fonts) document.fonts.ready.then(equalizeScheduleCards); // titles may wrap differently once fonts load
-
-function renderScheduleCards(cards, colorByClassName){
-  const carousel = document.getElementById('schedule-carousel');
-  const statusText = document.getElementById('schedule-status-text');
-  const counter = document.getElementById('schedule-counter');
-  carousel.innerHTML = '';
-  carousel.classList.toggle('is-grouped', scheduleFilters.difficulty === 'all');
-  document.getElementById('schedule-order-btn').hidden =
-    !(currentProfile && currentProfile.is_admin && scheduleFilters.type === 'daily');
-
-  if(cards.length === 0){
-    statusText.textContent = 'Keine anstehenden Termine für diese Auswahl gefunden.';
-    counter.textContent = '';
-    const empty = document.createElement('div');
-    empty.className = 'schedule-empty';
-    empty.textContent = scheduleFilters.type === 'daily'
-      ? 'Gerade keine Daily-Rennen gefunden. Später nochmal versuchen.'
-      : 'Keine anstehenden Special Events eingetragen.';
-    carousel.appendChild(empty);
-    return;
-  }
-
-  statusText.textContent = 'Zeiten in deiner lokalen Zeitzone'
-    + (cards.some(c => c.orderUnchecked) ? ' · Reihenfolge ungeprüft' : '');
-  counter.textContent = `${cards.length} Termine`;
-  const now = Date.now();
-
-  if(scheduleFilters.difficulty === 'all'){
-    const groups = {};
-    cards.forEach(card => {
-      const key = card.tier_name || (card.type === 'special' || card.type === 'weekly' ? card.type : 'other');
-      (groups[key] = groups[key] || []).push(card);
-    });
-    Object.keys(groups)
-      .sort((a, b) => (TIER_ORDER[a] ?? 99) - (TIER_ORDER[b] ?? 99))
-      .forEach(key => {
-        const section = document.createElement('div');
-        section.className = 'schedule-tier-section';
-        const header = document.createElement('div');
-        header.className = 'schedule-tier-header tier-' + key;
-        header.textContent = DIFFICULTY_LABELS[key] || (key === 'special' ? 'Special Events' : key === 'weekly' ? 'Weekly' : key);
-        section.appendChild(header);
-        const grid = document.createElement('div');
-        grid.className = 'schedule-tier-grid';
-        groups[key].forEach(card => grid.appendChild(buildScheduleCard(card, now, colorByClassName)));
-        section.appendChild(grid);
-        carousel.appendChild(section);
-      });
-    return;
-  }
-
-  cards.forEach(card => carousel.appendChild(buildScheduleCard(card, now, colorByClassName)));
-}
-
-const DIFFICULTY_LABELS = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
-
-function buildScheduleCard(card, now, colorByClassName, opts){
-  opts = opts || {};
-    const el = document.createElement('div');
-    el.className = 'schedule-card';
-
-    const head = document.createElement('div');
-    head.className = 'schedule-card-head';
-    const circuit = document.createElement('span');
-    circuit.className = 'schedule-circuit';
-    circuit.textContent = circuitTitle(card);
-    const badge = document.createElement('span');
-    badge.className = 'schedule-tier-badge tier-' + (card.tier_name || 'other');
-    badge.textContent = (card.type === 'championship' ? '\u{1F3C6} ' : '') + (card.tier_name || (card.type === 'special' || card.type === 'weekly' ? card.type : ''));
-    head.appendChild(circuit);
-    head.appendChild(badge);
-
-    const location = document.createElement('div');
-    location.className = 'schedule-location';
-    location.textContent = [card.town, card.country].filter(Boolean).join(' · ');
-
-    const series = document.createElement('div');
-    series.className = 'schedule-series';
-    series.textContent = card.series_name || '';
-
-    const classBadges = card.car_classes && card.car_classes.length
-      ? renderClassBadges(card.car_classes, colorByClassName)
-      : null;
-
-    const metaParts = [];
-    if(card.race_duration_minutes) metaParts.push(`${card.race_duration_minutes} Min`);
-    if(card.seasonLabel) metaParts.push(card.seasonLabel);
-    // Duration and the countdown to the next start share one row (times are
-    // always shown in the viewer's own time zone - no label needed).
-    const meta = document.createElement('div');
-    meta.className = 'schedule-meta';
-    const metaText = document.createElement('span');
-    metaText.textContent = metaParts.join(' · ');
-    meta.appendChild(metaText);
-
-    const nextTime = card.times.find(t => t.getTime() >= now);
-    if(nextTime){
-      const countdown = document.createElement('span');
-      countdown.className = 'schedule-countdown';
-      countdown.dataset.target = nextTime.getTime();
-      countdown.textContent = formatCountdown(nextTime.getTime() - now);
-      meta.appendChild(countdown);
-    }
-
-    let times;
-    if(card.timesUnknown){
-      times = document.createElement('div');
-      times.className = 'schedule-tbd';
-      const dayNames = (card.race_days || []).slice()
-        .sort((a, b) => (a + 6) % 7 - (b + 6) % 7) // Monday-first order for display
-        .map(d => WEEKDAY_NAMES_DE[d]).join('/');
-      const weekDate = new Date(card.week_key + 'T00:00:00Z');
-      const weekLabel = weekDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
-      times.textContent = `Zeit noch nicht bekannt · ${dayNames || 'Tag offen'}, Woche vom ${weekLabel}`;
-    }else if(card.type === 'daily'){
-      times = buildTimesGrid(card.times, now);
-    }else{
-      times = buildTimesByDate(card.times, now);
-    }
-
-    const toggle = document.createElement('div');
-    toggle.className = 'schedule-details-toggle';
-    toggle.textContent = opts.expandDetails ? 'Weniger anzeigen ▴' : 'Termine & Bedingungen anzeigen ▾';
-
-    const detailsBlock = document.createElement('div');
-    detailsBlock.className = 'schedule-details';
-    const detailItems = buildScheduleDetails(card);
-    if(detailItems.length === 0){
-      const none = document.createElement('div');
-      none.className = 'schedule-detail-item';
-      none.textContent = 'Keine weiteren Bedingungsdaten verfügbar.';
-      detailsBlock.appendChild(none);
-    }else{
-      detailItems.forEach(([label, value]) => {
-        const item = document.createElement('div');
-        item.className = 'schedule-detail-item';
-        const l = document.createElement('div');
-        l.className = 'schedule-detail-label';
-        l.textContent = label;
-        const v = document.createElement('div');
-        v.className = 'schedule-detail-value';
-        v.textContent = value;
-        item.appendChild(l);
-        item.appendChild(v);
-        detailsBlock.appendChild(item);
-      });
-    }
-
-    const expandBlock = document.createElement('div');
-    expandBlock.className = 'schedule-expand';
-    expandBlock.hidden = !opts.expandDetails;
-    expandBlock.appendChild(times);
-    expandBlock.appendChild(detailsBlock);
-
-    el.appendChild(head);
-    if(location.textContent) el.appendChild(location);
-    el.appendChild(series);
-    if(classBadges) el.appendChild(classBadges);
-    if(metaText.textContent || nextTime) el.appendChild(meta);
-    el.appendChild(toggle);
-    el.appendChild(expandBlock);
-
-    el.addEventListener('click', (e) => {
-      if(e.target.closest('.schedule-times')) return;
-      const isOpen = !expandBlock.hidden;
-      expandBlock.hidden = isOpen;
-      toggle.textContent = isOpen ? 'Termine & Bedingungen anzeigen ▾' : 'Weniger anzeigen ▴';
-    });
-
-    return el;
-}
-
-// Schedule temporarily offline (27.10.2026): the tab shows a notice, the
-// "next race" strip and dashboard tile stay empty. Data and import stay
-// untouched - set to false to bring everything back.
-const SCHEDULE_OFFLINE = false;
-
-async function loadScheduleView(){
-  if(SCHEDULE_OFFLINE){
-    document.getElementById('panel-schedule').classList.add('is-offline');
-    document.getElementById('schedule-offline').hidden = false;
-    return;
-  }
-  // Capture which filters this call is for, so a slow response that arrives
-  // after the user already switched filters again doesn't overwrite the
-  // (correct) result of a later, faster request.
-  const requestType = scheduleFilters.type;
-  const requestDifficulty = scheduleFilters.difficulty;
-  const isStale = () => requestType !== scheduleFilters.type || requestDifficulty !== scheduleFilters.difficulty;
-
-  document.getElementById('schedule-status-text').textContent = 'Lade Rennplan…';
-  try{
-    const [cards, { colorByClassName }] = await Promise.all([
-      fetchScheduleCards(requestType, requestDifficulty),
-      loadCarsByClass(),
-    ]);
-    if(isStale()) return;
-    renderScheduleCards(cards, colorByClassName);
-    setTimeout(equalizeScheduleCards, 0);
-  }catch(err){
-    if(isStale()) return;
-    document.getElementById('schedule-status-text').textContent = 'Rennplan konnte nicht geladen werden (offline?).';
-    document.getElementById('schedule-counter').textContent = '';
-    document.getElementById('schedule-carousel').innerHTML = '';
-  }
-}
-
-
-document.getElementById('race-type-filter').addEventListener('click', (e) => {
-  const btn = e.target.closest('.filter-pill');
-  if(!btn) return;
-  scheduleFilters.type = btn.dataset.type;
-  document.querySelectorAll('#race-type-filter .filter-pill').forEach(b => b.classList.toggle('active', b === btn));
-  loadScheduleView();
-});
-
-document.getElementById('difficulty-filter').addEventListener('click', (e) => {
-  const btn = e.target.closest('.filter-pill');
-  if(!btn) return;
-  scheduleFilters.difficulty = btn.dataset.difficulty;
-  try{ localStorage.setItem('pitwall-difficulty', btn.dataset.difficulty); }catch(e){}
-  document.querySelectorAll('#difficulty-filter .filter-pill').forEach(b => b.classList.toggle('active', b === btn));
-  loadScheduleView();
-});
-
-document.querySelector(`#race-type-filter .filter-pill[data-type="${scheduleFilters.type}"]`).classList.add('active');
-document.querySelector(`#difficulty-filter .filter-pill[data-difficulty="${scheduleFilters.difficulty}"]`).classList.add('active');
 
 // ---- Logbook tab: our own Supabase project (auth + shared lap-time
 // leaderboard) - separate from lmuportal's read-only Supabase above. ----
@@ -3700,10 +2685,7 @@ function pitwallPromptText(message, defaultValue){
 let currentRights = null;
 const PITWALL_RIGHT_TABS = [
   { id: 'dash', label: 'Dashboard', items: [
-    ['tab_dashboard', 'Tab anzeigen', 'Nächstes Rennen, dein nächstes Event, Referenzzeiten', true],
-  ] },
-  { id: 'sched', label: 'Schedule', items: [
-    ['tab_schedule', 'Tab anzeigen', 'Daily-Rennen und die Leiste „Nächstes Rennen“', false],
+    ['tab_dashboard', 'Tab anzeigen', 'Dein nächstes Event', true],
   ] },
   { id: 'laps', label: 'Rundenzeiten', items: [
     ['tab_laptimes', 'Tab anzeigen', 'Referenzzeiten (103 %)', true],
@@ -3749,7 +2731,7 @@ function can(key){
   if(!currentRights) return true; // rights not set up (yet): as before
   return currentRights[key] !== false;
 }
-const PANEL_RIGHT = { dashboard: 'tab_dashboard', schedule: 'tab_schedule', logbook: 'tab_laptimes', teamevents: 'tab_teamevents', fuelcalc: 'tab_fuel' };
+const PANEL_RIGHT = { dashboard: 'tab_dashboard', logbook: 'tab_laptimes', teamevents: 'tab_teamevents', fuelcalc: 'tab_fuel' };
 function canPanel(name){
   const key = PANEL_RIGHT[name];
   return !key || can(key);
@@ -4639,7 +3621,7 @@ document.getElementById('account-alerts-btn').addEventListener('click', () => {
   const dlg = dvDialog('Abgleich-Hinweise');
   const intro = document.createElement('p');
   intro.className = 'dv-text muted';
-  intro.textContent = 'Hier weichen LMU-Discord und racecontrol.gg voneinander ab. Pitwall zeigt im Schedule immer die Daten von racecontrol.';
+  intro.textContent = 'Hier wichen LMU-Discord und racecontrol.gg voneinander ab (Abgleich aus der Zeit, als Pitwall einen eigenen Schedule hatte).';
   dlg.body.appendChild(intro);
   syncAlerts.forEach(a => {
     const row = document.createElement('div');
@@ -4661,132 +3643,6 @@ document.getElementById('account-alerts-btn').addEventListener('click', () => {
     loadSyncAlerts();
   });
 });
-
-// Admins put each tier's daily races into the order racecontrol.gg shows:
-// rows are sorted by their next start, the arrows swap two neighbouring
-// slots, -5/+5 shifts the whole tier. Saved per week in lmu_catalog.
-async function openDailyOrderDialog(){
-  const dlg = dvDialog('Reihenfolge Daily-Rennen');
-  dlg.body.parentElement.classList.add('daily-order');
-  const intro = document.createElement('p');
-  intro.className = 'dv-text muted';
-  intro.append('Vergleiche mit ');
-  const rc = document.createElement('a');
-  rc.href = 'https://racecontrol.gg/schedule'; rc.target = '_blank'; rc.rel = 'noopener noreferrer';
-  rc.textContent = 'racecontrol.gg ↗';
-  intro.append(rc, ' und bring die Rennen jeder Stufe in ihre Startreihenfolge. Zeiten in deiner Zeitzone.');
-  dlg.body.appendChild(intro);
-  const weeks = await loadDailyWeeks();
-  if(!weeks.length){
-    const none = document.createElement('p');
-    none.className = 'dv-text';
-    none.textContent = 'Für diese Woche gibt es noch keinen Discord-Post mit Daily-Rennen.';
-    dlg.body.appendChild(none);
-  }
-  const touched = new Set();
-  weeks.forEach(({ weekKey, tiers }, wi) => {
-    if(weeks.length > 1){
-      const wh = document.createElement('div');
-      wh.className = 'daily-order-week';
-      wh.textContent = (wi === 0 ? 'Diese Woche' : 'Nächste Woche') + ' · ab Di '
-        + new Date(weekKey + 'T00:00:00Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
-      dlg.body.appendChild(wh);
-    }
-    const grid = document.createElement('div');
-    grid.className = 'daily-order-grid';
-    dlg.body.appendChild(grid);
-    DAILY_TIERS.filter(t => tiers[t]).forEach(tier => {
-      const plan = tiers[tier];
-      const box = document.createElement('div');
-      box.className = 'daily-order-tier';
-      grid.appendChild(box);
-      const render = () => {
-        box.innerHTML = '';
-        const head = document.createElement('div');
-        head.className = 'daily-order-head';
-        const title = document.createElement('span');
-        title.className = 'schedule-tier-badge tier-' + tier;
-        title.textContent = DIFFICULTY_LABELS[tier];
-        const info = document.createElement('span');
-        info.className = 'daily-order-info';
-        info.textContent = `alle ${plan.every} Min · ` + (touched.has(weekKey + tier) ? 'geändert' : plan.confirmed ? 'geprüft' : 'ungeprüft');
-        const shift = document.createElement('span');
-        shift.className = 'daily-order-shift';
-        [-5, 5].forEach(d => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'daily-order-btn';
-          b.textContent = (d > 0 ? '+' : '−') + Math.abs(d) + ' Min';
-          b.title = 'Alle Startzeiten dieser Stufe verschieben';
-          b.addEventListener('click', () => { plan.phase += d; touched.add(weekKey + tier); render(); });
-          shift.appendChild(b);
-        });
-        head.append(title, info, shift);
-        box.appendChild(head);
-        const n = plan.order.length;
-        const k0 = dailyNextSlot(weekKey, plan, Date.now());
-        const pos = i => (((k0 + i) % n) + n) % n;
-        for(let i = 0; i < n; i++){
-          const s = plan.bySlug[plan.order[pos(i)]];
-          const row = document.createElement('div');
-          row.className = 'daily-order-row';
-          const time = document.createElement('span');
-          time.className = 'daily-order-time';
-          time.textContent = formatScheduleTime(new Date(dailySlotStart(weekKey, plan, k0 + i)));
-          const name = document.createElement('span');
-          name.className = 'daily-order-name';
-          name.textContent = s.name;
-          const track = document.createElement('small');
-          track.textContent = [s.track_name, /^rc$/i.test(s.track_config || '') ? null : s.track_config].filter(Boolean).join(' ');
-          name.appendChild(track);
-          row.append(time, name);
-          [[-1, '↑', 'Früher starten'], [1, '↓', 'Später starten']].forEach(([d, label, tip]) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'daily-order-btn arrow';
-            b.textContent = label;
-            b.title = tip;
-            b.disabled = n < 2 || (d < 0 ? i === 0 : i === n - 1);
-            b.addEventListener('click', () => {
-              const a = pos(i), c = pos(i + d);
-              [plan.order[a], plan.order[c]] = [plan.order[c], plan.order[a]];
-              touched.add(weekKey + tier);
-              render();
-            });
-            row.appendChild(b);
-          });
-          box.appendChild(row);
-        }
-      };
-      render();
-    });
-  });
-  dlg.button('Abbrechen').addEventListener('click', dlg.close);
-  if(!weeks.length) return;
-  const save = dlg.button('Reihenfolge speichern', 'primary');
-  save.addEventListener('click', async () => {
-    save.disabled = true;
-    const { data: row } = await pitwallClient.from('lmu_catalog').select('data').eq('key', 'daily_rotation').maybeSingle();
-    const data = (row && row.data) || {};
-    const at = new Date().toISOString();
-    weeks.forEach(({ weekKey, tiers }) => {
-      data[weekKey] = data[weekKey] || {};
-      Object.entries(tiers).forEach(([tier, plan]) => {
-        data[weekKey][tier] = { order: plan.order, phase: plan.phase, confirmed: true, at };
-      });
-    });
-    const oldest = toWeekKey(new Date(Date.now() - 35 * 86400000));
-    Object.keys(data).forEach(k => { if(k < oldest) delete data[k]; });
-    const { error } = await pitwallClient.from('lmu_catalog').upsert({ key: 'daily_rotation', data, updated_at: at }, { onConflict: 'key' });
-    if(error){ dlg.showError('Speichern fehlgeschlagen: ' + error.message); save.disabled = false; return; }
-    dlg.close();
-    dailyRotationCache = null;
-    nextRaceCache = null;
-    Object.keys(scheduleCache).forEach(k => { if(k.startsWith('daily:')) delete scheduleCache[k]; });
-    loadScheduleView();
-  });
-}
-document.getElementById('schedule-order-btn').addEventListener('click', openDailyOrderDialog);
 
 document.getElementById('account-drivers-btn').addEventListener('click', () => {
   document.getElementById('account-dropdown').hidden = true;
@@ -6053,7 +4909,7 @@ let editorScheduleCandidates = [];
 
 async function populateScheduleLinkOptions(){
   const select = document.getElementById('te-link-schedule');
-  select.innerHTML = '<option value="">Kein passendes Schedule-Rennen…</option>';
+  select.innerHTML = '<option value="">Kein passendes LMU-Event…</option>';
   try{
     const cards = await fetchScheduleCards('special', 'all');
     editorScheduleCandidates = (cards || []).filter(c => c.driver_swap_enabled && c.times && c.times.length);
@@ -6155,7 +5011,7 @@ async function deleteTeamEvent(ev, teams){
   const n = (teams || []).length;
   const lines = [`„${ev.name || 'Team Event'}“ wirklich löschen?`];
   lines.push(n ? `${n} Team${n === 1 ? '' : 's'} mit allen Mitgliedern, Stintplänen und Kommentaren ${n === 1 ? 'geht' : 'gehen'} dabei unwiderruflich verloren.` : 'Das Event hat keine Teams.');
-  if(ev.source === 'auto') lines.push('Hinweis: Ein Schedule-Event wird beim nächsten Schedule-Abgleich wieder angelegt (ohne Teams). Zum Ausblenden lieber „Abschließen“.');
+  if(ev.source === 'auto') lines.push('Hinweis: Ein automatisch angelegtes LMU-Event kommt nach dem Löschen nicht wieder. Zum Ausblenden lieber „Abschließen“.');
   if(!(await pitwallConfirm(lines.join('\n\n'), { confirmText: 'Löschen', danger: true }))) return;
   const { data, error } = await pitwallClient.from('team_events').delete().eq('id', ev.id).select('id');
   if(error || !(data && data.length)){
@@ -6195,13 +5051,13 @@ function buildMergePreview(manual, target, teams){
     ? `${teams.length} Team${teams.length === 1 ? '' : 's'} ziehen um - mit Mitgliedern, Stintplan und Kommentaren.`
     : 'Dieses Event hat keine Teams.');
   if(missing.length){
-    lines.push('', 'Diese Slots gibt es im Schedule-Event noch nicht, sie werden ergänzt:');
+    lines.push('', 'Diese Slots gibt es im LMU-Event noch nicht, sie werden ergänzt:');
     missing.forEach(ms => {
       const near = targetSlots.find(t => t !== ms && Math.abs(t - ms) <= 30 * 60000);
       lines.push(`• ${formatSlotForPreview(ms)}` + (near ? ` - Achtung: dort gibt es schon ${formatClock(near)}, evtl. derselbe Slot?` : ''));
     });
   }else if(teams.length){
-    lines.push('Alle Uhrzeiten gibt es im Schedule-Event schon.');
+    lines.push('Alle Uhrzeiten gibt es im LMU-Event schon.');
   }
   const show = {
     duration_minutes: v => v ? formatDuration(v) : '–',
@@ -6213,7 +5069,7 @@ function buildMergePreview(manual, target, teams){
   const labels = { duration_minutes: 'Renndauer', practice_minutes: 'Training', qualifying_minutes: 'Quali', tyre_sets: 'Reifen', track: 'Strecke' };
   const diffs = Object.keys(show).filter(k => String(manual[k] ?? '') !== String(target[k] ?? ''));
   if(diffs.length){
-    lines.push('', 'Danach gelten die Einstellungen des Schedule-Events:');
+    lines.push('', 'Danach gelten die Einstellungen des LMU-Events:');
     diffs.forEach(k => lines.push(`• ${labels[k]}: ${show[k](manual[k])} → ${show[k](target[k])}`));
     if(diffs.some(k => k === 'practice_minutes' || k === 'qualifying_minutes')) lines.push('  (Rennstart und Stintzeiten verschieben sich dadurch)');
   }
@@ -6221,7 +5077,7 @@ function buildMergePreview(manual, target, teams){
   return lines.join('\n');
 }
 const MERGE_ERRORS = {
-  only_manual_into_schedule: 'Übertragen geht nur von einem selbst erstellten Event auf ein Schedule-Event.',
+  only_manual_into_schedule: 'Übertragen geht nur von einem selbst erstellten Event auf ein LMU-Event.',
   event_not_found: 'Eines der beiden Events gibt es nicht mehr - die Liste wird neu geladen.',
   not_signed_in: 'Du bist nicht mehr angemeldet.',
 };
@@ -9557,7 +8413,7 @@ async function openMoveTeamsDialog(ev, teams, mergeAll){
     const n = teamCount[e.id] || 0;
     o.textContent = e.id === ev.id
       ? 'Im selben Event bleiben – nur Slot wechseln'
-      : `${e.name} · ${formatEventDateRange(e.slot_times)} · ${clocks.slice(0, 3).join(', ')}${clocks.length > 3 ? ' …' : ''} · ${n} Team${n === 1 ? '' : 's'}${e.source === 'auto' ? ' · Schedule' : ''}`;
+      : `${e.name} · ${formatEventDateRange(e.slot_times)} · ${clocks.slice(0, 3).join(', ')}${clocks.length > 3 ? ' …' : ''} · ${n} Team${n === 1 ? '' : 's'}${e.source === 'auto' ? ' · LMU' : ''}`;
     targetSel.appendChild(o);
   });
   modal.appendChild(targetSel);
@@ -9757,7 +8613,7 @@ function renderEventCard(ev, teams, carData, opts){
 
   const badges = [];
   if(ev.published === false) badges.push('Entwurf');
-  if(ev.source === 'auto') badges.push('Aus Schedule');
+  if(ev.source === 'auto') badges.push('Von LMU');
   if(isEventOver(ev)) badges.push('Abgeschlossen');
   if(badges.length){
     const badgesRow = document.createElement('div');
@@ -10028,7 +8884,7 @@ async function loadTeamEvents(){
   if(error){
     view = { message: `Fehler beim Laden: ${error.message}` };
   }else if(!allEvents || allEvents.length === 0){
-    view = { message: 'Noch keine Team Events — leg eins an oder warte auf ein Special Event im Schedule-Tab.' };
+    view = { message: 'Noch keine Team Events — leg eins an oder warte auf ein Special Event von LMU (kommt automatisch aus Discord).' };
   }else{
     const events = allEvents.filter(ev => {
       if((ev.game || 'lmu') !== teGameFilter) return false;
@@ -10175,8 +9031,6 @@ function renderMasterItem(ev, teams){
   return btn;
 }
 
-let scheduleFirstLoadDone = false;
-let dashNextRaceLoaded = false;
 function showPanel(name){
   // A tab its right hides: go to the first one this driver may see.
   if(!canPanel(name)){
@@ -10186,8 +9040,6 @@ function showPanel(name){
   }
   document.getElementById('panel-dashboard').classList.toggle('active', name==='dashboard');
   document.getElementById('tab-dashboard').classList.toggle('active', name==='dashboard');
-  document.getElementById('panel-schedule').classList.toggle('active', name==='schedule');
-  document.getElementById('tab-schedule').classList.toggle('active', name==='schedule');
   document.getElementById('panel-logbook').classList.toggle('active', name==='logbook');
   document.getElementById('tab-logbook').classList.toggle('active', name==='logbook');
   document.getElementById('panel-teamevents').classList.toggle('active', name==='teamevents');
@@ -10195,19 +9047,10 @@ function showPanel(name){
   document.getElementById('panel-fuelcalc').classList.toggle('active', name==='fuelcalc');
   document.getElementById('panel-drivers').classList.toggle('active', name==='drivers');
   if(name === 'drivers') loadDriversView();
-  if(name === 'schedule') setTimeout(equalizeScheduleCards, 0); // heights are 0 while hidden
   document.getElementById('tab-fuelcalc').classList.toggle('active', name==='fuelcalc');
   document.querySelectorAll('#bottom-nav-mobile .tab').forEach(el => el.classList.toggle('active', el.dataset.panel === name));
-  if(name === 'dashboard' && !dashNextRaceLoaded){
-    dashNextRaceLoaded = true;
-    loadDashboardNextRace();
-  }
   if(name === 'dashboard'){
     loadDashboardTeamStatus();
-  }
-  if(name === 'schedule' && !scheduleFirstLoadDone){
-    scheduleFirstLoadDone = true;
-    loadScheduleView();
   }
   // Unforced - only actually refetches if the 15min staleness window has
   // passed, so switching back and forth into the tab doesn't spam requests.
@@ -10236,66 +9079,7 @@ function toggleSidebar(){
 }
 try{ applySidebarCollapsed(localStorage.getItem('pitwall-sidebar-collapsed') === '1'); }catch(e){}
 
-// Dashboard's "next race" reuses the exact same fetchScheduleCards/
-// buildScheduleCard pipeline the Schedule tab itself uses (same cache too),
-// just picking the single soonest time across all three race types instead
-// of rendering the full filtered list.
-// Shared by the Dashboard's full card AND the persistent header strip, so
-// the "which race is next" answer is computed once and reused - re-fetched
-// only once the cached soonest race's own start time has passed.
-let nextRaceCache = null;
-async function resolveNextRace(){
-  if(nextRaceCache && nextRaceCache.time > Date.now()) return nextRaceCache;
-  // Schedule shows daily races only (racecontrol.gg); special events live in Team Events.
-  const [dailyCards, { colorByClassName }] = await Promise.all([
-    fetchScheduleCards('daily', 'all'),
-    loadCarsByClass(),
-  ]);
-  const weeklyCards = [], specialCards = [];
-  const now = Date.now();
-  let soonestCard = null, soonestTime = Infinity;
-  [...dailyCards, ...weeklyCards, ...specialCards].forEach(card => {
-    card.times.forEach(t => {
-      const ts = t.getTime();
-      if(ts >= now && ts < soonestTime){ soonestTime = ts; soonestCard = card; }
-    });
-  });
-  nextRaceCache = { card: soonestCard, colorByClassName, time: soonestTime };
-  return nextRaceCache;
-}
-
-async function loadDashboardNextRace(){
-  const el = document.getElementById('dash-next-race');
-  if(SCHEDULE_OFFLINE){
-    el.innerHTML = '<div class="schedule-empty">Rennplan derzeit nicht verfügbar.</div>';
-    renderDashboardRefTimes(null);
-    return;
-  }
-  try{
-    const { card, colorByClassName } = await resolveNextRace();
-    el.innerHTML = '';
-    if(card){
-      // expandDetails: true - "Termine & Bedingungen" (which already
-      // includes weather) opens by default here, instead of adding a
-      // second, redundant weather tile next to a card that already has
-      // this same data one click away.
-      el.appendChild(buildScheduleCard(card, Date.now(), colorByClassName, { expandDetails: true }));
-    }else{
-      el.innerHTML = '<div class="schedule-empty">Kein anstehendes Rennen gefunden.</div>';
-    }
-    renderDashboardRefTimes(card);
-  }catch(err){
-    el.innerHTML = '<div class="schedule-empty">Rennplan konnte nicht geladen werden (offline?).</div>';
-    renderDashboardRefTimes(null);
-  }
-}
-
-// ---- Dashboard: reference lap times for the next race's track - reuses
-// the same reference-sheet cache the Rundenzeiten tab loads (fetching it
-// here too if it isn't loaded yet), matched against the schedule's own
-// track name with a loose fold-accent/substring compare since the two
-// sources spell some tracks differently ("Le Mans" vs. "Le Mans - Circuit
-// de la Sarthe"). ----
+// Track name -> reference-sheet track (used by Team Events).
 // Curated because the schedule (lmuportal) and the reference sheet (Ohne
 // Speed's LMU laptimes) are maintained completely independently and don't
 // use matching names or layout labels - fuzzy string matching alone picks
@@ -10303,7 +9087,7 @@ async function loadDashboardNextRace(){
 // "classic") to trust by itself. Keyed by the schedule's own track_slug
 // (stable across renames), each entry maps a layout keyword - lowercased
 // track_config, or card.defaultLayout when the schedule leaves it blank,
-// same fallback circuitTitle() itself already uses - to the matching
+// same fallback the former Schedule cards used - to the matching
 // reference-sheet track name.
 const SCHEDULE_SLUG_TO_REF_TRACK = {
   'circuit-de-la-sarthe': { '': 'Circuit de la Sarthe' },
@@ -10347,33 +9131,6 @@ function findReferenceTrackMatch(rows, card){
     match = candidates[0];
   }
   return match || null;
-}
-async function renderDashboardRefTimes(card){
-  const body = document.getElementById('dash-reftimes-body');
-  const trackLabel = document.getElementById('dash-reftimes-track');
-  if(!card){ trackLabel.textContent = ''; body.innerHTML = '<span class="dash-mini-hint">Kein anstehendes Rennen.</span>'; return; }
-  try{
-    // Schedule (and therefore "next race") only ever covers LMU - it has no
-    // game toggle of its own, unlike Rundenzeiten/Team Events/Sprit.
-    const game = 'lmu';
-    let cached = referenceCacheByGame[game] || loadReferenceCacheFromStorage(game);
-    if(!cached){
-      const rows = await REFERENCE_GAMES[game].fetchRows();
-      cached = { rows, fetchedAt: Date.now() };
-      referenceCacheByGame[game] = cached;
-      saveReferenceCacheToStorage(game, cached);
-    }
-    const match = findReferenceTrackMatch(cached.rows, card);
-    trackLabel.textContent = match ? `· ${match}` : '';
-    if(!match){ body.innerHTML = '<span class="dash-mini-hint">Keine Referenzzeiten für diese Strecke gefunden.</span>'; return; }
-    const classRows = cached.rows.filter(r => r.track === match).sort((a, b) => a.class.localeCompare(b.class));
-    body.innerHTML = classRows.slice(0, 4).map(r =>
-      `<div class="dash-mini-row"><span class="k">${escapeText(r.class)}</span><span class="v">${escapeText(r.alien || r.competitive || '–')}</span></div>`
-    ).join('') || '<span class="dash-mini-hint">Keine Klassen-Daten für diese Strecke.</span>';
-  }catch(err){
-    trackLabel.textContent = '';
-    body.innerHTML = '<span class="dash-mini-hint">Referenzzeiten konnten nicht geladen werden.</span>';
-  }
 }
 
 // ---- "Dein nächstes Event": the soonest team slot you're a member of
@@ -10627,47 +9384,6 @@ async function refreshNextStartHero(containerId, emptyMode){
 async function loadDashboardTeamStatus(){
   await refreshNextStartHero('dash-next-start', 'message');
 }
-
-async function loadLiveStrip(){
-  const strip = document.getElementById('live-strip');
-  if(SCHEDULE_OFFLINE || !can('tab_schedule')){ strip.hidden = true; return; }
-  try{
-    const { card, time } = await resolveNextRace();
-    if(!card){ strip.hidden = true; return; }
-    strip.hidden = false;
-    strip.dataset.target = time;
-    document.getElementById('live-strip-track').textContent = circuitTitle(card);
-    tickLiveStrip();
-  }catch(err){
-    strip.hidden = true;
-  }
-}
-// The strip names the next Schedule race, so clicking it lands on that
-// race's card - not just the top of the Dashboard, where "Dein nächstes
-// Event" sits above it.
-function goToNextRace(){
-  showPanel('dashboard');
-  requestAnimationFrame(() => {
-    document.getElementById('dash-next-race-label').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-}
-
-function tickLiveStrip(){
-  const strip = document.getElementById('live-strip');
-  if(strip.hidden || !strip.dataset.target) return;
-  const remaining = Number(strip.dataset.target) - Date.now();
-  document.getElementById('live-strip-countdown').textContent = formatCountdown(remaining);
-  if(remaining <= 0){
-    // This one started - move on to whichever race is next, everywhere
-    // that showed it (the strip AND the Dashboard's own "Nächstes Rennen"
-    // card, which otherwise would just keep showing an already-started
-    // race forever since it only ever loaded once, on first visit).
-    loadLiveStrip();
-    loadDashboardNextRace();
-  }
-}
-setInterval(tickLiveStrip, 1000);
-loadLiveStrip();
 
 // ---- Sprit tab: standalone fuel/VE calculator, not tied to any team or
 // event - just "how much fuel/VE do I need for this session, and what's
