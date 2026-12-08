@@ -373,6 +373,9 @@ body{
 }
 .schedule-status a{color:var(--red);}
 .schedule-counter{white-space:nowrap;color:var(--muted);}
+.schedule-status-right{display:flex;align-items:baseline;gap:12px;white-space:nowrap;}
+.schedule-status .schedule-official{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);}
+.schedule-status .schedule-official:hover{color:var(--text);border-bottom-color:var(--muted);}
 
 .schedule-carousel{
   display:grid;
@@ -2155,7 +2158,10 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 
   <div class="schedule-status">
     <span id="schedule-status-text">Lade Rennplan…</span>
-    <span class="schedule-counter" id="schedule-counter"></span>
+    <span class="schedule-status-right">
+      <span class="schedule-counter" id="schedule-counter"></span>
+      <a class="schedule-official" href="https://racecontrol.gg/schedule" target="_blank" rel="noopener noreferrer" title="Offiziellen Rennplan auf racecontrol.gg öffnen">racecontrol.gg ↗</a>
+    </span>
   </div>
   <div class="schedule-carousel" id="schedule-carousel"></div>
 
