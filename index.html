@@ -1577,12 +1577,13 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .sw-card.selectable:hover{border-color:#5E636C;}
 .sw-card.selected, .sw-card.selected:hover{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber);}
 .sw-card.selectable:focus-visible{outline:2px solid var(--violet);outline-offset:2px;}
-.sw-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
 .sw-card-title{min-width:0;}
 .sw-card-name{display:block;background:none;border:none;padding:0;text-align:left;color:var(--text);font-family:'Inter',sans-serif;font-weight:600;font-size:15px;cursor:pointer;overflow-wrap:anywhere;}
 .sw-card-name:hover{color:var(--amber);}
 .sw-card-sub{font-size:12px;color:var(--muted);margin-top:3px;}
-.sw-card-tags{flex-shrink:0;display:flex;align-items:center;gap:8px;}
+.sw-card-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;}
+.sw-chip.sw-track-chip{display:inline-flex;align-items:center;gap:5px;color:var(--amber);border-color:var(--amber);text-transform:uppercase;letter-spacing:.5px;padding-left:7px;white-space:normal;}
+.sw-track-chip .sw-ico, .sw-track-chip svg{width:12px;height:12px;flex-shrink:0;}
 .sw-up-table input[type=checkbox], .sw-inline-check input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;border:1.5px solid #5E636C;border-radius:6px;background:var(--panel-2);cursor:pointer;display:inline-grid;place-content:center;flex-shrink:0;}
 .sw-up-table input[type=checkbox]::after, .sw-inline-check input::after{content:'';width:10px;height:6px;border:2px solid var(--carbon);border-top:none;border-right:none;transform:rotate(-45deg) translate(1px,-1px);opacity:0;}
 .sw-up-table input[type=checkbox]:checked, .sw-inline-check input:checked{background:var(--amber);border-color:var(--amber);}

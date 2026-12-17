@@ -232,6 +232,7 @@ const SW_ICONS = {
   folderOk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13l2 2 4-4"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   ver: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg>'
 };
 function swIcon(name){
@@ -644,11 +645,12 @@ function swCard(row){
   const card = swEl('article', { class: 'sw-card' + (swSelectMode ? ' selectable' : '') + (sel ? ' selected' : ''),
     role: swSelectMode ? 'button' : null, tabindex: swSelectMode ? '0' : null, 'aria-pressed': swSelectMode ? String(sel) : null,
     'aria-label': swSelectMode ? 'Auswählen: ' + swTrackLabel(row.track) + ' · ' + row.name : null },
-    swEl('div', { class: 'sw-card-head' },
-      swEl('div', { class: 'sw-card-title' },
-        swEl('button', { type: 'button', class: 'sw-card-name', text: swTrackLabel(row.track) + ' · ' + row.name, onclick: open }),
-        swEl('div', { class: 'sw-card-sub', text: swOwnerName(row) + ' · ' + swDate(row.created_at) })),
-      swEl('div', { class: 'sw-card-tags' }, swPurposeChip(row.purpose))),
+    swEl('div', { class: 'sw-card-title' },
+      swEl('button', { type: 'button', class: 'sw-card-name', text: row.name, onclick: open }),
+      swEl('div', { class: 'sw-card-sub', text: swOwnerName(row) + ' · ' + swDate(row.created_at) }),
+      swEl('div', { class: 'sw-card-tags' },
+        swEl('span', { class: 'sw-chip sw-track-chip' }, swIcon('pin'), swTrackLabel(row.track)),
+        swPurposeChip(row.purpose))),
     swEl('div', { class: 'sw-kv' },
       swEl('div', {}, swEl('span', { text: 'HECKFLÜGEL' }), swEl('b', { text: kv.wing })),
       swEl('div', {}, swEl('span', { text: 'BREMSBALANCE' }), swEl('b', { text: kv.bb })),
