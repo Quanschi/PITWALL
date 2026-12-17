@@ -54,21 +54,27 @@ body{
 /* ---- Header / signature: racing line divider ---- */
 .header{
   position:relative;
-  padding:28px 32px 18px 32px;
+  padding:14px 32px;
   border-bottom:1px solid var(--line);
 }
 .header-top{
-  min-height:38px;
+  min-height:56px;
   display:flex;
   justify-content:space-between;
-  align-items:flex-end;
+  align-items:center;
   flex-wrap:wrap;
   gap:12px;
   padding-right:250px;
 }
+.team-plate{display:flex;align-items:center;gap:14px;min-width:0;}
+.team-plate-logo{width:56px;height:56px;border-radius:12px;object-fit:cover;border:1px solid var(--line);flex-shrink:0;display:block;}
+.team-plate-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-style:italic;font-size:26px;letter-spacing:1px;line-height:1;color:var(--text);white-space:nowrap;}
+.team-plate-name span{color:#9BCB3C;}
+.team-plate-tab{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #account-area{
   position:absolute;
-  top:28px;
+  top:50%;
+  transform:translateY(-50%);
   right:32px;
   display:flex;
   align-items:center;
@@ -1694,14 +1700,19 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .account-username-form .te-team-btn{width:100%;}
 
 @media(max-width:640px){
-  .header{padding:16px 16px 10px 16px;}
+  .header{padding:10px 16px;}
   .tabs, .panel{padding-left:16px;padding-right:16px;}
   .title{font-size:24px;}
   .header-top{padding-right:110px;}
   .header-titles{max-width:100%;}
   .header-rc-link{padding:6px 9px;}
   .header-rc-text{display:none;}
-  #account-area{top:16px;right:16px;}
+  #account-area{right:16px;}
+  .header-top{min-height:44px;}
+  .team-plate{gap:10px;}
+  .team-plate-logo{width:44px;height:44px;border-radius:10px;}
+  .team-plate-name{font-size:20px;}
+  .team-plate-tab{font-size:10px;margin-top:3px;}
   #account-username-label{display:none;}
   .account-profile-btn{padding:4px;}
   .tabs{margin-top:14px;gap:5px;}
@@ -2032,6 +2043,13 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 <div class="header">
   <div class="header-top">
     <div class="header-titles">
+      <div class="team-plate">
+        <img class="team-plate-logo" src="icons/scc-logo-128.webp" alt="Slow Car Club" width="56" height="56">
+        <div class="team-plate-text">
+          <div class="team-plate-name">SLOW <span>CAR CLUB</span></div>
+          <div class="team-plate-tab" id="team-plate-tab">Dashboard</div>
+        </div>
+      </div>
     </div>
     <div class="stamp">
       <div id="account-area">
@@ -9236,6 +9254,8 @@ function showPanel(name){
   document.getElementById('tab-setups').classList.toggle('active', name==='setups');
   if(name === 'setups' && window.swOnShow) window.swOnShow();
   document.querySelectorAll('#bottom-nav-mobile .tab').forEach(el => el.classList.toggle('active', el.dataset.panel === name));
+  const plateTab = document.getElementById('team-plate-tab');
+  if(plateTab) plateTab.textContent = { dashboard: 'Dashboard', logbook: 'Rundenzeiten', teamevents: 'Team Events', fuelcalc: 'Sprit-Rechner', setups: 'Setups', drivers: 'Fahrerverwaltung' }[name] || '';
   if(name === 'dashboard'){
     loadDashboardTeamStatus();
   }
