@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pitwall-shell-v247';
+const CACHE_NAME = 'pitwall-shell-v248';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const SHELL_FILES = [
   './icons/pitwall-512.png',
   './icons/icon.svg',
   './icons/apple-touch-icon.png',
-  './icons/scc-logo-128.webp'
+  './icons/scc-logo-128.webp?v=2'
 ];
 
 self.addEventListener('install', event => {
