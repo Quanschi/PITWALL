@@ -1844,6 +1844,41 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .dv-right-note{font-size:11.5px; color:var(--muted);}
 .dv-right-tag{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.6px; color:var(--muted); white-space:nowrap;}
 .dv-right-tag.own{color:var(--amber);}
+.dv-role-chips{display:flex; flex-wrap:wrap; gap:4px; margin-top:3px;}
+.dv-role-chip{display:inline-flex; align-items:center; gap:6px; padding:3px 9px 3px 7px; border-radius:999px; border:1px solid color-mix(in srgb, var(--role, #7A5BC9) 55%, transparent); background:color-mix(in srgb, var(--role, #7A5BC9) 12%, transparent); color:var(--text); font-size:12px; font-weight:600; white-space:nowrap; line-height:1.3;}
+.dv-role-chip.pick{min-height:38px; padding:0 14px 0 11px; font-size:13px; cursor:pointer; font-family:'Inter',sans-serif;}
+.dv-role-chip.pick.off{border-color:var(--line); background:var(--panel-2); color:#A9AEB6;}
+.dv-role-chip.pick.off .dv-role-dot{opacity:0.45;}
+.dv-role-chip:disabled{opacity:0.5; cursor:wait;}
+.dv-role-dot{width:9px; height:9px; border-radius:50%; background:var(--role, #7A5BC9); flex-shrink:0; display:inline-block;}
+.dv-role-dot.big{width:14px; height:14px;}
+.dv-no-role{color:#F2A497;}
+.dv-role-pick{display:flex; gap:6px; flex-wrap:wrap; align-items:center;}
+.dv-right-from{display:flex; gap:4px; align-items:center; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.6px; color:var(--muted); white-space:nowrap;}
+.dv-right-state{font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.6px; min-width:40px; text-align:center; padding:4px 6px; border-radius:6px; background:#2A2F38; color:var(--muted);}
+.dv-right-state.on{background:rgba(255,176,32,0.14); color:var(--amber);}
+.dv-role-list{display:flex; flex-direction:column; border:1px solid var(--line); border-radius:14px; background:var(--panel); overflow:hidden; max-width:760px;}
+.dv-role-row{display:flex; align-items:center; gap:10px; padding:8px 12px 8px 0; border-left:4px solid var(--role, #7A5BC9);}
+.dv-role-row + .dv-role-row{border-top:1px solid var(--line);}
+.dv-role-main{flex:1; min-width:0; display:flex; align-items:center; gap:12px; min-height:52px; padding:4px 14px; border:none; background:transparent; color:var(--text); text-align:left; cursor:pointer; border-radius:8px;}
+.dv-role-main:hover{background:var(--panel-2);}
+.dv-role-order{display:flex; gap:6px;}
+.dv-role-order .dv-btn:disabled{opacity:0.35; cursor:default;}
+.dv-sub-title{margin:30px 0 12px; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:22px;}
+.dv-sub-title.first{margin-top:4px;}
+.dv-start-table{display:flex; flex-direction:column; gap:0; border:1px solid var(--line); border-radius:14px; background:var(--panel); max-width:760px;}
+.dv-start-row{display:grid; grid-template-columns:110px minmax(0,1fr); gap:12px; align-items:center; padding:12px 16px;}
+.dv-start-row + .dv-start-row{border-top:1px solid var(--line);}
+.dv-start-row .dv-badge{justify-self:start;}
+.dv-swatches{display:flex; flex-wrap:wrap; gap:8px;}
+.dv-swatch{width:36px; height:36px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0; box-shadow:inset 0 0 0 2px rgba(0,0,0,0.25);}
+.dv-swatch.active{border-color:var(--text); box-shadow:inset 0 0 0 3px var(--panel);}
+.dv-bulk{align-self:flex-start; border:none; background:transparent; color:var(--muted); text-decoration:underline; font-size:12.5px; padding:6px 0; cursor:pointer;}
+.dv-bulk:hover{color:var(--text);}
+@media (max-width:760px){
+  .dv-start-row{grid-template-columns:1fr; gap:8px;}
+  .dv-right-from{max-width:60px; overflow:hidden;}
+}
 .dv-ui-only{font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:0.5px; padding:2px 6px; border-radius:4px; border:1px solid #3A404B; color:var(--muted); font-weight:500;}
 .pitwall-modal-btn.dv-link-btn{border:none; background:transparent; text-decoration:underline; margin-right:auto; text-transform:none; font-family:'Inter',sans-serif;}
 /* Rolle & Rechte: phones keep the compact dialog; on a PC it gets room -
@@ -2100,11 +2135,12 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   <div class="dv-bar">
     <div class="dv-tabs" role="tablist">
       <button type="button" role="tab" class="dv-tab active" data-tab="drivers" id="dv-tab-drivers" aria-selected="true">Fahrer</button>
-      <button type="button" role="tab" class="dv-tab" data-tab="groups" id="dv-tab-groups" aria-selected="false">Gruppen &amp; Rechte</button>
+      <button type="button" role="tab" class="dv-tab" data-tab="groups" id="dv-tab-groups" aria-selected="false">Rollen</button>
       <button type="button" role="tab" class="dv-tab" data-tab="codes" id="dv-tab-codes" aria-selected="false">Einladecodes</button>
     </div>
     <div class="dv-search" id="dv-search-wrap"><input type="search" id="dv-search" placeholder="Fahrer suchen" aria-label="Fahrer suchen"></div>
     <button type="button" class="dv-primary" id="dv-new-code" hidden>+ Neuer Code</button>
+    <button type="button" class="dv-primary" id="dv-new-role" hidden>+ Neue Rolle</button>
   </div>
   <div class="filter-row dv-filters" id="dv-filters"></div>
   <div class="form-message" id="dv-message" hidden></div>
@@ -2917,12 +2953,6 @@ const PITWALL_RIGHT_TABS = [
     ['setups_upload', 'Setups hochladen', 'Eigene Setups für alle teilen (löschen: nur eigene)', false],
   ] },
 ];
-const GUEST_DEFAULT_RIGHTS = ['tab_dashboard', 'tab_schedule', 'tab_laptimes', 'tab_teamevents', 'events_view_others',
-  'teams_leave', 'stints_share_image', 'tab_fuel', 'presets_view_shared'];
-// Same defaults as public.right_default in the database.
-function rightDefault(group, key){
-  return String(group || '').toLowerCase() === 'scc' ? true : GUEST_DEFAULT_RIGHTS.includes(key);
-}
 async function loadMyRights(){
   const { data, error } = await pitwallClient.rpc('my_rights');
   return error ? null : (data || {});
@@ -3114,17 +3144,23 @@ async function loadDriversView(){
     showFormMessage('dv-message', 'Nur für Admins.');
     return;
   }
-  const [drivers, codes, groupRights] = await Promise.all([
+  const [drivers, codes, roles, startRoles] = await Promise.all([
     pitwallClient.rpc('admin_list_drivers'),
     pitwallClient.from('invite_codes').select('*').order('created_at'),
-    pitwallClient.from('group_rights').select('group_name,rights'),
+    pitwallClient.from('roles').select('id,name,color,position,rights').order('position').order('name'),
+    pitwallClient.from('group_start_roles').select('group_name,role_id'),
   ]);
-  dvGroupRights = {};
-  (groupRights.data || []).forEach(g => { dvGroupRights[String(g.group_name).toLowerCase()] = g.rights || {}; });
-  if(drivers.error || codes.error){
-    showFormMessage('dv-message', 'Konnte nicht geladen werden: ' + (drivers.error || codes.error).message);
+  const failed = drivers.error || codes.error || roles.error || startRoles.error;
+  if(failed){
+    showFormMessage('dv-message', 'Konnte nicht geladen werden: ' + failed.message);
     return;
   }
+  dvRoles = roles.data || [];
+  dvStartRoles = {};
+  (startRoles.data || []).forEach(s => {
+    const g = String(s.group_name).toLowerCase();
+    (dvStartRoles[g] = dvStartRoles[g] || []).push(s.role_id);
+  });
   dvDrivers = drivers.data || [];
   dvCodes = codes.data || [];
   renderDriversView();
@@ -3144,7 +3180,9 @@ function renderDriversView(){
   document.getElementById('dv-search-wrap').hidden = dvTab !== 'drivers';
   document.getElementById('dv-filters').hidden = dvTab !== 'drivers';
   document.getElementById('dv-new-code').hidden = dvTab !== 'codes';
-  if(dvTab === 'drivers') renderDriverList(); else if(dvTab === 'groups') renderGroupRights(); else renderCodeList();
+  document.getElementById('dv-new-role').hidden = dvTab !== 'groups';
+  document.getElementById('dv-tab-groups').textContent = `Rollen · ${dvRoles.length}`;
+  if(dvTab === 'drivers') renderDriverList(); else if(dvTab === 'groups') renderRoles(); else renderCodeList();
 }
 
 function renderDriverList(){
@@ -3216,11 +3254,20 @@ function renderDriverRow(d){
   name.textContent = d.username || '–';
   const sub = document.createElement('span');
   sub.className = 'dv-sub';
-  const exceptions = Object.keys(d.rights_override || {}).length;
-  sub.textContent = [d.is_owner ? 'Hauptadmin' : d.is_admin ? 'Admin' : null, self ? 'du' : null,
-    exceptions && !d.is_admin ? `${exceptions} Ausnahme${exceptions === 1 ? '' : 'n'}` : null].filter(Boolean).join(' · ');
+  sub.textContent = [d.is_owner ? 'Hauptadmin' : d.is_admin ? 'Admin' : null, self ? 'du' : null].filter(Boolean).join(' · ');
   sub.hidden = !sub.textContent;
+  const chips = document.createElement('div');
+  chips.className = 'dv-role-chips';
+  const mine = dvRolesOf(d);
+  mine.forEach(r => chips.appendChild(dvRoleChip(r)));
+  if(!mine.length && !d.is_admin){
+    const none = document.createElement('span');
+    none.className = 'dv-sub dv-no-role';
+    none.textContent = 'keine Rolle – darf nichts';
+    chips.appendChild(none);
+  }
   who.append(name, sub);
+  if(chips.childNodes.length) who.appendChild(chips);
   const since = document.createElement('span');
   since.className = 'dv-cell';
   since.textContent = dvDate(d.created_at);
@@ -3233,7 +3280,7 @@ function renderDriverRow(d){
   actions.className = 'dv-actions';
   const reset = dvIconBtn('Reset-Link', DV_ICON_LINK);
   reset.addEventListener('click', () => openResetLinkDialog(d));
-  const role = dvIconBtn('Rolle & Rechte', DV_ICON_CHEVRON);
+  const role = dvIconBtn('Rollen & Rechte', DV_ICON_CHEVRON);
   role.addEventListener('click', () => openRightsDialog(d));
   actions.append(reset, role);
   if(!self && !d.is_admin){
@@ -3335,7 +3382,7 @@ function renderCodeList(){
   box.innerHTML = '';
   const intro = document.createElement('p');
   intro.className = 'dv-text muted';
-  intro.textContent = 'Wer sich registriert, gibt einen dieser Codes ein. Der Code bestimmt die Gruppe. Ein deaktivierter Code funktioniert nicht mehr – bestehende Konten bleiben. „Reaktivieren“ schaltet ihn wieder frei und setzt den Zähler auf 0.';
+  intro.textContent = 'Wer sich registriert, gibt einen dieser Codes ein. Der Code bestimmt die Gruppe – und damit die Startrollen (Reiter „Rollen“). Ein deaktivierter Code funktioniert nicht mehr – bestehende Konten bleiben. „Reaktivieren“ schaltet ihn wieder frei und setzt den Zähler auf 0.';
   box.appendChild(intro);
   if(!dvCodes.length){
     const empty = document.createElement('div');
@@ -3459,6 +3506,16 @@ function openCodeDialog(existing){
   custom.setAttribute('aria-label', 'Eigene Gruppe');
   const groups = dvAllGroups();
   let customOn = false;
+  const startHint = document.createElement('p');
+  startHint.className = 'dv-hint';
+  function paintStartHint(){
+    const g = (customOn ? custom.value : group).trim().toLowerCase();
+    const names = (dvStartRoles[g] || []).map(id => dvRoleById(id)).filter(Boolean).map(r => r.name);
+    startHint.textContent = names.length ? `Neue Fahrer bekommen: ${names.join(', ')}`
+      : 'Diese Gruppe hat keine Startrollen – neue Fahrer dürfen erst etwas, wenn du ihnen eine Rolle gibst (Reiter „Rollen“).';
+    startHint.classList.toggle('dv-no-role', !names.length);
+  }
+  custom.addEventListener('input', paintStartHint);
   function paintGroups(){
     groupRow.innerHTML = '';
     groups.forEach(g => {
@@ -3477,6 +3534,7 @@ function openCodeDialog(existing){
     add.addEventListener('click', () => { customOn = true; paintGroups(); custom.focus(); });
     groupRow.appendChild(add);
     custom.hidden = !customOn;
+    paintStartHint();
   }
   paintGroups();
 
@@ -3528,7 +3586,7 @@ function openCodeDialog(existing){
   note.textContent = 'Ohne Haken: unbegrenzt.';
   opts.appendChild(note);
 
-  dlg.body.append(k1, groupRow, custom, k2, codeWrap, opts);
+  dlg.body.append(k1, groupRow, custom, startHint, k2, codeWrap, opts);
   dlg.button('Abbrechen').addEventListener('click', dlg.close);
   const save = dlg.button(existing ? 'Speichern' : 'Code anlegen', 'primary');
   save.addEventListener('click', async () => {
@@ -3554,12 +3612,39 @@ function openCodeDialog(existing){
   });
 }
 
-// ---- Fahrerverwaltung: rights per driver and group templates ----
-let dvGroupRights = {}; // lower(group) -> { key: bool } as stored
+// ---- Fahrerverwaltung: roles (like Discord). Admins create roles (name,
+// color, rights); a driver can have several, and a right counts as soon as
+// one of his roles gives it. Groups keep sorting drivers and pick the start
+// roles a new driver gets at registration. Admins may always do everything.
+// The database enforces all of it (has_right, admin_* functions). ----
+let dvRoles = [];       // [{ id, name, color, position, rights }] in display order
+let dvStartRoles = {};  // lower(group) -> [role id]
 let dvRightsTab = 'te';
-function dvGroupRight(group, key){
-  const stored = dvGroupRights[String(group || '').toLowerCase()];
-  return stored && typeof stored[key] === 'boolean' ? stored[key] : rightDefault(group, key);
+const DV_ROLE_COLORS = ['#FFB020', '#E85C4A', '#F97316', '#E6B917', '#5FD38A', '#22B8A6',
+  '#427BBF', '#60A5FA', '#7A5BC9', '#C35BC9', '#9AA0A8', '#E9E7E1'];
+function dvRoleById(id){ return dvRoles.find(r => r.id === id) || null; }
+function dvRolesOf(d){ return dvRoles.filter(r => (d.role_ids || []).includes(r.id)); }
+function dvRoleRightCount(r){ return dvAllRightKeys().filter(k => (r.rights || {})[k] === true).length; }
+function dvRoleMemberCount(r){ return dvDrivers.filter(d => (d.role_ids || []).includes(r.id)).length; }
+function dvAllRightKeys(){
+  return PITWALL_RIGHT_TABS.flatMap(t => t.items.filter(it => typeof it !== 'string').map(it => it[0]));
+}
+function dvRoleChip(role, opts){
+  const o = opts || {};
+  const b = document.createElement(o.onClick ? 'button' : 'span');
+  if(o.onClick){
+    b.type = 'button';
+    b.setAttribute('aria-pressed', o.active ? 'true' : 'false');
+    b.addEventListener('click', o.onClick);
+  }
+  b.className = 'dv-role-chip' + (o.onClick ? ' pick' : '') + (o.onClick && !o.active ? ' off' : '');
+  b.style.setProperty('--role', role.color);
+  const dot = document.createElement('span');
+  dot.className = 'dv-role-dot';
+  const t = document.createElement('span');
+  t.textContent = role.name;
+  b.append(dot, t);
+  return b;
 }
 function dvSwitch(on, disabled, label){
   const b = document.createElement('button');
@@ -3616,28 +3701,34 @@ function dvRightLabel(item){
   wrap.append(name, note);
   return wrap;
 }
+function dvSectionLabel(text){
+  const k = document.createElement('span');
+  k.className = 'te-move-k';
+  k.textContent = text;
+  return k;
+}
 
+// One driver: admin switch, group, roles (several), and the rights that
+// result from them - read-only, each with the role(s) it comes from.
 function openRightsDialog(d){
   const me = dvDrivers.find(x => currentProfile && x.id === currentProfile.id);
   const iAmOwner = !!(me && me.is_owner);
-  const dlg = dvDialog(`Rolle & Rechte · ${d.username}`);
+  const dlg = dvDialog(`Rollen & Rechte · ${d.username}`);
   dlg.body.parentElement.classList.add('dv-rights'); // wider on big screens
   let group = d.member_group;
   let admin = !!d.is_admin;
-  let overrides = Object.assign({}, d.rights_override || {});
+  let roleIds = (d.role_ids || []).slice();
   let tab = dvRightsTab;
 
   const adminBox = document.createElement('div');
   const groupBox = document.createElement('div');
+  const rolesBox = document.createElement('div');
   const rightsBox = document.createElement('div');
-  dlg.body.append(adminBox, groupBox, rightsBox);
+  dlg.body.append(adminBox, rolesBox, groupBox, rightsBox);
 
   function paint(){
     adminBox.innerHTML = '';
     adminBox.className = 'dv-section';
-    const k0 = document.createElement('span');
-    k0.className = 'te-move-k';
-    k0.textContent = 'ADMIN';
     const adminRow = document.createElement('div');
     adminRow.className = 'dv-admin-row';
     const at = document.createElement('span');
@@ -3648,23 +3739,38 @@ function openRightsDialog(d){
     const ano = document.createElement('span');
     ano.className = 'dv-right-note';
     ano.textContent = d.is_owner ? 'Hat immer alle Rechte und vergibt Admin-Rechte.'
-      : iAmOwner ? 'Darf alles: Fahrerverwaltung, Rechte, Codes, alle Events bearbeiten und löschen.'
+      : iAmOwner ? 'Darf alles: Fahrerverwaltung, Rollen, Codes, alle Events bearbeiten und löschen.'
       : 'Admin-Rechte vergibt nur der Hauptadmin.';
     at.append(an, ano);
     const sw = dvSwitch(admin || d.is_owner, !iAmOwner || d.is_owner, 'Admin-Rechte');
     sw.addEventListener('click', async () => {
-      if(!admin && !(await pitwallConfirm(`„${d.username}“ zum Admin machen?\n\nAdmins dürfen alles: Fahrer verwalten und löschen, Rechte und Codes ändern, alle Events bearbeiten.`, { confirmText: 'Zum Admin machen' }))) return;
+      if(!admin && !(await pitwallConfirm(`„${d.username}“ zum Admin machen?\n\nAdmins dürfen alles: Fahrer verwalten und löschen, Rollen und Codes ändern, alle Events bearbeiten.`, { confirmText: 'Zum Admin machen' }))) return;
       admin = !admin;
       paint();
     });
     adminRow.append(at, sw);
-    adminBox.append(k0, adminRow);
+    adminBox.append(dvSectionLabel('ADMIN'), adminRow);
+
+    rolesBox.innerHTML = '';
+    rolesBox.className = 'dv-section';
+    const picks = document.createElement('div');
+    picks.className = 'dv-role-pick';
+    dvRoles.forEach(r => {
+      const on = roleIds.includes(r.id);
+      picks.appendChild(dvRoleChip(r, { active: on, onClick: () => {
+        roleIds = on ? roleIds.filter(x => x !== r.id) : [...roleIds, r.id];
+        paint();
+      } }));
+    });
+    const rolesHint = document.createElement('p');
+    rolesHint.className = 'dv-hint';
+    rolesHint.textContent = dvRoles.length
+      ? 'Antippen zum Geben oder Nehmen. Ein Recht gilt, sobald eine der Rollen es gibt.'
+      : 'Noch keine Rollen – leg im Reiter „Rollen“ welche an.';
+    rolesBox.append(dvSectionLabel('ROLLEN'), picks, rolesHint);
 
     groupBox.innerHTML = '';
     groupBox.className = 'dv-section';
-    const k1 = document.createElement('span');
-    k1.className = 'te-move-k';
-    k1.textContent = 'GRUPPE';
     const pills = document.createElement('div');
     pills.className = 'dv-group-pick';
     dvAllGroups().forEach(g => {
@@ -3676,20 +3782,21 @@ function openRightsDialog(d){
       b.addEventListener('click', () => { group = g; paint(); });
       pills.appendChild(b);
     });
-    groupBox.append(k1, pills);
+    const groupHint = document.createElement('p');
+    groupHint.className = 'dv-hint';
+    groupHint.textContent = 'Nur zum Sortieren der Fahrerliste – ändert keine Rollen.';
+    groupBox.append(dvSectionLabel('GRUPPE'), pills, groupHint);
 
     rightsBox.innerHTML = '';
     rightsBox.className = 'dv-section';
-    const k2 = document.createElement('span');
-    k2.className = 'te-move-k';
-    k2.textContent = 'RECHTE PRO TAB';
-    const tabs = dvRightTabPills(tab, id => { tab = dvRightsTab = id; paint(); },
-      t => t.items.some(it => typeof it !== 'string' && typeof overrides[it[0]] === 'boolean'));
-    rightsBox.append(k2, tabs);
+    const mine = dvRoles.filter(r => roleIds.includes(r.id));
+    const sources = key => mine.filter(r => r.rights && r.rights[key] === true);
+    const tabs = dvRightTabPills(tab, id => { tab = dvRightsTab = id; paint(); });
+    rightsBox.append(dvSectionLabel('ERGEBNIS: RECHTE PRO TAB'), tabs);
     if(admin || d.is_owner){
       const p = document.createElement('p');
       p.className = 'dv-hint';
-      p.textContent = 'Admins dürfen immer alles – die Schalter gelten erst wieder ohne Admin-Rechte.';
+      p.textContent = 'Admins dürfen immer alles – die Rollen zählen erst wieder ohne Admin-Rechte.';
       rightsBox.appendChild(p);
     }
     const list = document.createElement('div');
@@ -3702,37 +3809,46 @@ function openRightsDialog(d){
         list.appendChild(h);
         return;
       }
-      const key = item[0];
-      const own = typeof overrides[key] === 'boolean';
-      const value = own ? overrides[key] : dvGroupRight(group, key);
+      const from = sources(item[0]);
+      const on = admin || d.is_owner || from.length > 0;
       const row = document.createElement('div');
-      row.className = 'dv-right-row' + (own ? ' own' : '') + (item[1] === 'Tab anzeigen' ? ' tabrow' : '');
+      row.className = 'dv-right-row' + (item[1] === 'Tab anzeigen' ? ' tabrow' : '');
       const tag = document.createElement('span');
-      tag.className = 'dv-right-tag' + (own ? ' own' : '');
-      tag.textContent = own ? 'ABWEICHEND' : 'WIE GRUPPE';
-      const sw2 = dvSwitch(value, admin || d.is_owner, item[1]);
-      sw2.addEventListener('click', () => {
-        const next = !value;
-        if(next === dvGroupRight(group, key)) delete overrides[key]; else overrides[key] = next;
-        paint();
-      });
-      row.append(dvRightLabel(item), tag, sw2);
+      tag.className = 'dv-right-from';
+      if(admin || d.is_owner){
+        tag.textContent = 'ADMIN';
+      }else if(from.length){
+        from.forEach(r => {
+          const dot = document.createElement('span');
+          dot.className = 'dv-role-dot';
+          dot.style.setProperty('--role', r.color);
+          dot.title = r.name;
+          tag.appendChild(dot);
+        });
+        tag.title = 'Von: ' + from.map(r => r.name).join(', ');
+        tag.setAttribute('aria-label', tag.title);
+      }else{
+        tag.textContent = '–';
+      }
+      const state = document.createElement('span');
+      state.className = 'dv-right-state' + (on ? ' on' : '');
+      state.textContent = on ? 'JA' : 'NEIN';
+      row.append(dvRightLabel(item), tag, state);
       list.appendChild(row);
     });
     rightsBox.appendChild(list);
   }
   paint();
 
-  const reset = dlg.button('Alle auf Gruppe zurücksetzen', 'dv-link-btn');
-  reset.addEventListener('click', () => { overrides = {}; paint(); });
   dlg.button('Abbrechen').addEventListener('click', dlg.close);
   const save = dlg.button('Speichern', 'primary');
   save.addEventListener('click', async () => {
     save.disabled = true;
     dlg.showError('');
     const steps = [];
+    const before = (d.role_ids || []).slice().sort().join(',');
+    if(roleIds.slice().sort().join(',') !== before) steps.push(['admin_set_member_roles', { p_user: d.id, p_roles: roleIds }]);
     if(group !== d.member_group) steps.push(['admin_set_member_group', { p_user: d.id, p_group: group }]);
-    if(JSON.stringify(overrides) !== JSON.stringify(d.rights_override || {})) steps.push(['admin_set_rights', { p_user: d.id, p_rights: overrides }]);
     if(iAmOwner && !d.is_owner && admin !== !!d.is_admin) steps.push(['admin_set_admin', { p_user: d.id, p_admin: admin }]);
     for(const [fn, args] of steps){
       const { error } = await pitwallClient.rpc(fn, args);
@@ -3743,62 +3859,232 @@ function openRightsDialog(d){
   });
 }
 
-function renderGroupRights(){
+// Reiter "Rollen": list of roles (order, edit) and the start roles per group.
+function renderRoles(){
   const box = document.getElementById('dv-groups');
   box.innerHTML = '';
-  const intro = document.createElement('p');
-  intro.className = 'dv-text muted';
-  intro.textContent = 'Ein Reiter pro Pitwall-Tab: oben, ob der Tab angezeigt wird, darunter seine Funktionen. Fahrer einer Gruppe bekommen diese Rechte – außer du hast bei einem Fahrer etwas abweichend eingestellt. Admins dürfen immer alles. Eine Änderung gilt sofort.';
-  box.appendChild(intro);
-  box.appendChild(dvRightTabPills(dvRightsTab, id => { dvRightsTab = id; renderGroupRights(); }));
-  const groups = dvAllGroups();
-  const table = document.createElement('div');
-  table.className = 'dv-gr-table';
-  table.style.setProperty('--dv-gr-cols', String(groups.length));
-  const head = document.createElement('div');
-  head.className = 'dv-gr-row dv-gr-headrow';
-  const hl = document.createElement('span');
-  hl.className = 'dv-col-label';
-  hl.textContent = 'RECHT';
-  head.appendChild(hl);
-  groups.forEach(g => {
-    const c = document.createElement('span');
-    c.className = 'dv-gr-cell';
-    c.appendChild(dvBadge(g));
-    head.appendChild(c);
-  });
-  table.appendChild(head);
-  dvRightRows(dvRightsTab).forEach(item => {
-    if(typeof item === 'string'){
-      const h = document.createElement('div');
-      h.className = 'dv-right-head dv-gr-sub';
-      h.textContent = item.toUpperCase();
-      table.appendChild(h);
-      return;
-    }
-    const key = item[0];
+  const rolesHead = document.createElement('h3');
+  rolesHead.className = 'dv-sub-title first';
+  rolesHead.textContent = 'Rollen';
+  box.appendChild(rolesHead);
+
+  const list = document.createElement('div');
+  list.className = 'dv-role-list';
+  if(!dvRoles.length){
+    const empty = document.createElement('div');
+    empty.className = 'schedule-empty';
+    empty.textContent = 'Noch keine Rollen – ohne Rolle darf ein Fahrer nichts.';
+    list.appendChild(empty);
+  }
+  dvRoles.forEach((r, i) => {
     const row = document.createElement('div');
-    row.className = 'dv-gr-row' + (item[1] === 'Tab anzeigen' ? ' tabrow' : '');
-    row.appendChild(dvRightLabel(item));
-    groups.forEach(g => {
-      const c = document.createElement('span');
-      c.className = 'dv-gr-cell';
-      const value = dvGroupRight(g, key);
-      const sw = dvSwitch(value, false, `${item[1]} für ${g}`);
-      sw.addEventListener('click', async () => {
-        sw.disabled = true;
-        const next = Object.assign({}, dvGroupRights[g.toLowerCase()] || {}, { [key]: !value });
-        const { error } = await pitwallClient.rpc('admin_set_group_rights', { p_group: g, p_rights: next });
-        if(error){ showFormMessage('dv-message', 'Speichern fehlgeschlagen: ' + error.message); sw.disabled = false; return; }
-        dvGroupRights[g.toLowerCase()] = next;
-        renderGroupRights();
-      });
-      c.appendChild(sw);
-      row.appendChild(c);
+    row.className = 'dv-role-row';
+    row.style.setProperty('--role', r.color);
+    const main = document.createElement('button');
+    main.type = 'button';
+    main.className = 'dv-role-main';
+    main.setAttribute('aria-label', `Rolle ${r.name} bearbeiten`);
+    const dot = document.createElement('span');
+    dot.className = 'dv-role-dot big';
+    const txt = document.createElement('span');
+    txt.className = 'dv-right-text';
+    const n = document.createElement('span');
+    n.className = 'dv-right-name';
+    n.textContent = r.name;
+    const meta = document.createElement('span');
+    meta.className = 'dv-right-note';
+    const members = dvRoleMemberCount(r);
+    const rights = dvRoleRightCount(r);
+    meta.textContent = `${members} Fahrer · ${rights} von ${dvAllRightKeys().length} Rechten`;
+    txt.append(n, meta);
+    main.append(dot, txt);
+    main.addEventListener('click', () => openRoleDialog(r));
+    const order = document.createElement('div');
+    order.className = 'dv-role-order';
+    [['↑', -1, 'nach oben'], ['↓', 1, 'nach unten']].forEach(([label, dir, what]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dv-btn icon';
+      b.textContent = label;
+      b.setAttribute('aria-label', `${r.name} ${what}`);
+      b.disabled = (dir < 0 && i === 0) || (dir > 0 && i === dvRoles.length - 1);
+      b.addEventListener('click', () => dvMoveRole(i, dir));
+      order.appendChild(b);
     });
-    table.appendChild(row);
+    row.append(main, order);
+    list.appendChild(row);
   });
-  box.appendChild(table);
+  box.appendChild(list);
+
+  const startHead = document.createElement('h3');
+  startHead.className = 'dv-sub-title';
+  startHead.textContent = 'Gruppen';
+  box.appendChild(startHead);
+  const startTable = document.createElement('div');
+  startTable.className = 'dv-start-table';
+  dvAllGroups().forEach(g => {
+    const row = document.createElement('div');
+    row.className = 'dv-start-row';
+    const ids = dvStartRoles[g.toLowerCase()] || [];
+    const picks = document.createElement('div');
+    picks.className = 'dv-role-pick';
+    dvRoles.forEach(r => {
+      const on = ids.includes(r.id);
+      const chip = dvRoleChip(r, { active: on, onClick: async () => {
+        chip.disabled = true;
+        const next = on ? ids.filter(x => x !== r.id) : [...ids, r.id];
+        const { error } = await pitwallClient.rpc('admin_set_group_start_roles', { p_group: g, p_roles: next });
+        if(error){ showFormMessage('dv-message', 'Speichern fehlgeschlagen: ' + error.message); chip.disabled = false; return; }
+        dvStartRoles[g.toLowerCase()] = next;
+        renderRoles();
+      } });
+      picks.appendChild(chip);
+    });
+    if(!dvRoles.length){
+      const none = document.createElement('span');
+      none.className = 'dv-hint';
+      none.textContent = 'keine Rollen';
+      picks.appendChild(none);
+    }
+    row.append(dvBadge(g), picks);
+    startTable.appendChild(row);
+  });
+  box.appendChild(startTable);
+}
+
+async function dvMoveRole(i, dir){
+  const order = dvRoles.slice();
+  const [r] = order.splice(i, 1);
+  order.splice(i + dir, 0, r);
+  const changed = order.map((x, pos) => ({ x, pos })).filter(({ x, pos }) => x.position !== pos);
+  for(const { x, pos } of changed){
+    const { error } = await pitwallClient.from('roles').update({ position: pos }).eq('id', x.id);
+    if(error){ showFormMessage('dv-message', 'Speichern fehlgeschlagen: ' + error.message); loadDriversView(); return; }
+    x.position = pos;
+  }
+  dvRoles = order;
+  renderRoles();
+}
+
+// Create or edit a role: name, color, rights per Pitwall tab.
+function openRoleDialog(existing){
+  const dlg = dvDialog(existing ? `Rolle bearbeiten · ${existing.name}` : 'Neue Rolle');
+  dlg.body.parentElement.classList.add('dv-rights');
+  let color = existing ? existing.color : DV_ROLE_COLORS[dvRoles.length % DV_ROLE_COLORS.length];
+  const rights = Object.assign({}, existing ? existing.rights : {});
+  let tab = dvRightsTab;
+
+  const nameBox = document.createElement('div');
+  nameBox.className = 'dv-section';
+  const nameLabel = dvSectionLabel('NAME');
+  const name = document.createElement('input');
+  name.type = 'text';
+  name.className = 'dv-input';
+  name.id = 'dv-role-name';
+  name.maxLength = 24;
+  name.placeholder = 'z. B. Teamleiter, Stratege, Gast';
+  name.value = existing ? existing.name : '';
+  nameLabel.setAttribute('id', 'dv-role-name-label');
+  name.setAttribute('aria-labelledby', 'dv-role-name-label');
+  nameBox.append(nameLabel, name);
+
+  const colorBox = document.createElement('div');
+  colorBox.className = 'dv-section';
+  const swatches = document.createElement('div');
+  swatches.className = 'dv-swatches';
+  colorBox.append(dvSectionLabel('FARBE'), swatches);
+  function paintColors(){
+    swatches.innerHTML = '';
+    DV_ROLE_COLORS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dv-swatch' + (c.toLowerCase() === color.toLowerCase() ? ' active' : '');
+      b.style.background = c;
+      b.setAttribute('aria-label', 'Farbe ' + c);
+      b.setAttribute('aria-pressed', c.toLowerCase() === color.toLowerCase() ? 'true' : 'false');
+      b.addEventListener('click', () => { color = c; paintColors(); });
+      swatches.appendChild(b);
+    });
+  }
+  paintColors();
+
+  const rightsBox = document.createElement('div');
+  rightsBox.className = 'dv-section';
+  dlg.body.append(nameBox, colorBox, rightsBox);
+  function paintRights(){
+    rightsBox.innerHTML = '';
+    const tabs = dvRightTabPills(tab, id => { tab = dvRightsTab = id; paintRights(); },
+      t => t.items.some(it => typeof it !== 'string' && rights[it[0]] === true));
+    const keys = dvRightRows(tab).filter(it => typeof it !== 'string').map(it => it[0]);
+    const allOn = keys.every(k => rights[k] === true);
+    const bulk = document.createElement('button');
+    bulk.type = 'button';
+    bulk.className = 'dv-link-btn dv-bulk';
+    bulk.textContent = allOn ? 'Alle in diesem Tab aus' : 'Alle in diesem Tab an';
+    bulk.addEventListener('click', () => {
+      keys.forEach(k => { if(allOn) delete rights[k]; else rights[k] = true; });
+      paintRights();
+    });
+    rightsBox.append(dvSectionLabel('RECHTE PRO TAB'), tabs, bulk);
+    const list = document.createElement('div');
+    list.className = 'dv-right-list';
+    dvRightRows(tab).forEach(item => {
+      if(typeof item === 'string'){
+        const h = document.createElement('div');
+        h.className = 'dv-right-head';
+        h.textContent = item.toUpperCase();
+        list.appendChild(h);
+        return;
+      }
+      const key = item[0];
+      const on = rights[key] === true;
+      const row = document.createElement('div');
+      row.className = 'dv-right-row' + (item[1] === 'Tab anzeigen' ? ' tabrow' : '');
+      const sw = dvSwitch(on, false, item[1]);
+      sw.addEventListener('click', () => {
+        if(on) delete rights[key]; else rights[key] = true;
+        paintRights();
+      });
+      row.append(dvRightLabel(item), sw);
+      list.appendChild(row);
+    });
+    rightsBox.appendChild(list);
+  }
+  paintRights();
+
+  if(existing){
+    const del = dlg.button('Rolle löschen', 'dv-link-btn danger');
+    del.addEventListener('click', async () => {
+      const n = dvRoleMemberCount(existing);
+      if(!(await pitwallConfirm(`Rolle „${existing.name}“ löschen?\n\n${n ? `${n} Fahrer verlier${n === 1 ? 't' : 'en'} diese Rolle und ihre Rechte` : 'Kein Fahrer hat diese Rolle'}. Sie fällt auch als Startrolle weg.`, { confirmText: 'Löschen', danger: true }))) return;
+      const { error } = await pitwallClient.from('roles').delete().eq('id', existing.id);
+      if(error){ dlg.showError('Löschen fehlgeschlagen: ' + error.message); return; }
+      dlg.close();
+      loadDriversView();
+    });
+  }
+  dlg.button('Abbrechen').addEventListener('click', dlg.close);
+  const save = dlg.button(existing ? 'Speichern' : 'Rolle anlegen', 'primary');
+  save.addEventListener('click', async () => {
+    dlg.showError('');
+    const n = name.value.trim();
+    if(!n || n.length > 24) return dlg.showError('Name: 1–24 Zeichen.');
+    // tab_schedule is no longer shown: it lets Team Events read the LMU
+    // races (lmu_schedule), so it follows "Team Events anzeigen".
+    if(rights.tab_teamevents === true) rights.tab_schedule = true; else delete rights.tab_schedule;
+    const row = { name: n, color, rights };
+    save.disabled = true;
+    const { error } = existing
+      ? await pitwallClient.from('roles').update(row).eq('id', existing.id)
+      : await pitwallClient.from('roles').insert(Object.assign(row, { position: dvRoles.length }));
+    if(error){
+      save.disabled = false;
+      return dlg.showError(error.code === '23505' ? 'Eine Rolle mit diesem Namen gibt es schon.' : 'Speichern fehlgeschlagen: ' + error.message);
+    }
+    dlg.close();
+    loadDriversView();
+  });
+  if(!existing) setTimeout(() => name.focus(), 0);
 }
 
 // Differences between Discord and racecontrol.gg (racecontrol wins) - the
@@ -3855,6 +4141,7 @@ document.getElementById('dv-back').addEventListener('click', () => showPanel('da
 document.querySelectorAll('#panel-drivers .dv-tab').forEach(b => b.addEventListener('click', () => { dvTab = b.dataset.tab; renderDriversView(); }));
 document.getElementById('dv-search').addEventListener('input', () => renderDriverList());
 document.getElementById('dv-new-code').addEventListener('click', () => openCodeDialog(null));
+document.getElementById('dv-new-role').addEventListener('click', () => openRoleDialog(null));
 
 document.getElementById('account-username-toggle').addEventListener('click', () => {
   const form = document.getElementById('account-username-form');
