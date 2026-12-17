@@ -1823,7 +1823,8 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   .dv-row .dv-actions .dv-btn.icon{width:44px; min-height:44px;}
   .dv-primary{margin-left:0; flex:1 1 100%;}
 }
-.dv-dialog{display:flex; flex-direction:column; gap:12px;}
+.dv-dialog{display:flex; flex-direction:column; gap:12px; scrollbar-width:none;}
+.dv-dialog::-webkit-scrollbar{display:none;}
 .dv-section{display:flex; flex-direction:column; gap:8px;}
 .dv-admin-row{display:flex; align-items:center; gap:12px; min-height:56px; padding:8px 14px; border-radius:10px; border:1px solid #5A2A24; background:rgba(232,92,74,0.06);}
 .dv-switch{width:46px; height:28px; flex-shrink:0; border-radius:999px; border:none; background:#3A404B; position:relative; cursor:pointer; padding:0;}
@@ -1858,12 +1859,10 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .dv-right-state{font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.6px; min-width:40px; text-align:center; padding:4px 6px; border-radius:6px; background:#2A2F38; color:var(--muted);}
 .dv-right-state.on{background:rgba(255,176,32,0.14); color:var(--amber);}
 .dv-role-list{display:flex; flex-direction:column; border:1px solid var(--line); border-radius:14px; background:var(--panel); overflow:hidden; max-width:760px;}
-.dv-role-row{display:flex; align-items:center; gap:10px; padding:8px 12px 8px 0; border-left:4px solid var(--role, #7A5BC9);}
+.dv-role-row{display:flex; align-items:center; gap:10px; padding:8px 8px 8px 0; border-left:4px solid var(--role, #7A5BC9);}
 .dv-role-row + .dv-role-row{border-top:1px solid var(--line);}
 .dv-role-main{flex:1; min-width:0; display:flex; align-items:center; gap:12px; min-height:52px; padding:4px 14px; border:none; background:transparent; color:var(--text); text-align:left; cursor:pointer; border-radius:8px;}
 .dv-role-main:hover{background:var(--panel-2);}
-.dv-role-order{display:flex; gap:6px;}
-.dv-role-order .dv-btn:disabled{opacity:0.35; cursor:default;}
 .dv-sub-title{margin:30px 0 12px; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:22px;}
 .dv-sub-title.first{margin-top:4px;}
 .dv-start-table{display:flex; flex-direction:column; gap:0; border:1px solid var(--line); border-radius:14px; background:var(--panel); max-width:760px;}
@@ -3859,7 +3858,7 @@ function openRightsDialog(d){
   });
 }
 
-// Reiter "Rollen": list of roles (order, edit) and the start roles per group.
+// Reiter "Rollen": list of roles (edit) and the start roles per group.
 function renderRoles(){
   const box = document.getElementById('dv-groups');
   box.innerHTML = '';
@@ -3876,7 +3875,7 @@ function renderRoles(){
     empty.textContent = 'Noch keine Rollen – ohne Rolle darf ein Fahrer nichts.';
     list.appendChild(empty);
   }
-  dvRoles.forEach((r, i) => {
+  dvRoles.forEach(r => {
     const row = document.createElement('div');
     row.className = 'dv-role-row';
     row.style.setProperty('--role', r.color);
@@ -3899,19 +3898,7 @@ function renderRoles(){
     txt.append(n, meta);
     main.append(dot, txt);
     main.addEventListener('click', () => openRoleDialog(r));
-    const order = document.createElement('div');
-    order.className = 'dv-role-order';
-    [['↑', -1, 'nach oben'], ['↓', 1, 'nach unten']].forEach(([label, dir, what]) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'dv-btn icon';
-      b.textContent = label;
-      b.setAttribute('aria-label', `${r.name} ${what}`);
-      b.disabled = (dir < 0 && i === 0) || (dir > 0 && i === dvRoles.length - 1);
-      b.addEventListener('click', () => dvMoveRole(i, dir));
-      order.appendChild(b);
-    });
-    row.append(main, order);
+    row.appendChild(main);
     list.appendChild(row);
   });
   box.appendChild(list);
@@ -3950,20 +3937,6 @@ function renderRoles(){
     startTable.appendChild(row);
   });
   box.appendChild(startTable);
-}
-
-async function dvMoveRole(i, dir){
-  const order = dvRoles.slice();
-  const [r] = order.splice(i, 1);
-  order.splice(i + dir, 0, r);
-  const changed = order.map((x, pos) => ({ x, pos })).filter(({ x, pos }) => x.position !== pos);
-  for(const { x, pos } of changed){
-    const { error } = await pitwallClient.from('roles').update({ position: pos }).eq('id', x.id);
-    if(error){ showFormMessage('dv-message', 'Speichern fehlgeschlagen: ' + error.message); loadDriversView(); return; }
-    x.position = pos;
-  }
-  dvRoles = order;
-  renderRoles();
 }
 
 // Create or edit a role: name, color, rights per Pitwall tab.
