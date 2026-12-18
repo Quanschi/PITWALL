@@ -1148,7 +1148,7 @@ function swClassify(cands, preselect){
     seen.set(c.hash, c);
     c.status = 'new';
   });
-  // Per car and track Pitwall keeps the two newest car versions (the database
+  // Per car and track Pitwall keeps the three newest car versions (the database
   // deletes older ones). A setup older than that would vanish right away.
   const vers = new Map();
   const add = (car, track, v) => {
@@ -1160,7 +1160,7 @@ function swClassify(cands, preselect){
   cands.forEach(c => { if(c.status === 'new') add(c.parsed.carKey, c.track, c.parsed.carVersion); });
   cands.forEach(c => {
     if(c.status !== 'new') return;
-    const top = Array.from(vers.get(c.parsed.carKey + '\n' + c.track)).sort((a, b) => swCompareVersions(b, a)).slice(0, 2);
+    const top = Array.from(vers.get(c.parsed.carKey + '\n' + c.track)).sort((a, b) => swCompareVersions(b, a)).slice(0, 3);
     if(!top.includes(c.parsed.carVersion)){ c.status = 'tooold'; c.pick = false; c.newerVersions = top; return; }
     if(c.pick === undefined) c.pick = preselect ? preselect(c) : true;
   });
@@ -1220,7 +1220,7 @@ function swOpenUpload(mode){
     if(c.status === 'exists') return 'Gleich wie „' + c.dupOf.name + '“ von ' + swOwnerName(c.dupOf);
     if(c.status === 'batchdup') return 'Doppelt in dieser Auswahl';
     if(c.status === 'notrack') return 'Strecke fehlt';
-    if(c.status === 'tooold') return 'Zu alt – für diese Strecke gibt es schon Fahrzeug ' + c.newerVersions.join(' und ');
+    if(c.status === 'tooold') return 'Zu alt – für diese Strecke gibt es schon Fahrzeug ' + c.newerVersions.slice(0, -1).join(', ') + ' und ' + c.newerVersions.slice(-1);
     return c.statusLabel || 'Neu';
   };
 
@@ -1364,7 +1364,7 @@ function swOpenUpload(mode){
     footList = list || null;
     footBtn = swEl('button', { type: 'button', class: 'fc-btn primary sw-btn-ico', disabled: !n, onclick: onUpload }, swIcon('up'), swEl('span', { text: n === 1 ? '1 Setup hochladen' : `${n} Setups hochladen` }));
     return swEl('div', { class: 'sw-up-foot' },
-      swEl('span', { class: 'sw-note', text: 'Doppelt = gleiche Strecke, gleiches Fahrzeug, gleiche Fahrzeugversion, gleiche Einstellungen – auch wenn die Datei anders heißt. Pro Auto und Strecke bleiben die Setups der zwei neuesten Fahrzeugversionen, ältere löscht Pitwall automatisch. Alle in Pitwall sehen und laden deine Setups.' }),
+      swEl('span', { class: 'sw-note', text: 'Doppelt = gleiche Strecke, gleiches Fahrzeug, gleiche Fahrzeugversion, gleiche Einstellungen – auch wenn die Datei anders heißt. Pro Auto und Strecke bleiben die Setups der drei neuesten Fahrzeugversionen, ältere löscht Pitwall automatisch. Alle in Pitwall sehen und laden deine Setups.' }),
       swEl('button', { type: 'button', class: 'fc-btn ghost', text: 'Abbrechen', onclick: close }),
       footBtn);
   }
@@ -1441,7 +1441,7 @@ function swOpenUpload(mode){
         field('Name', nameIn)),
       c.status === 'exists' ? swEl('div', { class: 'fc-dup' }, swEl('span', { text: statusText(c) + ' – schon in Pitwall.' })) : null,
       c.status === 'notrack' ? swEl('p', { class: 'sw-note', text: 'Die Strecke steht nicht in der Datei – bitte wählen.' }) : null,
-      c.status === 'tooold' ? swEl('div', { class: 'fc-dup' }, swEl('span', { text: statusText(c) + '. Pitwall behält pro Auto und Strecke nur die zwei neuesten Fahrzeugversionen.' })) : null,
+      c.status === 'tooold' ? swEl('div', { class: 'fc-dup' }, swEl('span', { text: statusText(c) + '. Pitwall behält pro Auto und Strecke nur die drei neuesten Fahrzeugversionen.' })) : null,
       swUploadFooter(c.status === 'new' ? 1 : 0, () => doUpload([c])));
     return box;
   }
