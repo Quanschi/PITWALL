@@ -312,14 +312,6 @@ body{
   .ns-plan{align-items:flex-start;}
   .ns-title{font-size:26px;}
   .ns-fact-v{font-size:19px;}
-  /* Phone: number + time on one line, driver and spotter each on their own
-     labelled line below - never squeezed side by side. */
-  .sl-row{grid-template-columns:auto minmax(0,1fr); row-gap:3px;}
-  .sl-head{display:none;}
-  .sl-laps{grid-column:1 / 2;}
-  .sl-tires{grid-column:2 / 3;}
-  .sl-name{grid-column:1 / -1;}
-  .sl-k{display:inline;}
   .dnf-overlay-mark{font-size:48px;}
 }
 
@@ -1119,6 +1111,53 @@ input:disabled, select:disabled{opacity:0.5;cursor:not-allowed;}
 .dnf-overlay-when{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:#f4f4f5;}
 .sl-row.dnf{background:rgba(232,92,74,0.22);box-shadow:inset 0 0 0 1px var(--red);border-radius:8px;}
 .sl-dnf{font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:#fff;background:var(--red);border-radius:8px;padding:1px 6px;}
+
+/* Stint list, phone parts. On the PC .sl-more is invisible to the grid and
+   the phone-only pieces (colour bar, badges, second comment button, rest)
+   are hidden, so the table stays exactly as before. */
+.sl-more{display:contents;}
+.sl-bar, .sl-badges, .sl-cmt, .sl-rest{display:none;}
+/* Phone: one card per stint with number, driver, spotter and the comment
+   button only; tapping the card shows time, laps, tires and the rest. */
+@media(max-width:640px){
+  .sl{border-top:0; gap:6px;}
+  .sl-head{display:none;}
+  .sl .sl-row{grid-template-columns:22px 4px minmax(0,1fr) auto auto; grid-template-areas:"num bar drv drv cmt" "num bar spt badge cmt" ". . more more more"; column-gap:8px; row-gap:2px; align-items:center; padding:6px 2px 6px 4px; border:1px solid var(--line); border-radius:12px; background:var(--panel); cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .sl .sl-row.zebra{background:var(--panel);}
+  .sl .sl-row.open{background:var(--panel-2);}
+  .sl .sl-row.running{background:rgba(34,197,94,0.10); border-color:rgba(34,197,94,0.45);}
+  .sl .sl-row.added{background:rgba(232,92,74,0.14);}
+  .sl .sl-row.dnf{background:rgba(232,92,74,0.22); border-color:var(--red); box-shadow:none;}
+  .sl .sl-row.refuel-last{border-color:rgba(255,176,32,0.45);}
+  .sl-row:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+  .sl-num{grid-area:num; font-family:'Rajdhani',sans-serif; font-size:22px; font-weight:700; text-align:right; color:var(--muted) !important;}
+  .sl-hash{display:none;}
+  .sl-bar{display:block; grid-area:bar; width:4px; height:36px; border-radius:2px; background:var(--line);}
+  .sl-name.sl-driver{grid-area:drv; font-size:16px; font-weight:600; align-self:end; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .sl-name.sl-spotter{grid-area:spt; font-size:13px; font-weight:400; align-self:start; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .sl-name.sl-spotter .sl-k{display:inline; font-family:'Inter',sans-serif; font-size:13px; letter-spacing:0; text-transform:none; margin-right:4px;}
+  .sl-badges{display:flex; grid-area:badge; align-items:center; align-self:start; gap:6px;}
+  .sl-badges:empty{display:none;}
+  .sl-live{font-size:11px; font-weight:600; color:var(--carbon); background:var(--green); border-radius:10px; padding:3px 8px;}
+  .sl-fuel{display:inline-flex; align-items:center; gap:5px; color:var(--amber); border:1px solid rgba(255,176,32,0.5); border-radius:10px; padding:2px 7px; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; line-height:1; white-space:nowrap;}
+  .sl-fuel[hidden]{display:none;}
+  .sl-fuel svg{width:14px; height:14px; flex-shrink:0;}
+  .sl-cmt{display:block; grid-area:cmt;}
+  .sl-cmt .stint-comment-btn{min-width:44px; height:44px; justify-content:center; border-color:transparent;}
+  .sl-cmt .stint-comment-btn.has{border-color:var(--line);}
+  .sl-time .stint-comment-btn{display:none;}
+  .sl-more{display:none; grid-area:more; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; padding:6px 4px 8px 0; font-size:13.5px; cursor:default;}
+  .sl-row.open .sl-more{display:grid;}
+  .sl-more > span{display:flex; flex-direction:column; align-items:flex-start; gap:3px;}
+  .sl-more .sl-k{display:block; font-family:'Inter',sans-serif; font-size:12px; letter-spacing:0; text-transform:none; margin:0;}
+  .sl-more .sl-time{color:var(--text) !important; font-weight:400;}
+  .sl-more .sl-tires{flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:8px;}
+  .sl-more .sl-tires .sl-k{flex-basis:100%;}
+  .sl-rest{font-family:'JetBrains Mono',monospace;}
+  /* Last stop: only under its stint, and only while that stint is open. */
+  .sl .sl-refuel{border:1px solid rgba(255,176,32,0.45); border-radius:12px; margin-top:-2px;}
+  .sl:has(.sl-row.refuel-last:not(.open)) .sl-refuel{display:none;}
+}
 .stint-row.dnf-stint{background:rgba(232,92,74,0.22);box-shadow:inset 0 0 0 1px var(--red);}
 .ns-countdown[data-phase="dnf"] .ns-fact-k{color:var(--red);}
 .ns-countdown[data-phase="dnf"] .ns-fact-v{color:var(--red);}
@@ -7912,6 +7951,9 @@ function lastStopRefuel(team, stints, laps, game){
     label: fuel ? `${target} L` : `${target} % VE`,
   };
 }
+const FUEL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>';
+// Stints whose card is open in the phone stint list (by stint id).
+const slOpenStints = new Set();
 // Strips/badges on the page, so changing the reserve updates them all at once.
 const refuelViews = new Set();
 function refreshRefuelViews(){
@@ -7972,7 +8014,11 @@ function bindRefuel(parts, badge, getInfo, stopMsOf){
       + (info.reserve ? ` + ${info.reserve} Runde${info.reserve > 1 ? 'n' : ''} Reserve` : '') + ' = '), value);
     if(info.full) parts.text.appendChild(document.createTextNode(' (voll)'));
     parts.sel.value = String(info.reserve);
-    if(badge) badge.textContent = info.label;
+    if(badge){
+      badge.innerHTML = FUEL_ICON;
+      badge.appendChild(document.createTextNode(info.label.replace(' VE', '')));
+      badge.setAttribute('aria-label', `Letzter Stopp: ${info.label}`);
+    }
     return true;
   };
   paint(true);
@@ -8250,6 +8296,7 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
   const refuel = lastStopRefuel(team, stints, laps, refuelGame);
   let dstFirst = null;
   const dstStints = [];
+  let fuelBadge = null;
   stints.forEach((s, i) => {
     const { from, to } = timeline[i];
     const driver = stintDriverName(s);
@@ -8269,12 +8316,30 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     row.className = 'sl-row' + (driverColor ? ' colored' : '') + (dropped ? ' dropped' : '') + (added ? ' added' : '') + (running ? ' running' : '') + (dnfStint ? ' dnf' : '');
     row.dataset.mine = isMine(s) ? '1' : '0';
     if(mineOnly && !isMine(s)) row.hidden = true;
+    // Phone: tapping the card shows its details (kept across live reloads).
+    const setOpen = open => {
+      row.classList.toggle('open', open);
+      row.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if(open) slOpenStints.add(s.id); else slOpenStints.delete(s.id);
+    };
+    row.tabIndex = 0;
+    setOpen(slOpenStints.has(s.id));
+    row.addEventListener('click', e => {
+      if(e.target.closest('button, a, select, input, label, .sl-more')) return;
+      setOpen(!row.classList.contains('open'));
+    });
+    row.addEventListener('keydown', e => {
+      if(e.target !== row || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      setOpen(!row.classList.contains('open'));
+    });
     const num = document.createElement('span');
     num.className = 'sl-num';
-    num.textContent = `#${i + 1}`;
+    num.innerHTML = `<span class="sl-hash">#</span>${i + 1}`;
     const timeEl = document.createElement('span');
     timeEl.className = 'sl-time';
-    timeEl.textContent = time;
+    timeEl.innerHTML = '<span class="sl-k">Zeit</span>';
+    timeEl.appendChild(document.createTextNode(time));
     if(dnfStint){
       const tag = document.createElement('span');
       tag.className = 'sl-dnf';
@@ -8286,7 +8351,7 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     if(driverColor){ num.style.color = driverColor; timeEl.style.color = driverColor; }
     const nameEl = (label, name, color) => {
       const el = document.createElement('span');
-      el.className = 'sl-name' + (!name ? ' open' : color ? ' colored' : '');
+      el.className = 'sl-name sl-' + (label === 'Fahrer' ? 'driver' : 'spotter') + (!name ? ' open' : color ? ' colored' : '');
       el.innerHTML = `<span class="sl-k">${label}</span>`;
       el.appendChild(document.createTextNode(name || 'offen'));
       if(color) el.style.color = color;
@@ -8311,26 +8376,44 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     });
     tireEl.appendChild(dots);
     tireEl.appendChild(document.createTextNode(tireChangeSummary(s)));
-    if(iAmIn || team._eventDone) timeEl.appendChild(renderCommentButton(s, team, i + 1));
+    const cmtWrap = document.createElement('span');
+    cmtWrap.className = 'sl-cmt';
+    if(iAmIn || team._eventDone){
+      timeEl.appendChild(renderCommentButton(s, team, i + 1));
+      cmtWrap.appendChild(renderCommentButton(s, team, i + 1));
+    }
     const dst = startMs != null ? dstShiftInfo(startMs + from * 60000, startMs + to * 60000) : null;
     if(dst){
       timeEl.appendChild(dstNoteEl(dst));
       if(!dstFirst) dstFirst = dst;
       dstStints.push(i + 1);
     }
-    row.appendChild(num);
-    row.appendChild(timeEl);
-    row.appendChild(lapsEl);
-    row.appendChild(tireEl);
-    row.appendChild(nameEl('Fahrer', driver, driverColor));
-    row.appendChild(nameEl('Spotter', spotter, spotterColor));
-    if(refuel && i === refuel.idx) row.classList.add('refuel-last');
+    const restEl = document.createElement('span');
+    restEl.className = 'sl-rest';
+    restEl.innerHTML = '<span class="sl-k">Rest danach</span>';
+    restEl.appendChild(document.createTextNode(raceMinutes ? (formatDuration(Math.max(0, raceMinutes - to)) || '0min') : '–'));
+    const more = document.createElement('span');
+    more.className = 'sl-more';
+    more.append(timeEl, lapsEl, tireEl, restEl);
+    const bar = document.createElement('span');
+    bar.className = 'sl-bar';
+    if(driverColor) bar.style.background = driverColor;
+    const badges = document.createElement('span');
+    badges.className = 'sl-badges';
+    if(running) badges.innerHTML = '<span class="sl-live">Läuft</span>';
+    row.append(num, more, bar, nameEl('Fahrer', driver, driverColor), nameEl('Spotter', spotter, spotterColor), badges, cmtWrap);
+    if(refuel && i === refuel.idx){
+      row.classList.add('refuel-last');
+      fuelBadge = document.createElement('span');
+      fuelBadge.className = 'sl-fuel';
+      badges.appendChild(fuelBadge);
+    }
     list.appendChild(row);
   });
   if(refuel){
     const parts = refuelStripEl(team);
     list.appendChild(parts.strip);
-    bindRefuel(parts, null, () => lastStopRefuel(team, stints, laps, refuelGame),
+    bindRefuel(parts, fuelBadge, () => lastStopRefuel(team, stints, laps, refuelGame),
       idx => startMs != null ? startMs + timeline[idx].from * 60000 : null);
   }
   stripeStintRows(list);
