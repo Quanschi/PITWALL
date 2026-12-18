@@ -1147,6 +1147,21 @@ function swClassify(cands, preselect){
     if(seen.has(c.hash)){ c.status = 'batchdup'; c.batchDup = true; c.pick = false; return; }
     seen.set(c.hash, c);
     c.status = 'new';
+  });
+  // Per car and track Pitwall keeps the two newest car versions (the database
+  // deletes older ones). A setup older than that would vanish right away.
+  const vers = new Map();
+  const add = (car, track, v) => {
+    const k = car + '\n' + track;
+    if(!vers.has(k)) vers.set(k, new Set());
+    vers.get(k).add(v);
+  };
+  swRows.forEach(r => add(r.car_key, r.track, r.car_version));
+  cands.forEach(c => { if(c.status === 'new') add(c.parsed.carKey, c.track, c.parsed.carVersion); });
+  cands.forEach(c => {
+    if(c.status !== 'new') return;
+    const top = Array.from(vers.get(c.parsed.carKey + '\n' + c.track)).sort((a, b) => swCompareVersions(b, a)).slice(0, 2);
+    if(!top.includes(c.parsed.carVersion)){ c.status = 'tooold'; c.pick = false; c.newerVersions = top; return; }
     if(c.pick === undefined) c.pick = preselect ? preselect(c) : true;
   });
 }
@@ -1205,6 +1220,7 @@ function swOpenUpload(mode){
     if(c.status === 'exists') return 'Gleich wie „' + c.dupOf.name + '“ von ' + swOwnerName(c.dupOf);
     if(c.status === 'batchdup') return 'Doppelt in dieser Auswahl';
     if(c.status === 'notrack') return 'Strecke fehlt';
+    if(c.status === 'tooold') return 'Zu alt – für diese Strecke gibt es schon Fahrzeug ' + c.newerVersions.join(' und ');
     return c.statusLabel || 'Neu';
   };
 
@@ -1348,7 +1364,7 @@ function swOpenUpload(mode){
     footList = list || null;
     footBtn = swEl('button', { type: 'button', class: 'fc-btn primary sw-btn-ico', disabled: !n, onclick: onUpload }, swIcon('up'), swEl('span', { text: n === 1 ? '1 Setup hochladen' : `${n} Setups hochladen` }));
     return swEl('div', { class: 'sw-up-foot' },
-      swEl('span', { class: 'sw-note', text: 'Doppelt = gleiche Strecke, gleiches Fahrzeug, gleiche Fahrzeugversion, gleiche Einstellungen – auch wenn die Datei anders heißt. Alle in Pitwall sehen und laden deine Setups.' }),
+      swEl('span', { class: 'sw-note', text: 'Doppelt = gleiche Strecke, gleiches Fahrzeug, gleiche Fahrzeugversion, gleiche Einstellungen – auch wenn die Datei anders heißt. Pro Auto und Strecke bleiben die Setups der zwei neuesten Fahrzeugversionen, ältere löscht Pitwall automatisch. Alle in Pitwall sehen und laden deine Setups.' }),
       swEl('button', { type: 'button', class: 'fc-btn ghost', text: 'Abbrechen', onclick: close }),
       footBtn);
   }
@@ -1395,7 +1411,8 @@ function swOpenUpload(mode){
           swEl('span', { class: 'sw-chip sw-p-race', text: count('new') + ' neu' }),
           count('notrack') ? swEl('span', { class: 'sw-chip sw-p-quali', text: count('notrack') + ' Strecke fehlt' }) : null,
           count('exists') ? swEl('span', { class: 'sw-chip', text: count('exists') + ' schon in Pitwall' }) : null,
-          count('batchdup') ? swEl('span', { class: 'sw-chip', text: count('batchdup') + ' doppelt' }) : null),
+          count('batchdup') ? swEl('span', { class: 'sw-chip', text: count('batchdup') + ' doppelt' }) : null,
+          count('tooold') ? swEl('span', { class: 'sw-chip', text: count('tooold') + ' zu alt' }) : null),
           swEl('div', { class: 'sw-up-filters' }, gameSelect()),
           swEl('div', { class: 'sw-up-scroll' }, swUploadTable(cs, false)),
           notes.length ? swEl('p', { class: 'sw-note', text: notes.join(' · ') }) : null,
@@ -1424,6 +1441,7 @@ function swOpenUpload(mode){
         field('Name', nameIn)),
       c.status === 'exists' ? swEl('div', { class: 'fc-dup' }, swEl('span', { text: statusText(c) + ' – schon in Pitwall.' })) : null,
       c.status === 'notrack' ? swEl('p', { class: 'sw-note', text: 'Die Strecke steht nicht in der Datei – bitte wählen.' }) : null,
+      c.status === 'tooold' ? swEl('div', { class: 'fc-dup' }, swEl('span', { text: statusText(c) + '. Pitwall behält pro Auto und Strecke nur die zwei neuesten Fahrzeugversionen.' })) : null,
       swUploadFooter(c.status === 'new' ? 1 : 0, () => doUpload([c])));
     return box;
   }
