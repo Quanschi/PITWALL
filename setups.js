@@ -38,7 +38,16 @@ function swNormalizeText(text){
 function swTrackLabel(track){
   return SW_TRACK_LABELS[track] || String(track || '').replace(/_/g, ' ');
 }
+// LMU numbers versions as decimals ("1.3" < "1.31" < "1.4"); versions with
+// more parts ("1.4.3") are compared part by part.
 function swCompareVersions(a, b){
+  const sa = String(a || '0'), sb = String(b || '0');
+  if(/^\d+\.\d+$/.test(sa) && /^\d+\.\d+$/.test(sb)){
+    const [ia, fa] = sa.split('.'), [ib, fb] = sb.split('.');
+    if(+ia !== +ib) return +ia - +ib;
+    const len = Math.max(fa.length, fb.length);
+    return parseInt(fa.padEnd(len, '0'), 10) - parseInt(fb.padEnd(len, '0'), 10);
+  }
   const pa = String(a || '0').split('.').map(n => parseInt(n, 10) || 0);
   const pb = String(b || '0').split('.').map(n => parseInt(n, 10) || 0);
   for(let i = 0; i < Math.max(pa.length, pb.length); i++){
@@ -158,15 +167,22 @@ function swGuessTrackFromName(fileName){
   return '';
 }
 // Game version from the file name: "GO V1.4.3 ..." or "HYMO 1.4.3 ..." -> "1.4".
-// Only versions Pitwall offers; otherwise '' (the upload dialog's choice wins).
+// Single digits only, so a car version like "1.25" in a name is not taken
+// for a game version. Otherwise '' (the upload dialog's choice wins).
 function swGuessGame(fileName){
   const words = String(fileName || '').replace(/\.svm$/i, '').split(/[\s_]+/);
   for(const w of words){
-    const m = /^v?(\d+)\.(\d+)(?:\.\d+)*$/i.exec(w);
-    if(m && SW_GAME_VERSIONS.includes(m[1] + '.' + m[2])) return m[1] + '.' + m[2];
+    const m = /^v?([1-9])\.(\d)(?:\.\d+)*$/i.exec(w);
+    if(m) return m[1] + '.' + m[2];
   }
   return '';
 }
+// Core\Version.txt of an LMU install ("1.5000") -> "1.5".
+function swParseGameVersionFile(text){
+  const m = /^\s*([1-9])\.(\d)/.exec(String(text || ''));
+  return m ? m[1] + '.' + m[2] : '';
+}
+const SW_VERSION_RE = /^\d{1,3}(\.\d{1,4}){0,3}$/;
 // Purpose: first from the file name (words and short codes like "Q04", "R Wet",
 // "WQ"), then - when the name says nothing - from the file itself:
 // wet tyres on all wheels -> wet, little fuel -> quali, otherwise race.
@@ -220,7 +236,7 @@ function swKeyValues(parsed){
 }
 
 if(typeof module !== 'undefined' && module.exports){
-  module.exports = { swParse, swHash, swSanitizeContent, swGuessPurpose, swGuessTrackFromName, swGuessGame, swSafeFileName, swTrackFromPath, swKeyValues, swCompareVersions, swTrackLabel };
+  module.exports = { swParse, swHash, swSanitizeContent, swGuessPurpose, swGuessTrackFromName, swGuessGame, swParseGameVersionFile, swSafeFileName, swTrackFromPath, swKeyValues, swCompareVersions, swTrackLabel };
 }
 
 // ---------------------------------------------------------------------------
@@ -238,7 +254,16 @@ let swSelectMode = false;     // "Mehrere auswählen": a click on a card selects
 let swFilter = { q: '', cls: '', car: '', track: '', game: '', purpose: '', who: 'all', sort: 'new' };
 // LMU folder (File System Access API, Chrome/Edge desktop).
 const swFsSupported = typeof window.showDirectoryPicker === 'function';
+// Pitwall READS the whole LMU folder (setups, Core\Version.txt, Installed\Vehicles)
+// but WRITES and DELETES only in swDir (...\UserData\player\Settings): write
+// permission is asked for that folder alone, and every write checks that
+// its target lies inside it (swInSettings).
+let swRoot = null;             // FileSystemDirectoryHandle of ...\Le Mans Ultimate (read only), or null
 let swDir = null;              // FileSystemDirectoryHandle of ...\UserData\player\Settings
+let swInstalledGame = '';      // from Core\Version.txt
+let swInstalledCars = {};      // car folder -> newest installed version
+let swDbGame = '';             // lmu_versions (shared, highest ever seen)
+let swDbCars = {};
 let swFolderState = swFsSupported ? 'none' : 'unsupported'; // none | prompt | granted | unsupported
 let swLocal = [];              // scanned .svm files in the folder
 let swLocalScannedAt = 0;
@@ -301,8 +326,19 @@ function swDate(iso){
 function swOwnerName(row){ return (row.profiles && row.profiles.username) || 'Unbekannt'; }
 function swIsMine(row){ return !!(currentProfile && row.user_id === currentProfile.id); }
 function swCanDelete(row){ return swIsMine(row) || !!(currentProfile && currentProfile.is_admin); }
+function swCurrentGame(){
+  let best = SW_CURRENT_GAME;
+  for(const g of [swDbGame, swInstalledGame]) if(g && swCompareVersions(g, best) > 0) best = g;
+  return best;
+}
+function swGameList(){
+  const set = new Set(SW_GAME_VERSIONS.concat([swCurrentGame()]));
+  swRows.forEach(r => set.add(r.game_version));
+  return Array.from(set).filter(Boolean).sort((a, b) => swCompareVersions(b, a));
+}
 function swLatestCarVersion(carKey){
   let best = '0';
+  for(const v of [swDbCars[carKey], swInstalledCars[carKey]]) if(v && swCompareVersions(v, best) > 0) best = v;
   for(const r of swRows) if(r.car_key === carKey && swCompareVersions(r.car_version, best) > 0) best = r.car_version;
   for(const f of swLocal) if(f.parsed.carKey === carKey && swCompareVersions(f.parsed.carVersion, best) > 0) best = f.parsed.carVersion;
   return best;
@@ -360,6 +396,13 @@ async function swLoad(force){
     for(const r of all){
       try{ r.parsed = swParse(r.content); rows.push(r); }catch(e){ /* broken row: skip */ }
     }
+    try{
+      const { data: vers } = await pitwallClient.from('lmu_versions').select('kind,key,version');
+      const cars = {};
+      let game = '';
+      (vers || []).forEach(v => { if(v.kind === 'game') game = v.version; else cars[v.key] = v.version; });
+      swDbGame = game; swDbCars = cars;
+    }catch(e){ /* versions are optional */ }
     swRows = rows;
     swHashes = new Map(rows.map(r => [r.content_hash, r]));
     const ids = new Set(rows.map(r => r.id));
@@ -411,39 +454,65 @@ async function swIdbSet(key, val){
   });
 }
 let swFolderInitDone = false;
+// The handle whose READ permission decides "connected": the LMU folder, or
+// (older connections / Settings picked directly) the Settings folder itself.
+function swReadHandle(){ return swRoot || swDir; }
 async function swInitFolder(){
   if(!swFsSupported || swFolderInitDone) return;
   swFolderInitDone = true;
   try{
-    const h = await swIdbGet('settingsDir');
-    if(!h) return;
-    swDir = h;
-    const p = await h.queryPermission({ mode: 'readwrite' });
+    const root = await swIdbGet('lmuRoot');
+    const dir = await swIdbGet('settingsDir');
+    if(!dir) return;
+    swRoot = root || null;
+    swDir = dir;
+    const p = await swReadHandle().queryPermission({ mode: 'read' });
     swFolderState = p === 'granted' ? 'granted' : 'prompt';
     swRenderFolderBar();
     if(swFolderState === 'granted') await swScanFolder();
   }catch(e){
+    swRoot = null;
     swDir = null;
     swFolderState = 'none';
   }
   swRenderFolderBar();
   swRender();
 }
-// Must run inside a click handler (browser asks the user).
-async function swRequestFolderAccess(){
-  if(!swDir) return false;
+// Read access. Must run inside a click handler (browser asks the user).
+async function swRequestFolderAccess(scan = true){
+  const h = swReadHandle();
+  if(!h) return false;
   try{
-    let p = await swDir.queryPermission({ mode: 'readwrite' });
-    if(p !== 'granted') p = await swDir.requestPermission({ mode: 'readwrite' });
+    let p = await h.queryPermission({ mode: 'read' });
+    if(p !== 'granted') p = await h.requestPermission({ mode: 'read' });
     swFolderState = p === 'granted' ? 'granted' : 'prompt';
   }catch(e){
     swFolderState = 'prompt';
   }
   // First access in this visit: read the folder before anything is saved,
   // otherwise "same content already there" could not be recognized.
-  if(swFolderState === 'granted' && !swLocalScannedAt) await swScanFolder();
+  if(scan && swFolderState === 'granted' && !swLocalScannedAt) await swScanFolder();
   swRenderFolderBar();
   return swFolderState === 'granted';
+}
+// Write access - for the Settings folder ONLY. Must run inside a click.
+async function swEnsureWrite(){
+  // Ask first, read the folder afterwards: a slow scan would let the click
+  // expire and the browser would refuse the question.
+  if(!(await swRequestFolderAccess(false)) || !swDir) return false;
+  let ok = false;
+  try{
+    let p = await swDir.queryPermission({ mode: 'readwrite' });
+    if(p !== 'granted') p = await swDir.requestPermission({ mode: 'readwrite' });
+    ok = p === 'granted';
+  }catch(e){ ok = false; }
+  if(ok && !swLocalScannedAt) await swScanFolder();
+  return ok;
+}
+// True only for swDir itself or a folder inside it.
+async function swInSettings(handle){
+  if(!swDir || !handle) return false;
+  try{ return Array.isArray(await swDir.resolve(handle)); }catch(e){ return false; }
 }
 async function swSubDir(dir, name){
   try{ return await dir.getDirectoryHandle(name); }catch(e){ return null; }
@@ -452,36 +521,96 @@ async function swConnectFolder(){
   if(!swFsSupported) return false;
   let dir;
   try{
-    dir = await window.showDirectoryPicker({ id: 'pitwall-lmu-settings', mode: 'readwrite' });
+    // read only: writing is asked for later, and only for the Settings folder
+    dir = await window.showDirectoryPicker({ id: 'pitwall-lmu', mode: 'read' });
   }catch(e){
     return false; // cancelled
   }
-  // Picked the LMU folder, UserData or player instead of Settings: go down.
-  for(const step of ['UserData', 'player', 'Settings']){
-    if(dir.name.toLowerCase() === 'settings') break;
-    const sub = await swSubDir(dir, step);
-    if(sub) dir = sub;
+  let root = null, settings = null;
+  if(await swSubDir(dir, 'UserData') && (await swSubDir(dir, 'Core') || await swSubDir(dir, 'Installed'))){
+    // the LMU folder: best case
+    root = dir;
+    const ud = await swSubDir(dir, 'UserData');
+    const pl = ud && await swSubDir(ud, 'player');
+    settings = pl && await swSubDir(pl, 'Settings');
+    if(!settings){
+      await pitwallAlert('Im Ordner „' + dir.name + '“ fehlt UserData\\player\\Settings.\nStarte LMU einmal, dann legt das Spiel den Setup-Ordner an.');
+      return false;
+    }
+  }else{
+    // Settings, player or UserData picked: go down to Settings (no versions then)
+    settings = dir;
+    for(const step of ['UserData', 'player', 'Settings']){
+      if(settings.name.toLowerCase() === 'settings') break;
+      const sub = await swSubDir(settings, step);
+      if(sub) settings = sub;
+    }
+    if(settings.name.toLowerCase() !== 'settings'){
+      await pitwallAlert(`Der Ordner „${dir.name}“ ist nicht der LMU-Ordner.\nWähle den Ordner „Le Mans Ultimate“, z. B.\n…\\steamapps\\common\\Le Mans Ultimate`);
+      return false;
+    }
   }
-  if(dir.name.toLowerCase() !== 'settings'){
-    const ok = await pitwallConfirm(`Der Ordner „${dir.name}“ sieht nicht wie der LMU-Setup-Ordner aus.\nRichtig ist: …\\Le Mans Ultimate\\UserData\\player\\Settings\n\nTrotzdem verbinden?`, { confirmText: 'Trotzdem verbinden' });
-    if(!ok) return false;
-  }
-  swDir = dir;
+  swRoot = root;
+  swDir = settings;
+  swInstalledGame = ''; swInstalledCars = {};
   swFolderState = 'granted';
-  try{ await swIdbSet('settingsDir', dir); }catch(e){}
+  try{ await swIdbSet('lmuRoot', root || undefined); await swIdbSet('settingsDir', settings); }catch(e){}
   await swScanFolder();
   swRenderFolderBar();
   swRender();
   return true;
 }
 async function swDisconnectFolder(){
+  swRoot = null;
   swDir = null;
   swLocal = [];
   swLocalScannedAt = 0;
+  swInstalledGame = ''; swInstalledCars = {};
   swFolderState = swFsSupported ? 'none' : 'unsupported';
-  try{ await swIdbSet('settingsDir', undefined); }catch(e){}
+  try{ await swIdbSet('lmuRoot', undefined); await swIdbSet('settingsDir', undefined); }catch(e){}
   swRenderFolderBar();
   swRender();
+}
+// Game and car versions of the install (read only), shared via lmu_versions.
+async function swReadInstalledVersions(){
+  if(!swRoot) return;
+  let game = '';
+  const cars = {};
+  try{
+    const core = await swSubDir(swRoot, 'Core');
+    if(core){
+      const f = await (await core.getFileHandle('Version.txt')).getFile();
+      if(f.size < 1000) game = swParseGameVersionFile(await f.text());
+    }
+  }catch(e){ /* no version file */ }
+  try{
+    const inst = await swSubDir(swRoot, 'Installed');
+    const veh = inst && await swSubDir(inst, 'Vehicles');
+    if(veh){
+      let n = 0;
+      for await (const [carName, carDir] of veh.entries()){
+        if(carDir.kind !== 'directory' || !/^[A-Za-z0-9_.+-]{1,80}$/.test(carName)) continue;
+        if(++n > 300) break;
+        let best = '';
+        for await (const [ver, vh] of carDir.entries()){
+          if(vh.kind === 'directory' && SW_VERSION_RE.test(ver) && (!best || swCompareVersions(ver, best) > 0)) best = ver;
+        }
+        if(best) cars[carName] = best;
+      }
+    }
+  }catch(e){ /* no vehicles folder */ }
+  swInstalledGame = game;
+  swInstalledCars = cars;
+  // Tell Pitwall about anything newer than it knows (the database only ever raises).
+  const newer = {};
+  for(const [k, v] of Object.entries(cars)) if(!swDbCars[k] || swCompareVersions(v, swDbCars[k]) > 0) newer[k] = v;
+  const newGame = game && (!swDbGame || swCompareVersions(game, swDbGame) > 0) ? game : null;
+  if(newGame || Object.keys(newer).length){
+    try{
+      const { error } = await pitwallClient.rpc('report_lmu_versions', { p_game: newGame, p_cars: newer });
+      if(!error){ if(newGame) swDbGame = newGame; Object.assign(swDbCars, newer); }
+    }catch(e){ /* stays local */ }
+  }
 }
 async function swScanFolder(){
   if(!swDir || swFolderState !== 'granted') return;
@@ -508,6 +637,7 @@ async function swScanFolder(){
   }
   swLocal = out;
   swLocalScannedAt = Date.now();
+  await swReadInstalledVersions();
 }
 function swLocalNotInPitwall(){
   const seen = new Set();
@@ -541,7 +671,7 @@ function swRenderFolderBar(){
   bar.hidden = false;
   if(swFolderState === 'none'){
     if(swBarDismissed){ bar.hidden = true; return; }
-    swAppend(bar, swIcon('folder'), swEl('span', { class: 'sw-fb-text' }, swEl('b', { text: 'LMU-Ordner verbinden' }), ' – dann landen Setups direkt im Spiel.'),
+    swAppend(bar, swIcon('folder'), swEl('span', { class: 'sw-fb-text' }, swEl('b', { text: 'LMU-Ordner verbinden' }), ' – den Ordner „Le Mans Ultimate“ wählen. Dann landen Setups direkt im Spiel und Pitwall kennt die aktuellen Versionen.'),
       swEl('span', { class: 'sw-fb-gap' }),
       swEl('button', { type: 'button', class: 'fc-btn primary small', text: 'LMU-Ordner verbinden', onclick: swConnectFolder }),
       swEl('button', { type: 'button', class: 'sw-linkbtn', text: 'Ausblenden', onclick: () => {
@@ -561,7 +691,10 @@ function swRenderFolderBar(){
   bar.classList.add('ok');
   const missing = swLocalNotInPitwall().length;
   swAppend(bar, swIcon('folderOk'), swEl('span', { class: 'sw-fb-text' }, swEl('b', { text: 'LMU-Ordner verbunden' }),
-    swEl('span', { class: 'sw-fb-path', text: ' …\\' + swDir.name + ' · ' + swLocal.length + ' Setups' })),
+    swEl('span', { class: 'sw-fb-path', text: ' …\\' + (swRoot ? swRoot.name : swDir.name) + ' · ' + swLocal.length + ' Setups' +
+      (swInstalledGame ? ' · LMU ' + swInstalledGame : '') }),
+    swRoot ? null : swEl('span', { class: 'sw-fb-hint' }, ' Tipp: Verbinde stattdessen den Ordner „Le Mans Ultimate“, dann kennt Pitwall die aktuellen Spiel- und Fahrzeugversionen. ',
+      swEl('button', { type: 'button', class: 'sw-linkbtn', text: 'Neu verbinden', onclick: swConnectFolder }))),
     swEl('span', { class: 'sw-fb-gap' }),
     missing && can('setups_upload') ? swEl('button', { type: 'button', class: 'sw-fb-count', text: `${missing} ${missing === 1 ? 'Setup' : 'Setups'} noch nicht in Pitwall · Ansehen`, onclick: () => swOpenUpload('folder') }) : null,
     swEl('button', { type: 'button', class: 'fc-btn ghost small', text: 'Ordner aufräumen', onclick: swOpenCleanup }),
@@ -620,13 +753,14 @@ function swRender(){
   swRows.filter(r => !swFilter.cls || r.car_class === swFilter.cls).forEach(r => cars.set(r.car_key, r.car_name));
   if(swFilter.car && !cars.has(swFilter.car)) swFilter.car = '';
   const tracks = uniq(r => r.track).sort((a, b) => swTrackLabel(a).localeCompare(swTrackLabel(b), 'de'));
-  const games = Array.from(new Set([SW_CURRENT_GAME].concat(uniq(r => r.game_version)))).sort((a, b) => swCompareVersions(b, a));
+  const cur = swCurrentGame();
+  const games = Array.from(new Set([cur].concat(uniq(r => r.game_version)))).sort((a, b) => swCompareVersions(b, a));
   const filters = document.getElementById('sw-filters');
   swReplace(filters, 
     swSelect('Klasse', 'cls', [['', 'Alle Klassen']].concat(classes.map(c => [c, c])), '1 1 140px'),
     swSelect('Fahrzeug', 'car', [['', 'Alle Fahrzeuge']].concat(Array.from(cars.entries()).sort((a, b) => a[1].localeCompare(b[1], 'de'))), '2 1 200px'),
     swSelect('Strecke', 'track', [['', 'Alle Strecken']].concat(tracks.map(t => [t, swTrackLabel(t)])), '2 1 200px'),
-    swSelect('Spielversion', 'game', [['', 'Alle Versionen']].concat(games.map(g => [g, 'LMU ' + g + (g === SW_CURRENT_GAME ? ' (aktuell)' : '')])), '1 1 160px'),
+    swSelect('Spielversion', 'game', [['', 'Alle Versionen']].concat(games.map(g => [g, 'LMU ' + g + (g === cur ? ' (aktuell)' : '')])), '1 1 160px'),
     swEl('div', { class: 'sw-filter' }, swEl('span', { class: 'sw-k', text: 'Zweck' }),
       swSeg('purpose', [['', 'Alle'], ['quali', 'Quali'], ['race', 'Rennen'], ['wet', 'Nass']], 'Zweck'))
   );
@@ -876,7 +1010,7 @@ async function swDownloadZip(rows, label){
 }
 async function swSaveToLmu(rows){
   if(!rows.length) return;
-  if(!(await swRequestFolderAccess())){ await pitwallAlert('Kein Zugriff auf den LMU-Ordner – bitte „Ordner prüfen“ und im Browser erlauben.'); return; }
+  if(!(await swEnsureWrite())){ await pitwallAlert('Pitwall darf nicht in den Setup-Ordner schreiben – bitte im Browser „Änderungen speichern“ erlauben.'); return; }
   let saved = 0, already = 0, failed = 0;
   const conflicts = [];
   const plans = [];
@@ -891,7 +1025,9 @@ async function swSaveToLmu(rows){
     for(let i = 2; planned.has((row.track + '\\' + name).toLowerCase()); i++) name = swTargetFileName(row).replace(/\.svm$/i, ` (${i}).svm`);
     planned.add((row.track + '\\' + name).toLowerCase());
     let dir;
+    if(!row.track || /[\\/:]|^\.+$/.test(row.track)){ failed++; continue; }
     try{ dir = await swDir.getDirectoryHandle(row.track, { create: true }); }catch(e){ failed++; continue; }
+    if(!(await swInSettings(dir))){ failed++; continue; }
     let exists = false;
     try{ await dir.getFileHandle(name); exists = true; }catch(e){}
     plans.push({ row, dir, name });
@@ -1019,7 +1155,7 @@ function swOpenUpload(mode){
   const { modal, close } = swModal('Setups hochladen', true);
   let tab = mode === 'folder' || (mode !== 'manual' && swFolderState === 'granted') ? 'folder' : 'manual';
   let manual = null;      // { candidates, skipped, tooMany }
-  let game = SW_CURRENT_GAME;
+  let game = swCurrentGame();
   let folderFilter = { car: '', track: '', latestOnly: false };
   let folderCands = null;
   let footBtn = null, footList = null;
@@ -1044,7 +1180,7 @@ function swOpenUpload(mode){
 
   const gameSelect = () => {
     const sel = swEl('select', { onchange: e => { game = e.target.value; } });
-    SW_GAME_VERSIONS.forEach(g => sel.appendChild(swEl('option', { value: g, text: 'LMU ' + g + (g === SW_CURRENT_GAME ? ' (aktuell)' : ''), selected: g === game })));
+    swGameList().forEach(g => sel.appendChild(swEl('option', { value: g, text: 'LMU ' + g + (g === swCurrentGame() ? ' (aktuell)' : ''), selected: g === game })));
     return swEl('label', { class: 'sw-filter', style: 'flex:0 1 220px' }, swEl('span', { class: 'sw-k', text: 'Spielversion, wenn nicht im Namen' }), sel);
   };
   const trackSelect = (c, onDone) => {
@@ -1119,7 +1255,7 @@ function swOpenUpload(mode){
     }
     if(swFolderState !== 'granted'){
       swReplace(body, swEl('div', { class: 'fc-empty' }, swEl('h4', { text: swFolderState === 'prompt' ? 'Zugriff bestätigen' : 'LMU-Ordner verbinden' }),
-        swEl('p', { text: 'Wähle …\\Le Mans Ultimate\\UserData\\player\\Settings. Pitwall liest dort deine Setups und zeigt, was noch nicht hochgeladen ist.' }),
+        swEl('p', { text: 'Wähle den Ordner „Le Mans Ultimate“ (…\\steamapps\\common\\Le Mans Ultimate). Pitwall liest deine Setups und die Spielversionen; schreiben darf es nur im Setup-Ordner.' }),
         swEl('button', { type: 'button', class: 'fc-btn primary', text: swFolderState === 'prompt' ? 'Ordner prüfen' : 'LMU-Ordner verbinden', onclick: async () => {
           const ok = swFolderState === 'prompt' ? await swRequestFolderAccess() : await swConnectFolder();
           if(ok){ folderCands = null; render(); }
@@ -1274,7 +1410,9 @@ function swOpenUpload(mode){
     const ro = v => swEl('input', { type: 'text', value: v, disabled: true });
     const nameIn = swEl('input', { type: 'text', value: c.name, maxlength: '80', oninput: e => { c.name = e.target.value; } });
     const gs = swEl('select', { onchange: e => { c.game = e.target.value; } });
-    SW_GAME_VERSIONS.forEach(g => gs.appendChild(swEl('option', { value: g, text: 'LMU ' + g + (g === SW_CURRENT_GAME ? ' (aktuell)' : ''), selected: g === (c.game || game) })));
+    const gl = swGameList();
+    if(c.game && !gl.includes(c.game)) gl.unshift(c.game);
+    gl.forEach(g => gs.appendChild(swEl('option', { value: g, text: 'LMU ' + g + (g === swCurrentGame() ? ' (aktuell)' : ''), selected: g === (c.game || game) })));
     const box = swEl('div', { class: 'sw-single' },
       swEl('div', { class: 'sw-single-file' }, swEl('b', { text: c.fileName }), swEl('span', { text: ` · ${c.parsed.carName} · Fahrzeugversion ${c.parsed.carVersion === '0' ? '?' : c.parsed.carVersion} erkannt` })),
       swEl('div', { class: 'sw-single-grid' },
@@ -1350,8 +1488,10 @@ async function swOpenCleanup(){
           const items = copies.filter(c => c.pick).concat(olds.filter(o => o.pick)).map(i => i.f);
           const ok = await pitwallConfirm(`${items.length} ${items.length === 1 ? 'Datei' : 'Dateien'} endgültig aus dem LMU-Ordner löschen?`, { confirmText: 'Endgültig löschen', danger: true });
           if(!ok) return;
+          if(!(await swEnsureWrite())){ await pitwallAlert('Pitwall darf im Setup-Ordner nichts ändern – bitte im Browser „Änderungen speichern“ erlauben.'); return; }
           let done = 0, failed = 0;
           for(const f of items){
+            if(!/\.svm$/i.test(f.fileName) || !(await swInSettings(f.dirHandle))){ failed++; continue; }
             try{ await f.dirHandle.removeEntry(f.fileName); done++; }catch(e){ failed++; }
           }
           close();
