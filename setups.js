@@ -119,6 +119,54 @@ function swSanitizeContent(rawText){
     return /[a-z]:\\/i.test(line) ? null : line;
   }).filter(l => l !== null).join('\r\n');
 }
+// Track codes setup makers put in file names (GO: "SBRschl", "BRNpad",
+// "WTKsh"; HYMO: "SIL_nat", "WTG", "LAG") -> LMU folder name. Exact codes
+// first; then a known code followed by a short layout suffix.
+const SW_TRACK_EXACT = {
+  'silnat': 'Silverstone_National', 'silnational': 'Silverstone_National',
+  'silintl': 'Silverstone_International', 'silint': 'Silverstone_International', 'silinternational': 'Silverstone_International',
+  'silwec': 'Silverstonewec', 'wtksh': 'Watkinsglen Short', 'wtgsh': 'Watkinsglen Short', 'wtkshort': 'Watkinsglen Short',
+  'wgs': 'Watkinsglen Short', 'itlgs': 'Interlagos'
+};
+const SW_TRACK_CODES = {
+  'brn': 'Bahrain', 'bah': 'Bahrain', 'bahrain': 'Bahrain', 'sakhir': 'Bahrain',
+  'bar': 'Circuit De Barcelona', 'cat': 'Circuit De Barcelona', 'barcelona': 'Circuit De Barcelona',
+  'cota': 'Circuit Of The Americas', 'day': 'Daytonarc', 'dayt': 'Daytonarc', 'daytona': 'Daytonarc',
+  'fuj': 'Fuji', 'fuji': 'Fuji', 'imo': 'Imola', 'imola': 'Imola',
+  'indy': 'Indianapolis Road Course', 'ind': 'Indianapolis Road Course', 'indianapolis': 'Indianapolis Road Course',
+  'itl': 'Interlagos', 'interlagos': 'Interlagos', 'lag': 'Lagunaseca', 'laguna': 'Lagunaseca', 'lagunaseca': 'Lagunaseca',
+  'lms': 'Lemans', 'lemans': 'Lemans', 'lbh': 'Longbeach', 'longbeach': 'Longbeach',
+  'mon': 'Monza', 'mnz': 'Monza', 'monza': 'Monza', 'par': 'Paulricard', 'prc': 'Paulricard', 'paulricard': 'Paulricard',
+  'ptm': 'Portimao', 'por': 'Portimao', 'portimao': 'Portimao',
+  'qtr': 'Qatar', 'qat': 'Qatar', 'lus': 'Qatar', 'lusail': 'Qatar', 'qatar': 'Qatar',
+  'ratl': 'Road Atlanta', 'atl': 'Road Atlanta', 'roadatlanta': 'Road Atlanta',
+  'sbr': 'Sebring', 'seb': 'Sebring', 'sebring': 'Sebring', 'sil': 'Silverstone', 'silverstone': 'Silverstone',
+  'spa': 'Spa', 'wtk': 'Watkins Glen International', 'wtg': 'Watkins Glen International', 'watkins': 'Watkins Glen International'
+};
+function swGuessTrackFromName(fileName){
+  // whole words ("SIL_nat") and, after them, their "_" parts ("bA_LEX_IMO_E")
+  const tokens = String(fileName || '').replace(/\.svm$/i, '').split(/[\s.()\[\]-]+/).filter(Boolean);
+  const raw = tokens.concat(...tokens.filter(t => t.includes('_')).map(t => t.split('_'))).filter(w => /^[A-Za-z0-9_]+$/.test(w));
+  const words = raw.map(w => w.replace(/_/g, '').toLowerCase());
+  for(const w of words) if(SW_TRACK_EXACT[w]) return SW_TRACK_EXACT[w];
+  for(const w of words) if(SW_TRACK_CODES[w]) return SW_TRACK_CODES[w];
+  // GO layout variants: upper-case code + short suffix ("SBRschl", "BRNpad", "PAR1a")
+  for(const w of raw){
+    const m = /^([A-Z]{3,4})(?:[a-z]{1,5}|\d[A-Za-z0-9]{0,3})$/.exec(w);
+    if(m && SW_TRACK_CODES[m[1].toLowerCase()]) return SW_TRACK_CODES[m[1].toLowerCase()];
+  }
+  return '';
+}
+// Game version from the file name: "GO V1.4.3 ..." or "HYMO 1.4.3 ..." -> "1.4".
+// Only versions Pitwall offers; otherwise '' (the upload dialog's choice wins).
+function swGuessGame(fileName){
+  const words = String(fileName || '').replace(/\.svm$/i, '').split(/[\s_]+/);
+  for(const w of words){
+    const m = /^v?(\d+)\.(\d+)(?:\.\d+)*$/i.exec(w);
+    if(m && SW_GAME_VERSIONS.includes(m[1] + '.' + m[2])) return m[1] + '.' + m[2];
+  }
+  return '';
+}
 // Purpose: first from the file name (words and short codes like "Q04", "R Wet",
 // "WQ"), then - when the name says nothing - from the file itself:
 // wet tyres on all wheels -> wet, little fuel -> quali, otherwise race.
@@ -172,7 +220,7 @@ function swKeyValues(parsed){
 }
 
 if(typeof module !== 'undefined' && module.exports){
-  module.exports = { swParse, swHash, swSanitizeContent, swGuessPurpose, swSafeFileName, swTrackFromPath, swKeyValues, swCompareVersions, swTrackLabel };
+  module.exports = { swParse, swHash, swSanitizeContent, swGuessPurpose, swGuessTrackFromName, swGuessGame, swSafeFileName, swTrackFromPath, swKeyValues, swCompareVersions, swTrackLabel };
 }
 
 // ---------------------------------------------------------------------------
@@ -890,9 +938,11 @@ function swModal(title, wide){
 // A candidate for upload: { text, fileName, track, parsed, hash, lastModified, name, purpose, pick, status }
 async function swMakeCandidate(text, fileName, relPath, lastModified){
   const parsed = swParse(text);
-  const track = swCanonicalTrack(swTrackFromPath(relPath)) || '';
   const rawTrack = swTrackFromPath(relPath);
+  const folderTrack = swCanonicalTrack(rawTrack);
+  const track = folderTrack || (rawTrack ? '' : swCanonicalTrack(swGuessTrackFromName(fileName))) || '';
   const c = { text, fileName: swSafeFileName(fileName), track, rawTrack: track ? '' : rawTrack, parsed, lastModified: lastModified || 0,
+    trackFromName: !!track && !folderTrack, game: swGuessGame(fileName), gameFromName: !!swGuessGame(fileName),
     name: swSafeFileName(fileName).replace(/\.svm$/i, '').slice(0, 80), purpose: swGuessPurpose(fileName, parsed), hash: '' };
   if(track) c.hash = await swHash(track, parsed, text);
   return c;
@@ -995,7 +1045,7 @@ function swOpenUpload(mode){
   const gameSelect = () => {
     const sel = swEl('select', { onchange: e => { game = e.target.value; } });
     SW_GAME_VERSIONS.forEach(g => sel.appendChild(swEl('option', { value: g, text: 'LMU ' + g + (g === SW_CURRENT_GAME ? ' (aktuell)' : ''), selected: g === game })));
-    return swEl('label', { class: 'sw-filter', style: 'flex:0 1 220px' }, swEl('span', { class: 'sw-k', text: 'Spielversion für alle' }), sel);
+    return swEl('label', { class: 'sw-filter', style: 'flex:0 1 220px' }, swEl('span', { class: 'sw-k', text: 'Spielversion, wenn nicht im Namen' }), sel);
   };
   const trackSelect = (c, onDone) => {
     const opts = swKnownTracks();
@@ -1028,7 +1078,7 @@ function swOpenUpload(mode){
     const rows = picks.map(c => ({
       name: (c.name || '').trim().slice(0, 80) || c.fileName.replace(/\.svm$/i, '').slice(0, 80),
       file_name: c.fileName, track: c.track, car_key: c.parsed.carKey, car_name: c.parsed.carName,
-      car_class: c.parsed.carClass.slice(0, 30), car_version: c.parsed.carVersion, game_version: game,
+      car_class: c.parsed.carClass.slice(0, 30), car_version: c.parsed.carVersion, game_version: c.game || game,
       purpose: c.purpose, content: swSanitizeContent(c.text), content_hash: c.hash
     }));
     const btns = modal.querySelectorAll('button');
@@ -1087,6 +1137,7 @@ function swOpenUpload(mode){
       folderCands = Array.from(byHash.values()).map(({ f, copies }) => ({
         text: f.text, fileName: swSafeFileName(f.fileName), track: f.track, parsed: f.parsed, hash: f.hash, lastModified: f.lastModified,
         name: swSafeFileName(f.fileName).replace(/\.svm$/i, '').slice(0, 80), purpose: swGuessPurpose(f.fileName, f.parsed), copies,
+        game: swGuessGame(f.fileName),
         statusLabel: last && f.lastModified > last ? 'Neu seit letztem Upload' : 'Neu'
       }));
       swClassify(folderCands, c => !!(last && c.lastModified > last));
@@ -1147,7 +1198,7 @@ function swOpenUpload(mode){
       rowBoxes.push(box);
       tb.appendChild(swEl('tr', { class: off ? 'off' : '' },
         swEl('td', {}, box),
-        swEl('td', { class: 'sw-up-file' }, c.fileName, c.copies ? swEl('small', { text: ` +${c.copies} ${c.copies === 1 ? 'Kopie' : 'Kopien'}` }) : null),
+        swEl('td', { class: 'sw-up-file' }, c.fileName, c.game ? swEl('small', { class: 'sw-up-game', text: ' LMU ' + c.game }) : null, c.copies ? swEl('small', { text: ` +${c.copies} ${c.copies === 1 ? 'Kopie' : 'Kopien'}` }) : null),
         fromFolder ? null : swEl('td', {}, c.track && c.status !== 'notrack' && !c.rawTrack && c.trackLocked ? swTrackLabel(c.track) : trackSelect(c, () => { swClassify(manual.candidates); render(); })),
         swEl('td', { class: 'sw-car', text: c.parsed.carName }),
         swEl('td', { class: 'sw-v' + (old ? ' sw-old' : ''), text: c.parsed.carVersion === '0' ? '?' : c.parsed.carVersion }),
@@ -1185,7 +1236,7 @@ function swOpenUpload(mode){
       showMsg('Lese Dateien…', true);
       try{
         manual = await swReadDropped(items);
-        manual.candidates.forEach(c => { c.trackLocked = !!c.track; });
+        manual.candidates.forEach(c => { c.trackLocked = !!c.track && !c.trackFromName; });
         swClassify(manual.candidates);
         showMsg('');
       }catch(err){ showMsg('Dateien konnten nicht gelesen werden.'); return; }
@@ -1222,15 +1273,14 @@ function swOpenUpload(mode){
     const field = (label, ctrl) => swEl('div', { class: 'field' }, swEl('label', { text: label }), ctrl);
     const ro = v => swEl('input', { type: 'text', value: v, disabled: true });
     const nameIn = swEl('input', { type: 'text', value: c.name, maxlength: '80', oninput: e => { c.name = e.target.value; } });
-    const gs = gameSelect();
-    gs.className = 'field';
-    gs.querySelector('span').remove();
+    const gs = swEl('select', { onchange: e => { c.game = e.target.value; } });
+    SW_GAME_VERSIONS.forEach(g => gs.appendChild(swEl('option', { value: g, text: 'LMU ' + g + (g === SW_CURRENT_GAME ? ' (aktuell)' : ''), selected: g === (c.game || game) })));
     const box = swEl('div', { class: 'sw-single' },
       swEl('div', { class: 'sw-single-file' }, swEl('b', { text: c.fileName }), swEl('span', { text: ` · ${c.parsed.carName} · Fahrzeugversion ${c.parsed.carVersion === '0' ? '?' : c.parsed.carVersion} erkannt` })),
       swEl('div', { class: 'sw-single-grid' },
         field('Fahrzeug', ro(c.parsed.carName)),
         field('Strecke', trackSelect(c, () => { swClassify(manual.candidates); render(); })),
-        swEl('div', { class: 'field' }, swEl('label', { text: 'Spielversion' }), gs.querySelector('select')),
+        swEl('div', { class: 'field' }, swEl('label', { text: c.gameFromName ? 'Spielversion (aus dem Namen erkannt)' : 'Spielversion' }), gs),
         field('Fahrzeugversion (aus der Datei)', ro(c.parsed.carVersion === '0' ? 'unbekannt' : c.parsed.carVersion)),
         field('Zweck', purposeSelect(c)),
         field('Name', nameIn)),
