@@ -300,8 +300,17 @@ body{
 .sl-name.colored{font-weight:600;}
 .sl-row.colored .sl-num, .sl-row.colored .sl-time{font-weight:700;}
 .sl .sl-row.refuel-last, .stint-row.refuel-last{background:rgba(255,176,32,0.08);}
-.sl-refuel{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; padding:8px; border-bottom:1px solid var(--line); background:rgba(255,176,32,0.08); font-size:12.5px; color:var(--text);}
-.sl-refuel.in-editor{border:1px solid var(--line); border-radius:8px; margin:2px 0 8px;}
+.sl-refuel{display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-top:12px; padding:12px 16px; border:1px solid rgba(255,176,32,0.35); border-radius:12px; background:rgba(255,176,32,0.07); font-size:13px; color:var(--muted);}
+.sl-refuel.in-editor{margin:12px 0 8px;}
+.sl-refuel-ico{display:flex; color:var(--amber); flex:none;}
+.sl-refuel-ico svg{width:20px; height:20px;}
+.sl-refuel-text{flex:1; min-width:0; white-space:pre-wrap;}
+.sl-refuel-big{font-family:'Rajdhani',sans-serif; font-weight:700; font-size:26px; line-height:1; color:var(--amber); white-space:nowrap;}
+.sl-refuel:not(.in-editor) .sl-refuel-reserve{display:none;}
+.sl-info{display:flex; flex-wrap:wrap; gap:6px 24px; padding:14px 2px 6px; font-size:13px; color:var(--muted);}
+.sl-info b{color:var(--text); font-weight:600;}
+.sl-info b.mono{font-family:'JetBrains Mono',monospace; font-weight:500;}
+.sl-info b.over{color:var(--red);}
 .sl-refuel-head{color:var(--amber); font-weight:600;}
 .sl-refuel-value{color:var(--amber); font-family:'JetBrains Mono',monospace;}
 .sl-refuel-reserve{display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px;}
@@ -1510,8 +1519,8 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
    Fahrer | Spotter | Minuten | Runden | Reifen | (Ist-Rest) | ✕. Phone: one
    card per stint, tap the driver to edit it. ---- */
 .se-list{display:flex; flex-direction:column; gap:2px; margin:4px 0 8px;}
-.se-head, .se-pc{display:grid; grid-template-columns:18px 22px 118px 64px minmax(0,1fr) minmax(0,1fr) 84px 84px minmax(170px,210px) 40px; gap:10px; align-items:center;}
-.se-list.has-rest .se-head, .se-list.has-rest .se-pc{grid-template-columns:18px 22px 118px 64px minmax(0,1fr) minmax(0,1fr) 84px 84px minmax(170px,210px) 84px 40px;}
+.se-head, .se-pc{display:grid; grid-template-columns:16px 20px 104px 56px minmax(96px,1fr) minmax(96px,1fr) 64px 76px 150px 36px; gap:8px; align-items:center;}
+.se-list.has-rest .se-head, .se-list.has-rest .se-pc{grid-template-columns:16px 20px 104px 56px minmax(96px,1fr) minmax(96px,1fr) 64px 76px 150px 72px 36px;}
 .se-head{font-size:12.5px; color:var(--muted); padding:0 10px 4px;}
 .se-pc{padding:6px 10px; border-radius:10px;}
 .se-ph{display:none;}
@@ -1563,6 +1572,11 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .sc-fields{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; align-items:start;}
 .sc-fields.n5{grid-template-columns:repeat(5,minmax(0,1fr));}
 .sc-fields.n3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.stint-plan{container-type:inline-size;}
+@container (max-width:900px){
+  .sc-tile{grid-template-columns:minmax(0,1fr);}
+  .sc-fields, .sc-fields.n5{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
 .sc-field{display:flex; flex-direction:column; min-width:0;}
 .sc-lab{display:flex; align-items:center; height:28px; font-size:12.5px; color:var(--muted);}
 .sc-in{position:relative; display:flex; align-items:center; height:44px; background:var(--carbon); border:1px solid var(--line); border-radius:10px; box-sizing:border-box;}
@@ -7477,6 +7491,25 @@ function refreshLiveBars(teamId){
 // Red for the driver once the 12 s are over, without waiting for a redraw.
 setInterval(() => refreshLiveBars(), 5000);
 
+// Name in the game vs. in Pitwall ("Max Muster" / "Max_82"): case, number
+// suffixes and punctuation don't count; one shared first or last name does.
+function nameKey(n){ return String(n || '').toLowerCase().replace(/[_\-.\s]*\d+$/, '').replace(/[^a-z0-9äöüß ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function sameName(a, b){
+  const x = nameKey(a), y = nameKey(b);
+  if(!x || !y) return false;
+  if(x === y) return true;
+  const tx = x.split(' ').filter(t => t.length >= 3), ty = y.split(' ').filter(t => t.length >= 3);
+  if(tx.length === 1 || ty.length === 1) return tx.some(t => ty.includes(t));
+  return tx[0] === ty[0] && tx[tx.length - 1] === ty[ty.length - 1];
+}
+// The Pitwall name of a team member for a name from the game.
+function teamNameFor(team, gameName){
+  if(!gameName) return gameName;
+  const names = (team.team_event_members || []).map(m => (m.profiles && m.profiles.username) || m.manual_name)
+    .concat((team.team_stints || []).map(s => stintDriverName(s))).filter(Boolean);
+  return names.find(n => n === gameName) || names.find(n => sameName(n, gameName)) || gameName;
+}
+
 function renderLiveBar(team, startMs, raceMinutes){
   const bar = document.createElement('div');
   bar.className = 'tl-bar';
@@ -7503,10 +7536,13 @@ function fillLiveBar(bar, team, startMs, raceMinutes){
   const people = { driver: null, spotters: [] };
   if(st){
     const drivers = st.presence.filter(p => p.role === 'driver');
-    const name = (drivers[0] && drivers[0].name) || st.driverName || (live && live.driver_name) || (running && stintDriverName(running));
-    if(name) people.driver = { name, on: drivers.length > 0 || driverPinged };
+    const name = (drivers[0] && drivers[0].name) || teamNameFor(team, st.driverName || (live && live.driver_name)) || (running && stintDriverName(running));
+    // The driver's app may still show up as spotter (older app that could
+    // not find its car) - the person is there all the same.
+    const driverHere = !drivers.length && name ? st.presence.find(p => p.name && sameName(p.name, name)) : null;
+    if(name) people.driver = { name, on: drivers.length > 0 || driverPinged || !!driverHere };
     const seen = new Set();
-    st.presence.filter(p => p.role === 'spotter' && p.name).forEach(p => {
+    st.presence.filter(p => p.role === 'spotter' && p.name && p !== driverHere).forEach(p => {
       if(seen.has(p.name)) return;
       seen.add(p.name);
       people.spotters.push({ name: p.name, on: true });
@@ -7514,7 +7550,7 @@ function fillLiveBar(bar, team, startMs, raceMinutes){
     const planned = running && stintSpotterName(running);
     if(planned && !seen.has(planned)) people.spotters.push({ name: planned, on: false });
   }else if(live && live.driver_name){
-    people.driver = { name: live.driver_name, on: now - new Date(live.updated_at).getTime() < 5 * 60000 };
+    people.driver = { name: teamNameFor(team, live.driver_name), on: now - new Date(live.updated_at).getTime() < 5 * 60000 };
   }
 
   const liveEl = issEl('span', 'tl-live', 'LIVE');
@@ -8740,8 +8776,11 @@ function refreshRefuelViews(){
 function refuelStripEl(team){
   const strip = document.createElement('div');
   strip.className = 'sl-refuel';
+  const ico = issEl('span', 'sl-refuel-ico');
+  ico.innerHTML = FUEL_ICON;
   const text = document.createElement('span');
   text.className = 'sl-refuel-text';
+  const big = issEl('b', 'sl-refuel-big');
   const lab = document.createElement('label');
   lab.className = 'sl-refuel-reserve';
   lab.textContent = 'Reserve ';
@@ -8764,8 +8803,8 @@ function refuelStripEl(team){
     sel.title = 'Ändern darf, wer die Teamdaten ändern darf';
   }
   lab.appendChild(sel);
-  strip.append(text, lab);
-  return { strip, text, sel };
+  strip.append(ico, text, big, lab);
+  return { strip, text, sel, big };
 }
 // Wires a strip (+ the badge on the last stint's row) to the live numbers.
 // getInfo() is re-run on every refresh; returns false once off the page.
@@ -8783,14 +8822,11 @@ function bindRefuel(parts, badge, getInfo, stopMsOf){
     parts.text.textContent = '';
     const head = document.createElement('b');
     head.className = 'sl-refuel-head';
-    head.textContent = `Letzter Stopp${stopMs != null ? ` ~${formatClock(stopMs)}` : ''}:`;
-    const value = document.createElement('b');
-    value.className = 'sl-refuel-value';
-    value.textContent = info.label;
+    head.textContent = `Letzter Stopp${stopMs != null ? ` gegen ${formatClock(stopMs)}` : ''}`;
     parts.text.append(head, document.createTextNode(
-      ` ${info.laps} Runden × ${num(info.cons)} ${info.fuel ? 'L' : '%'}`
-      + (info.reserve ? ` + ${info.reserve} Runde${info.reserve > 1 ? 'n' : ''} Reserve` : '') + ' = '), value);
-    if(info.full) parts.text.appendChild(document.createTextNode(' (voll)'));
+      `  ${info.laps} Runden × ${num(info.cons)} ${info.fuel ? 'L' : '%'}`
+      + (info.reserve ? ` plus ${info.reserve} Runde${info.reserve > 1 ? 'n' : ''} Reserve` : '')));
+    if(parts.big) parts.big.textContent = info.label + (info.full ? ' (voll)' : '');
     parts.sel.value = String(info.reserve);
     if(badge){
       badge.innerHTML = FUEL_ICON;
@@ -9246,6 +9282,22 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
   const planChange = renderPlanChange(team);
   if(planChange) wrap.appendChild(planChange);
   if(dstFirst) wrap.appendChild(dstBannerEl(dstFirst, dstStints));
+  // "Rennstart 15:20, Ende 21:20 · Neue Reifen übrig 6 von 16"
+  const infoLine = issEl('div', 'sl-info');
+  if(startMs != null && raceMinutes > 0){
+    const span = issEl('span');
+    span.append('Rennstart ', issEl('b', 'mono', formatClock(startMs)), ', Ende ', issEl('b', 'mono', formatClock(startMs + raceMinutes * 60000)));
+    infoLine.appendChild(span);
+  }
+  if(shareMeta && Number(shareMeta.tyreSets) > 0){
+    const budget = tireBudget(team, { tyre_sets: shareMeta.tyreSets });
+    if(budget.newTotal != null){
+      const span = issEl('span');
+      span.append('Neue Reifen übrig ', issEl('b', budget.newLeft < 0 ? 'over' : null, `${formatTireCount(budget.newLeft)} von ${budget.newTotal}`));
+      infoLine.appendChild(span);
+    }
+  }
+  if(infoLine.childNodes.length) wrap.appendChild(infoLine);
   wrap.appendChild(list);
   return wrap;
 }
@@ -9414,7 +9466,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
     }
     info.appendChild(membersEl);
     // The read-only list steps aside while the full editor is open below.
-    const stintOverview = ((iAmIn || t._eventDone) && teOpenStintPlan[t.id]) ? null : renderStintOverview(t, raceStartFor(t, ev, new Date(slotIso).getTime()), ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(t, number), game: ev.game });
+    const stintOverview = ((iAmIn || t._eventDone) && teOpenStintPlan[t.id]) ? null : renderStintOverview(t, raceStartFor(t, ev, new Date(slotIso).getTime()), ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(t, number), game: ev.game, tyreSets: ev.tyre_sets });
     if(stintOverview) info.appendChild(stintOverview);
     row.appendChild(info);
 
@@ -10683,7 +10735,7 @@ function renderNextStartHero(info){
   hero.appendChild(top);
 
   // Full width below: every stint's time, laps, tires, driver and spotter.
-  const overview = renderStintOverview(team, start, ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(team, teamNumber), game: ev.game });
+  const overview = renderStintOverview(team, start, ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(team, teamNumber), game: ev.game, tyreSets: ev.tyre_sets });
   if(overview){
     hero.appendChild(overview);
   }else{
