@@ -1089,6 +1089,9 @@ input:disabled, select:disabled{opacity:0.5;cursor:not-allowed;}
 .tl-p b{color:var(--text);font-weight:600;}
 .tl-pit{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--muted);}
 .tl-pit b{font-family:'JetBrains Mono',monospace;color:var(--text);}
+.tl-boxby{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;}
+.tl-boxby b{font-family:'JetBrains Mono',monospace;color:var(--amber);}
+.tl-boxby.urgent b{color:var(--red);}
 .tl-pit svg{width:15px;height:15px;color:var(--amber);flex-shrink:0;}
 .tl-change{display:flex;align-items:center;gap:12px;background:var(--panel-2);border-radius:12px;padding:9px 14px;margin-bottom:10px;font-size:13px;line-height:1.45;}
 .tl-change-text{flex:1;min-width:0;overflow-wrap:anywhere;}
@@ -1123,6 +1126,14 @@ a.te-app-link{text-decoration:none;display:inline-flex;align-items:center;}
 .iss-head > b{flex:1;min-width:0;}
 .iss-x{background:none;border:0;color:var(--muted);cursor:pointer;width:28px;height:28px;font-size:14px;flex-shrink:0;}
 .iss-x:hover{color:var(--text);}
+.iss-laps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;max-height:168px;overflow-y:auto;scrollbar-width:none;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:12px;}
+.iss-laps::-webkit-scrollbar{display:none;}
+.iss-lap{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;gap:6px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.iss-lap .n{color:var(--muted);text-align:right;}
+.iss-lap .v{color:var(--muted);text-align:right;}
+.iss-lap.invalid .t{color:var(--red);}
+.iss-lap.pit .t,.iss-lap.pit .v{color:var(--amber);}
+.iss-lap.best .t{color:var(--violet);font-weight:700;}
 .iss-sec{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-top:8px;}
 .iss-item{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line);}
 .iss-k{font-size:12px;color:var(--muted);padding-top:1px;font-family:'JetBrains Mono',monospace;}
@@ -7394,6 +7405,22 @@ function renderIssueMenu(){
       if(canComment) body.appendChild(issInputRow('Kommentar zum Vorfall…', 'Kommentar zum Vorfall', b => insertComment(b, inc.id), true));
     });
   }
+  // Von der App aufgezeichnete Laps dieses Stints (gültig/ungültig, Box, VE).
+  const laps = (team.team_laps || []).filter(l => l.stint_position === number).sort((a, b) => a.lap - b.lap);
+  if(laps.length){
+    const timed = laps.filter(l => Number(l.lap_time) > 0 && !l.pit);
+    const best = timed.length ? Math.min(...timed.map(l => Number(l.lap_time))) : null;
+    const avg = timed.length ? timed.reduce((a, l) => a + Number(l.lap_time), 0) / timed.length : null;
+    el.appendChild(issEl('div', 'iss-sec', `Laps · ${laps.length}` + (avg ? ` · Ø ${formatSecondsToLapTime(avg)}` : '')));
+    const grid = issEl('div', 'iss-laps');
+    laps.forEach(l => {
+      const row = issEl('div', 'iss-lap' + (l.valid === false ? ' invalid' : '') + (l.pit ? ' pit' : '') + (best != null && Number(l.lap_time) === best ? ' best' : ''));
+      row.append(issEl('span', 'n', String(l.lap)), issEl('span', 't', Number(l.lap_time) > 0 ? formatSecondsToLapTime(Number(l.lap_time)) : '–'),
+        issEl('span', 'v', l.pit ? 'Box' : l.ve != null ? `${Math.round(l.ve)} %` : ''));
+      grid.appendChild(row);
+    });
+    el.appendChild(grid);
+  }
   if(d.stintComments.length){
     el.appendChild(issEl('div', 'iss-sec', 'Kommentare'));
     d.stintComments.forEach(c => item(formatClock(new Date(c.created_at).getTime())).appendChild(commentLine(c, 'iss-c')));
@@ -7614,6 +7641,12 @@ function fillLiveBar(bar, team, startMs, raceMinutes){
   };
   person('Fahrer', people.driver ? [people.driver] : []);
   person('Spotter', people.spotters);
+  if(live && live.box_by_lap != null && now - new Date(live.updated_at).getTime() < 5 * 60000){
+    const left = live.box_by_lap - (live.laps || 0);
+    const bx = issEl('span', 'tl-boxby' + (left <= 2 ? ' urgent' : ''));
+    bx.append(document.createTextNode('Box spätestens '), issEl('b', null, `Lap ${live.box_by_lap}`));
+    bar.appendChild(bx);
+  }
   const stats = teamPitStats(team);
   if(stats.count){
     const pit = issEl('span', 'tl-pit');
@@ -10348,7 +10381,7 @@ function formatDayTab(d){
 // Shared between the main list and the single-event draft editor so the
 // two select() calls can't silently drift apart the way they already have
 // once this session.
-const TEAM_EVENT_TEAMS_COLUMNS = 'id,event_id,slot_time,name,car,car_number,created_by,est_lap_time_seconds,tank_liters,consumption_per_lap,resource_type,max_stint_minutes,refuel_reserve_laps,stints_locked,dnf,dnf_at,lap_time_locked,quali_tyre_sets,durations_locked,recalc_locked,team_event_members(id,user_id,manual_name,note,leave_requested,profiles(username)),team_stints(id,position,user_id,spotter_id,duration_minutes,laps,laps_increased,driver_name,spotter_name,edited,tire_fl,tire_fr,tire_rl,tire_rr,tires_from_quali,remaining_minutes,ist_added,pit_seconds,tires_actual,laps_by_app,consumption_per_lap,team_stint_comments(id,user_id,body,created_at,updated_at,incident_id,profiles(username)),driver:profiles!user_id(username),spotter:profiles!spotter_id(username)),team_incidents(id,stint_id,created_by,occurred_at,lap,driver_name,kind,damage,body,source),team_plan_changes(id,created_by,created_at,reason,from_position,to_position,undone_at),team_live(*)';
+const TEAM_EVENT_TEAMS_COLUMNS = 'id,event_id,slot_time,name,car,car_number,created_by,est_lap_time_seconds,tank_liters,consumption_per_lap,resource_type,max_stint_minutes,refuel_reserve_laps,stints_locked,dnf,dnf_at,lap_time_locked,quali_tyre_sets,durations_locked,recalc_locked,team_event_members(id,user_id,manual_name,note,leave_requested,profiles(username)),team_stints(id,position,user_id,spotter_id,duration_minutes,laps,laps_increased,driver_name,spotter_name,edited,tire_fl,tire_fr,tire_rl,tire_rr,tires_from_quali,remaining_minutes,ist_added,pit_seconds,tires_actual,laps_by_app,consumption_per_lap,team_stint_comments(id,user_id,body,created_at,updated_at,incident_id,profiles(username)),driver:profiles!user_id(username),spotter:profiles!spotter_id(username)),team_incidents(id,stint_id,created_by,occurred_at,lap,driver_name,kind,damage,body,source),team_plan_changes(id,created_by,created_at,reason,from_position,to_position,undone_at),team_live(*),team_laps(lap,lap_time,valid,pit,stint_position,ve,fuel)';
 
 // Every team query wants the same columns and the same order (teams by
 // creation, stints by position) - `filter` adds the event condition.
