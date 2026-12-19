@@ -5271,12 +5271,22 @@ function isEventPast(ev){
 function preRaceMinutes(ev){
   return (Number(ev && ev.practice_minutes) || 0) + (Number(ev && ev.qualifying_minutes) || 0);
 }
+// Race start: the real green flag the Spotter app reported, else the plan
+// (slot time + Training + Quali).
+function raceStartFor(team, ev, slotMs){
+  const l = team && team.team_live;
+  const row = Array.isArray(l) ? l[0] : l;
+  const real = row && row.race_started_at ? new Date(row.race_started_at).getTime() : NaN;
+  if(Number.isFinite(real)) return real;
+  const base = slotMs != null ? slotMs : new Date(team.slot_time).getTime();
+  return base + (ev ? preRaceMinutes(ev) : (team._preMinutes || 0)) * 60000;
+}
 function teamRaceStartMs(team){
-  return new Date(team.slot_time).getTime() + (team._preMinutes || 0) * 60000;
+  return raceStartFor(team, null);
 }
 function isEventLiveForTeam(team, ev){
   if(!team.slot_time || !ev.duration_minutes) return false;
-  const startMs = new Date(team.slot_time).getTime() + preRaceMinutes(ev) * 60000;
+  const startMs = raceStartFor(team, ev);
   const endMs = startMs + ev.duration_minutes * 60000;
   const now = Date.now();
   return now >= startMs && now <= endMs;
@@ -6386,7 +6396,7 @@ function renderStintCalculator(team, ev, stints){
   const box = document.createElement('div');
   box.className = 'stint-calc';
   const planLocked = isPlanLocked(team);
-  const startMs = new Date(team.slot_time).getTime() + preRaceMinutes(ev) * 60000;
+  const startMs = raceStartFor(team, ev);
   const started = Date.now() >= startMs;
 
   // One-time auto-fill while the team hasn't entered anything yet - never
@@ -7690,7 +7700,7 @@ function renderStintPlan(team, ev){
   const canIst = iAmIn && !isTeamReadOnly(team) && (can('stints_ist') || can('stints_edit'));
   // Same per-person colours as the overview (you: --mine) - names only.
   const colorOf = teamColorMap(team);
-  const startMs = new Date(team.slot_time).getTime() + preRaceMinutes(ev) * 60000; // race start, after Training + Quali
+  const startMs = raceStartFor(team, ev); // race start, after Training + Quali (or the real start from the app)
   const lapTime = team.est_lap_time_seconds;
   const raceMinutes = ev.duration_minutes || 0;
   const live = isEventLiveForTeam(team, ev);
@@ -9312,7 +9322,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
     if(t.dnf){
       const dnfBadge = document.createElement('span');
       dnfBadge.className = 'dnf-badge';
-      const cardDnf = teamDnfInfo(t, new Date(t.slot_time).getTime() + preRaceMinutes(ev) * 60000, ev.duration_minutes);
+      const cardDnf = teamDnfInfo(t, raceStartFor(t, ev), ev.duration_minutes);
       dnfBadge.textContent = cardDnf ? `DNF · ${dnfSummary(cardDnf)}` : 'DNF';
       headRow.appendChild(dnfBadge);
     }
@@ -9404,7 +9414,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
     }
     info.appendChild(membersEl);
     // The read-only list steps aside while the full editor is open below.
-    const stintOverview = ((iAmIn || t._eventDone) && teOpenStintPlan[t.id]) ? null : renderStintOverview(t, new Date(slotIso).getTime() + preRaceMinutes(ev) * 60000, ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(t, number), game: ev.game });
+    const stintOverview = ((iAmIn || t._eventDone) && teOpenStintPlan[t.id]) ? null : renderStintOverview(t, raceStartFor(t, ev, new Date(slotIso).getTime()), ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(t, number), game: ev.game });
     if(stintOverview) info.appendChild(stintOverview);
     row.appendChild(info);
 
@@ -9548,7 +9558,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
       row.appendChild(stintToggle);
       if(isStintOpen) row.appendChild(renderStintPlan(t, ev));
     }
-    if(t.dnf) addDnfCover(row, t, teamDnfInfo(t, new Date(t.slot_time).getTime() + preRaceMinutes(ev) * 60000, ev.duration_minutes));
+    if(t.dnf) addDnfCover(row, t, teamDnfInfo(t, raceStartFor(t, ev), ev.duration_minutes));
     detail.appendChild(row);
   });
 
@@ -10561,7 +10571,7 @@ async function loadMyNextStart(){
     const ev = candidates.find(e => e.id === t.event_id);
     if(!ev) return;
     const slotMs = new Date(t.slot_time).getTime();
-    const start = slotMs + preRaceMinutes(ev) * 60000; // race start
+    const start = raceStartFor(t, ev, slotMs); // race start (real start from the app if known)
     const end = start + (ev.duration_minutes || 0) * 60000;
     if(end <= now) return;
     if(!best || start < best.start) best = { ev, team: t, start, end, slotMs };
