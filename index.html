@@ -287,7 +287,7 @@ body{
 .sl-share-btn:hover{border-color:var(--muted);}
 .sl-share-btn:disabled{opacity:0.6; cursor:default;}
 .sl-row[hidden]{display:none;}
-.sl-row{display:grid; grid-template-columns:38px 150px 54px minmax(130px,0.9fr) minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:baseline; padding:8px; border-bottom:1px solid var(--line); font-size:13.5px;}
+.sl-row{display:grid; grid-template-columns:38px 150px 76px 54px minmax(130px,0.9fr) minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:baseline; padding:8px; border-bottom:1px solid var(--line); font-size:13.5px;}
 .sl-laps{font-family:'JetBrains Mono',monospace; color:var(--text);}
 .sl-tires{display:flex; align-items:center; gap:7px; min-width:0; color:var(--text); font-size:12.5px;}
 .sl-tire-dots{display:inline-grid; grid-template-columns:repeat(2,7px); gap:2px; flex-shrink:0;}
@@ -855,7 +855,6 @@ input:disabled, select:disabled{opacity:0.5;cursor:not-allowed;}
 }
 .stint-drag-handle{color:var(--muted);cursor:grab;flex-shrink:0;font-size:14px;line-height:1;}
 .stint-time{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);min-width:98px;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;}
-.stint-time .stint-comment-btn{padding:0 4px;}
 .stint-edited-badge{
   font-family:'JetBrains Mono',monospace;
   font-size:10.5px;
@@ -1032,7 +1031,6 @@ input:disabled, select:disabled{opacity:0.5;cursor:not-allowed;}
 .te-move-check{display:flex; gap:10px; align-items:flex-start; font-size:13px;}
 .te-move-check input{margin-top:2px;}
 .te-move-check small{display:block; color:var(--muted); font-size:12px;}
-.sl-time .stint-comment-btn{padding:0 4px;}
 .stint-ref-btn{background:none;border:none;padding:0;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--violet);cursor:pointer;text-align:left;}
 .stint-ref-btn:hover{color:var(--text);}
 .stint-locked-sub{font-size:12px;color:var(--muted);margin:0 0 4px 0;}
@@ -1070,37 +1068,89 @@ input:disabled, select:disabled{opacity:0.5;cursor:not-allowed;}
 .stint-tire-quali.disabled{color:var(--muted);}
 .stint-tire-q{font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;color:var(--violet);vertical-align:middle;margin-right:4px;}
 
-/* Comments: speech bubble per stint, count once there are any. */
-.stint-comment-btn{display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:6px;padding:2px 5px;color:var(--muted);cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1;flex-shrink:0;}
-.stint-comment-btn svg{width:16px;height:16px;}
-.stint-comment-btn:hover{color:var(--text);border-color:var(--line);}
-.stint-comment-btn.has{color:var(--text);}
-.pitwall-modal.comments-modal{max-width:520px;width:100%;display:flex;flex-direction:column;max-height:min(80vh,640px);}
-.comments-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;}
-.comments-sub{font-size:12px;color:var(--muted);margin-top:2px;}
-.comments-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;padding:2px 4px;}
-.comments-close:hover{color:var(--text);}
-.comments-list{overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px;min-height:40px;}
-.comments-empty{font-size:13px;color:var(--muted);padding:6px 0;}
-.comment{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-2);}
-.comment-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:11.5px;color:var(--muted);margin-bottom:4px;}
-.comment-author{font-weight:600;color:var(--text);font-size:13px;}
-.comment-body{font-size:13.5px;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;}
-.comment-actions{margin-left:auto;display:flex;gap:10px;}
-.comment-actions button{background:none;border:none;padding:0;font-size:11.5px;color:var(--violet);cursor:pointer;}
-.comment-actions button.danger{color:var(--red);}
-.comment textarea, .comments-compose textarea{
-  width:100%;min-height:72px;resize:vertical;display:block;
-  background:var(--panel-2);border:1px solid var(--line);border-radius:8px;
-  padding:10px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.45;
+/* Pitwall Spotter: live bar, plan change, one button per stint (✓ / △ count /
+   bubble) and its menu with deviations, incidents and comments. */
+.tl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.35);border-radius:12px;padding:9px 14px;margin-bottom:10px;font-size:13px;}
+.tl-bar[hidden]{display:none;}
+.tl-live{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--green);font-size:12.5px;letter-spacing:0.04em;}
+.tl-live i, .tl-p i{width:8px;height:8px;border-radius:50%;background:var(--green);display:block;flex-shrink:0;}
+.tl-p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;}
+.tl-p i{margin-left:4px;}
+.tl-p i.off{background:var(--red);}
+.tl-p b{color:var(--text);font-weight:600;}
+.tl-pit{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--muted);}
+.tl-pit b{font-family:'JetBrains Mono',monospace;color:var(--text);}
+.tl-pit svg{width:15px;height:15px;color:var(--amber);flex-shrink:0;}
+.tl-change{display:flex;align-items:center;gap:12px;background:var(--panel-2);border-radius:12px;padding:9px 14px;margin-bottom:10px;font-size:13px;line-height:1.45;}
+.tl-change-text{flex:1;min-width:0;overflow-wrap:anywhere;}
+.tl-muted{color:var(--muted);}
+.tl-undo{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(255,176,32,0.5);background:rgba(255,176,32,0.1);color:var(--amber);cursor:pointer;padding:0;}
+.tl-undo svg{width:16px;height:16px;}
+.tl-undo:hover{background:var(--amber);color:var(--carbon);}
+.tl-box{display:block;width:fit-content;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400;color:var(--text);background:var(--panel-2);border-radius:6px;padding:1px 7px;margin-top:3px;}
+.tl-break{flex-basis:100%;height:0;}
+.sl-time .tl-box{margin-top:-4px;}
+.tl-box.plan{color:var(--muted);background:none;border:1px dashed var(--line);}
+.tl-tick{color:var(--green);font-weight:700;font-size:13px;margin-left:-4px;}
+.tl-measured{font-size:12px;color:var(--muted);}
+.tl-measured b{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--green);}
+.te-car-number{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;}
+button.te-car-number{cursor:pointer;}
+button.te-car-number:hover{border-color:var(--muted);}
+.te-car-number.empty{color:var(--muted);font-weight:500;border-style:dashed;background:none;}
+a.te-app-link{text-decoration:none;display:inline-flex;align-items:center;}
+
+.iss-btn{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 7px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--muted);font:700 11.5px 'Inter',sans-serif;line-height:1;cursor:pointer;flex-shrink:0;}
+.iss-btn svg{width:13px;height:13px;flex-shrink:0;}
+.iss-btn:hover{color:var(--text);border-color:var(--muted);}
+.iss-btn.warn{border-color:rgba(255,176,32,0.5);background:rgba(255,176,32,0.12);color:var(--amber);}
+.iss-btn.ok{border-color:rgba(34,197,94,0.45);background:rgba(34,197,94,0.12);color:var(--green);}
+.iss-btn.open{box-shadow:0 0 0 2px var(--violet);}
+.iss-bub{display:inline-flex;align-items:center;gap:3px;margin-left:3px;padding-left:6px;border-left:1px solid currentColor;color:var(--text);}
+.iss-bub svg{width:12px;height:12px;}
+.sl-iss{align-self:center;}
+.iss-pop{position:absolute;z-index:60;width:380px;box-sizing:border-box;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,0.5);font-size:13px;color:var(--text);}
+.iss-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.iss-head > b{flex:1;min-width:0;}
+.iss-x{background:none;border:0;color:var(--muted);cursor:pointer;width:28px;height:28px;font-size:14px;flex-shrink:0;}
+.iss-x:hover{color:var(--text);}
+.iss-sec{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-top:8px;}
+.iss-item{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line);}
+.iss-k{font-size:12px;color:var(--muted);padding-top:1px;font-family:'JetBrains Mono',monospace;}
+.iss-k.strong{color:var(--text);font-weight:700;}
+.iss-body{min-width:0;}
+.iss-v{font-weight:600;overflow-wrap:anywhere;}
+.iss-m{color:var(--muted);font-size:12px;margin-top:2px;}
+.iss-txt{font-size:12.5px;line-height:1.4;margin-top:5px;overflow-wrap:anywhere;}
+.iss-c{overflow-wrap:anywhere;line-height:1.4;}
+.iss-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+.iss-chip{font-size:11px;padding:2px 7px;border-radius:999px;}
+.iss-chip.bad{background:rgba(232,92,74,0.15);color:var(--red);}
+.iss-chip.mid{background:rgba(255,176,32,0.14);color:var(--amber);}
+.iss-chip.ok{background:rgba(34,197,94,0.12);color:#86efac;}
+.iss-empty{color:var(--muted);font-size:12.5px;padding:4px 0 2px;}
+.iss-del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:11px;padding:0 4px;margin-left:4px;}
+.iss-del:hover{color:var(--red);}
+.iss-row{display:flex;gap:6px;margin-top:8px;}
+.iss-row.end{justify-content:flex-end;}
+.iss-pop input.iss-in{flex:1;min-width:0;width:auto;height:32px;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:0 10px;font:13px 'Inter',sans-serif;box-sizing:border-box;}
+.iss-pop input.iss-in.sm{height:28px;font-size:12px;}
+.iss-pop input.iss-in.wide{width:100%;margin-top:8px;}
+.iss-pop input.iss-in:focus{outline:none;border-color:var(--violet);}
+.iss-act{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--text);font:600 12px 'Inter',sans-serif;cursor:pointer;flex-shrink:0;}
+.iss-act.sm{height:28px;}
+.iss-act:hover{border-color:var(--muted);}
+.iss-act.red{color:var(--red);border-color:rgba(232,92,74,0.5);}
+.iss-act.redf{background:var(--red);border-color:var(--red);color:var(--carbon);}
+.iss-act:disabled{opacity:0.6;cursor:default;}
+.iss-form{margin-top:10px;padding:10px;border:1px solid rgba(232,92,74,0.5);border-radius:10px;background:var(--panel);}
+.iss-form-title{color:var(--red);}
+.iss-now{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);}
+.iss-kind{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--text);font:600 11.5px 'Inter',sans-serif;cursor:pointer;}
+.iss-kind.on{background:var(--red);border-color:var(--red);color:var(--carbon);}
+@media(max-width:640px){
+  .iss-pop{width:calc(100vw - 16px);}
 }
-.comment textarea::placeholder, .comments-compose textarea::placeholder{color:var(--muted);}
-.comment textarea:focus, .comments-compose textarea:focus{outline:none;border-color:var(--violet);}
-.comment textarea{background:var(--panel);margin-top:2px;}
-.comment-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;}
-.comments-compose{display:flex;flex-direction:column;gap:8px;}
-.comments-compose .pitwall-modal-actions{margin:0;}
-.comments-readonly{font-size:12px;color:var(--muted);}
 
 /* DNF: the team's card stays where it is, darkened, with a big red DNF on
    top - tapping it lifts the cover so everything can still be looked at. */
@@ -1143,9 +1193,10 @@ input:disabled, select:disabled{opacity:0.5;cursor:not-allowed;}
   .sl-fuel[hidden]{display:none;}
   .sl-fuel svg{width:14px; height:14px; flex-shrink:0;}
   .sl-cmt{display:block; grid-area:cmt;}
-  .sl-cmt .stint-comment-btn{min-width:44px; height:44px; justify-content:center; border-color:transparent;}
-  .sl-cmt .stint-comment-btn.has{border-color:var(--line);}
-  .sl-time .stint-comment-btn{display:none;}
+  .sl-cmt .iss-btn{min-width:56px; height:44px; justify-content:center;}
+  .sl-more .sl-iss{display:none;}
+  .sl-more .tl-break{display:none;}
+  .sl-more .sl-time .tl-box{margin-top:0;}
   .sl-more{display:none; grid-area:more; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; padding:6px 4px 8px 0; font-size:13.5px; cursor:default;}
   .sl-row.open .sl-more{display:grid;}
   .sl-more > span{display:flex; flex-direction:column; align-items:flex-start; gap:3px;}
@@ -4345,8 +4396,7 @@ async function resolveLeaveRequest(memberId, accept){
 let liveChannel = null;
 let liveTimer = null;
 let livePending = false;
-let liveCommentsRefresh = null; // set while a comments window is open
-const LIVE_TABLES = ['team_events', 'team_event_teams', 'team_event_members', 'team_stints', 'team_stint_comments'];
+const LIVE_TABLES = ['team_events', 'team_event_teams', 'team_event_members', 'team_stints', 'team_stint_comments', 'team_incidents', 'team_plan_changes', 'team_live'];
 
 // Someone's in the middle of something: unsaved typing in a field, a key
 // or click a moment ago, an open tire menu, a stint being dragged, or a
@@ -4414,7 +4464,6 @@ function runLiveRefresh(){
 // A waiting update follows quickly once the typing/clicking stops.
 setInterval(() => { if(livePending && !isBusyInTeamEvents()) runLiveRefresh(); }, 700);
 function scheduleLiveRefresh(payload){
-  if(payload && payload.table === 'team_stint_comments' && liveCommentsRefresh) liveCommentsRefresh();
   clearTimeout(liveTimer);
   liveTimer = setTimeout(runLiveRefresh, 600);
 }
@@ -4532,12 +4581,14 @@ function loadCarsByClass(){
 }
 
 let allProfilesPromise = null;
+let allProfilesList = [];
 function loadAllProfiles(){
   if(!allProfilesPromise){
     allProfilesPromise = pitwallClient.from('profiles').select('id,username').order('username', { ascending: true })
       .then(({ data, error }) => {
         if(error){ console.error('Load profiles failed:', error.message); return []; }
-        return data || [];
+        allProfilesList = data || [];
+        return allProfilesList;
       });
   }
   return allProfilesPromise;
@@ -6140,7 +6191,8 @@ function stintTimeline(stints, raceMinutes){
 // wets are free and never count. A team can hold one set (4 tires) back for
 // qualifying; tires marked "aus der Quali" come out of that reserve.
 function countedTires(s){
-  return TIRE_CORNERS.filter(([key]) => s[key] && s[key] !== 'Wet').length;
+  const t = stintActualTires(s) || s;
+  return TIRE_CORNERS.filter(([key]) => t[key] && t[key] !== 'Wet').length;
 }
 function tireBudget(team, ev){
   const totalTires = ev && Number(ev.tyre_sets) > 0 ? Math.round(Number(ev.tyre_sets)) : null;
@@ -6315,7 +6367,24 @@ function renderStintCalculator(team, ev, stints){
     lapInline.appendChild(renderFieldLock(!!team.lap_time_locked, 'Rundenzeit',
       () => updateTeamCalcInputs(team.id, { lap_time_locked: !team.lap_time_locked })));
     lapField.appendChild(lapInline);
-    if(ref103 && !team.lap_time_locked && Math.abs((team.est_lap_time_seconds || 0) - ref103) > 0.0005){
+    // Measured in the race (Spotter app): average lap and consumption.
+    const liveRow = teamLiveRow(team);
+    const measuredLap = liveRow && Number(liveRow.avg_lap_seconds) > 0 ? Number(liveRow.avg_lap_seconds) : null;
+    if(measuredLap){
+      const m = document.createElement('div');
+      m.className = 'tl-measured';
+      m.append('gemessen Ø ', Object.assign(document.createElement('b'), { textContent: formatSecondsToLapTime(measuredLap) }));
+      lapField.appendChild(m);
+      if(!team.lap_time_locked && Math.abs((team.est_lap_time_seconds || 0) - measuredLap) > 0.05){
+        const useBtn = document.createElement('button');
+        useBtn.type = 'button';
+        useBtn.className = 'stint-ref-btn';
+        useBtn.textContent = `Gemessen übernehmen: ${formatSecondsToLapTime(measuredLap)}`;
+        useBtn.addEventListener('click', () => updateTeamCalcInputs(team.id, { est_lap_time_seconds: measuredLap }));
+        lapField.appendChild(useBtn);
+      }
+    }
+    if(ref103 && !measuredLap && !team.lap_time_locked && Math.abs((team.est_lap_time_seconds || 0) - ref103) > 0.0005){
       const refBtn = document.createElement('button');
       refBtn.type = 'button';
       refBtn.className = 'stint-ref-btn';
@@ -6355,7 +6424,20 @@ function renderStintCalculator(team, ev, stints){
     row.appendChild(lapField);
     if(!isAcc) row.appendChild(field('Energieart', resourceSel));
     if(resourceType === 'Fuel') row.appendChild(field('Tank (Liter)', tankInput));
-    row.appendChild(field(resourceType === 'Fuel' ? 'Verbrauch (Liter/Runde)' : 'VE-Verbrauch (%/Runde)', consumptionInput));
+    const consumptionField = field(resourceType === 'Fuel' ? 'Verbrauch (Liter/Runde)' : 'VE-Verbrauch (%/Runde)', consumptionInput);
+    // Latest stint the app measured.
+    const measuredStint = (team.team_stints || []).slice().sort((a, b) => b.position - a.position)
+      .find(st => st.laps_by_app && Number(st.consumption_per_lap) > 0);
+    const measuredUse = measuredStint ? Number(measuredStint.consumption_per_lap) : null;
+    if(measuredUse && Math.abs((team.consumption_per_lap || 0) - measuredUse) > 0.005){
+      const useBtn = document.createElement('button');
+      useBtn.type = 'button';
+      useBtn.className = 'stint-ref-btn';
+      useBtn.textContent = `Gemessen übernehmen: ${formatDecimalDe(measuredUse, 2)}${resourceType === 'Fuel' ? ' l' : ' %'}`;
+      useBtn.addEventListener('click', () => updateTeamCalcInputs(team.id, { consumption_per_lap: measuredUse }));
+      consumptionField.appendChild(useBtn);
+    }
+    row.appendChild(consumptionField);
     row.appendChild(field('Max. Stint-Zeit (min)', maxStintInput));
     box.appendChild(row);
 
@@ -6645,259 +6727,597 @@ function renderTireControl(stint, team, canEdit, live, budget){
   return wrap;
 }
 
-// ---- Stint comments: a speech bubble per stint (with the count once
-// there are any) opens a centered list. Everyone in the team can write,
-// each person edits or deletes only their own. Read-only after DNF. ----
-const COMMENT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z"/></svg>';
+// ---- Pitwall Spotter: live data from the Windows app. One button per
+// stint (✓ ran to plan, △ with the number of deviations + incidents, bubble
+// with the comment count) opens a small menu: what went differently from
+// the plan, incidents (each with its own comments), comments, + Vorfall.
+// Only members of the race team write; everyone else just reads. ----
 const COMMENT_MAX = 1000;
+const INCIDENT_KINDS = ['Kontakt', 'Dreher', 'Abflug', 'Strafe', 'Technik', 'Sonstiges'];
+const ISS_TRI = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l6.5 12h-13z"/><path d="M8 7v3"/><path d="M8 12.3v.1"/></svg>';
+const ISS_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const ISS_BUB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+const UNDO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>';
+const PIT_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6.5M6.5 2h3"/></svg>';
+const SPOTTER_DOWNLOAD_URL = 'https://github.com/Quanschi/PITWALL-Spotter/releases/latest';
 
-function renderCommentButton(stint, team, number){
-  const count = (stint.team_stint_comments || []).length;
+function teamLiveRow(team){
+  const l = team && team.team_live;
+  return Array.isArray(l) ? (l[0] || null) : (l || null);
+}
+// The app is (or was) at work for this team: a live row or any measured value.
+function teamUsesApp(team){
+  return !!teamLiveRow(team) || (team.team_stints || []).some(s => s.pit_seconds != null || s.laps_by_app || s.tires_actual);
+}
+// Incidents, comments and undo: members of this race team only.
+function canWriteLive(team){
+  const meId = currentProfile && currentProfile.id;
+  return !!meId && !team.dnf && !team._eventDone && (team.team_event_members || []).some(m => m.user_id === meId);
+}
+function profileNameById(id){
+  const p = id && allProfilesList.find(x => x.id === id);
+  return p ? p.username : null;
+}
+function formatDecimalDe(v, digits = 1){
+  return Number(v).toFixed(digits).replace('.', ',');
+}
+function formatPitTotal(sec){
+  const m = Math.floor(sec / 60);
+  const s = Math.round(sec - m * 60);
+  return m ? `${m}:${String(s).padStart(2, '0')} min` : `${formatDecimalDe(sec)} s`;
+}
+
+// Tires the app saw changed at the stop before this stint (tires_actual:
+// {fl, fr, rl, rr}, "" = not changed), in the stint's own tire_* shape.
+function stintActualTires(s){
+  const a = s && s.tires_actual;
+  if(!a || typeof a !== 'object') return null;
+  const out = {};
+  TIRE_CORNERS.forEach(([key]) => { out[key] = a[key.slice(5)] || null; });
+  return out;
+}
+// What went differently from the plan - one entry per point, with the plan value.
+function stintDeviations(s){
+  const devs = [];
+  const actual = stintActualTires(s);
+  if(actual && TIRE_CORNERS.some(([k]) => actual[k] !== (s[k] || null))){
+    const planned = { ...s, tires_actual: null, tires_from_quali: false };
+    const diff = countedTires(planned) - countedTires(s);
+    let p = `Plan: ${tireChangeSummary(planned)}`;
+    if(diff) p += ` · ${Math.abs(diff)} neue Reifen ${diff > 0 ? 'mehr' : 'weniger'} übrig`;
+    devs.push({ k: 'Reifen', v: tireChangeSummary(actual), p });
+  }
+  return devs;
+}
+function teamPitStats(team){
+  const vals = (team.team_stints || []).map(s => s.pit_seconds).filter(v => v != null).map(Number);
+  const total = vals.reduce((a, b) => a + b, 0);
+  return { count: vals.length, total, avg: vals.length ? total / vals.length : null };
+}
+// Box time of the stop before a stint, small under the stint time:
+// measured, or for stops still to come ~ the average so far (dashed).
+function stintPitBadge(team, s, idx, stats){
+  if(!teamUsesApp(team)) return null;
+  const el = document.createElement('span');
+  el.className = 'tl-box';
+  if(idx === 0){ el.textContent = 'Start'; return el; }
+  if(s.pit_seconds != null){ el.textContent = `Box ${formatDecimalDe(s.pit_seconds)} s`; return el; }
+  if(stats.avg == null) return null;
+  el.classList.add('plan');
+  el.textContent = `Box ~${Math.round(stats.avg)} s`;
+  return el;
+}
+// Damage as chips: numbers are percent, words like "leicht"/"ok".
+const DAMAGE_LABELS = { front: 'Vorne', rear: 'Hinten', left: 'Links', right: 'Rechts', aero: 'Aero', suspension: 'Fahrwerk', engine: 'Motor', gearbox: 'Getriebe', brakes: 'Bremsen' };
+function damageChips(damage){
+  if(!damage || typeof damage !== 'object') return null;
+  const wrap = document.createElement('div');
+  wrap.className = 'iss-chips';
+  const entries = Object.entries(damage).filter(([, v]) => v != null && v !== '');
+  if(!entries.length){
+    wrap.innerHTML = '<span class="iss-chip ok">kein Schaden</span>';
+    return wrap;
+  }
+  entries.forEach(([k, v]) => {
+    const chip = document.createElement('span');
+    const label = DAMAGE_LABELS[k] || (k.charAt(0).toUpperCase() + k.slice(1));
+    let level;
+    if(typeof v === 'number'){ level = v >= 25 ? 'bad' : v > 0 ? 'mid' : 'ok'; chip.textContent = `${label} ${v} %`; }
+    else{
+      const w = String(v).toLowerCase();
+      level = /^(ok|keine?|none)$/.test(w) ? 'ok' : /leicht|light/.test(w) ? 'mid' : 'bad';
+      chip.textContent = `${label} ${v}`;
+    }
+    chip.className = 'iss-chip ' + level;
+    wrap.appendChild(chip);
+  });
+  return wrap;
+}
+
+function stintIssueData(team, s){
+  const comments = s.team_stint_comments || [];
+  return {
+    devs: stintDeviations(s),
+    incidents: (team.team_incidents || []).filter(x => x.stint_id === s.id),
+    stintComments: comments.filter(c => !c.incident_id),
+    incidentComments: id => comments.filter(c => c.incident_id === id),
+  };
+}
+// state: { done, running } of the stint, for ✓ and the live damage.
+function renderStintIssueButton(team, s, number, state){
+  const d = stintIssueData(team, s);
+  const warn = d.devs.length + d.incidents.length;
+  const cmts = d.stintComments.length;
+  const ok = !warn && state.done && teamUsesApp(team);
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'stint-comment-btn' + (count ? ' has' : '');
-  btn.innerHTML = COMMENT_ICON;
-  if(count){
-    const c = document.createElement('span');
-    c.textContent = String(count);
-    btn.appendChild(c);
-  }
-  btn.title = count ? `${count} Kommentar${count === 1 ? '' : 'e'}` : 'Kommentar schreiben';
-  btn.setAttribute('aria-label', `Kommentare zu Stint ${number}` + (count ? ` (${count})` : ''));
+  btn.className = 'iss-btn' + (warn ? ' warn' : ok ? ' ok' : '');
+  btn.dataset.issStint = s.id;
+  btn.innerHTML = (ok ? ISS_OK : ISS_TRI) + (warn ? String(warn) : '') + (cmts ? `<span class="iss-bub">${ISS_BUB}${cmts}</span>` : '');
+  const parts = [];
+  if(warn) parts.push(`${warn} Abweichungen/Vorfälle`);
+  if(cmts) parts.push(`${cmts} Kommentare`);
+  btn.setAttribute('aria-label', `Stint ${number}` + (parts.length ? ': ' + parts.join(', ') : ok ? ': nach Plan' : ''));
+  btn.setAttribute('aria-haspopup', 'dialog');
+  const isOpen = !!issMenu && issMenu.stintId === s.id;
+  btn.classList.toggle('open', isOpen);
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   btn.addEventListener('click', e => {
     e.stopPropagation();
-    openStintComments(stint, team, number);
+    toggleIssueMenu(btn, team, s.id, number, state);
   });
   return btn;
 }
 
-function formatCommentTime(iso){
-  const d = new Date(iso);
-  return `${d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} ${formatClock(d.getTime())}`;
+let issMenu = null; // { el, team, stintId, number, state, form, kind }
+function closeIssueMenu(){
+  if(!issMenu) return;
+  issMenu.el.remove();
+  document.querySelectorAll('.iss-btn.open').forEach(b => { b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
+  issMenu = null;
+}
+function issueMenuAnchor(){
+  return [...document.querySelectorAll(`.iss-btn[data-iss-stint="${issMenu.stintId}"]`)].find(b => b.offsetParent !== null) || null;
+}
+function toggleIssueMenu(btn, team, stintId, number, state){
+  if(issMenu && issMenu.stintId === stintId){ closeIssueMenu(); return; }
+  closeIssueMenu();
+  const el = document.createElement('div');
+  el.className = 'iss-pop';
+  el.setAttribute('role', 'dialog');
+  document.body.appendChild(el);
+  issMenu = { el, team, stintId, number, state, form: false, kind: null };
+  renderIssueMenu();
+  btn.classList.add('open');
+  btn.setAttribute('aria-expanded', 'true');
+  positionIssueMenu(btn);
+}
+function positionIssueMenu(btn){
+  const el = issMenu.el;
+  const r = btn.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const left = vw <= 640 ? 8 : Math.max(8, Math.min(r.left, vw - el.offsetWidth - 8));
+  el.style.top = `${r.bottom + window.scrollY + 6}px`;
+  el.style.left = `${left + window.scrollX}px`;
+}
+function findViewTeam(teamId){
+  const groups = teLastView && teLastView.teamsByEvent ? Object.values(teLastView.teamsByEvent) : [];
+  for(const list of groups){ const t = list.find(x => x.id === teamId); if(t) return t; }
+  return null;
+}
+// After a redraw: fresh data into the open menu (not while something is
+// being typed there), and back under its (new) button.
+function refreshIssueMenu(){
+  if(!issMenu) return;
+  const team = findViewTeam(issMenu.team.id);
+  if(team) issMenu.team = team;
+  if(!(issMenu.team.team_stints || []).some(s => s.id === issMenu.stintId)){ closeIssueMenu(); return; }
+  const typing = [...issMenu.el.querySelectorAll('input')].some(i => i.value.trim() || i === document.activeElement);
+  if(!typing) renderIssueMenu();
+  const anchor = issueMenuAnchor();
+  if(anchor){
+    anchor.classList.add('open');
+    anchor.setAttribute('aria-expanded', 'true');
+    positionIssueMenu(anchor);
+  }
+}
+document.addEventListener('pointerdown', e => {
+  if(!issMenu || issMenu.el.contains(e.target) || e.target.closest('.iss-btn')) return;
+  if(!document.getElementById('pitwall-modal-overlay').hidden) return;
+  closeIssueMenu();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && issMenu && document.getElementById('pitwall-modal-overlay').hidden) closeIssueMenu();
+});
+window.addEventListener('resize', () => {
+  if(!issMenu) return;
+  const anchor = issueMenuAnchor();
+  if(anchor) positionIssueMenu(anchor); else closeIssueMenu();
+});
+
+function afterIssueWrite(){
+  loadTeamEvents();
+  refreshNextStartHero('dash-next-start', 'message');
+}
+function issEl(tag, cls, text){
+  const el = document.createElement(tag);
+  if(cls) el.className = cls;
+  if(text != null) el.textContent = text;
+  return el;
+}
+// Input + Senden, Enter sends too.
+function issInputRow(placeholder, label, onSend, small){
+  const row = issEl('div', 'iss-row');
+  const input = issEl('input', 'iss-in' + (small ? ' sm' : ''));
+  input.type = 'text';
+  input.maxLength = COMMENT_MAX;
+  input.placeholder = placeholder;
+  input.setAttribute('aria-label', label);
+  const send = issEl('button', 'iss-act' + (small ? ' sm' : ''), 'Senden');
+  send.type = 'button';
+  const go = async () => {
+    const body = input.value.trim();
+    if(!body) return;
+    input.disabled = send.disabled = true;
+    const ok = await onSend(body);
+    input.disabled = send.disabled = false;
+    if(ok){ input.value = ''; afterIssueWrite(); }
+  };
+  send.addEventListener('click', go);
+  input.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); go(); } });
+  row.append(input, send);
+  return row;
+}
+function renderIssueMenu(){
+  const { el, number, state } = issMenu;
+  const team = issMenu.team;
+  const s = (team.team_stints || []).find(x => x.id === issMenu.stintId);
+  if(!s) return;
+  const d = stintIssueData(team, s);
+  const canWrite = canWriteLive(team);
+  const canComment = canWrite && can('comments_write');
+  const colorOf = teamColorMap(team);
+  const meId = currentProfile && currentProfile.id;
+  const driver = stintDriverName(s);
+  el.innerHTML = '';
+  el.setAttribute('aria-label', `Stint ${number}`);
+
+  const head = issEl('div', 'iss-head');
+  head.appendChild(issEl('b', null, `Stint ${number}` + (driver ? ` · ${driver}` : '')));
+  const x = issEl('button', 'iss-x', '✕');
+  x.type = 'button';
+  x.setAttribute('aria-label', 'Schließen');
+  x.addEventListener('click', closeIssueMenu);
+  head.appendChild(x);
+  el.appendChild(head);
+
+  const item = (k, strong) => {
+    const row = issEl('div', 'iss-item');
+    row.appendChild(issEl('div', 'iss-k' + (strong ? ' strong' : ''), k));
+    const body = issEl('div', 'iss-body');
+    row.appendChild(body);
+    el.appendChild(row);
+    return body;
+  };
+  // "Name: text", own comments with a small ✕ to delete.
+  const commentLine = (c, cls) => {
+    const line = issEl('div', cls);
+    const name = (c.profiles && c.profiles.username) || 'Unbekannt';
+    const who = issEl('b', null, name + ': ');
+    const color = colorOf(c.user_id, name);
+    if(color) who.style.color = color;
+    line.append(who, document.createTextNode(c.body));
+    if(canComment && c.user_id === meId){
+      const del = issEl('button', 'iss-del', '✕');
+      del.type = 'button';
+      del.setAttribute('aria-label', 'Kommentar löschen');
+      del.addEventListener('click', async () => {
+        if(!(await pitwallConfirm('Kommentar löschen?', { confirmText: 'Löschen', danger: true }))) return;
+        const { error } = await pitwallClient.from('team_stint_comments').delete().eq('id', c.id);
+        if(error){ await pitwallAlert('Kommentar konnte nicht gelöscht werden: ' + error.message); return; }
+        afterIssueWrite();
+      });
+      line.appendChild(del);
+    }
+    return line;
+  };
+  const insertComment = async (body, incidentId) => {
+    const { error } = await pitwallClient.from('team_stint_comments')
+      .insert({ stint_id: s.id, user_id: meId, body, incident_id: incidentId || null });
+    if(error){ await pitwallAlert('Kommentar konnte nicht gespeichert werden: ' + error.message); return false; }
+    return true;
+  };
+
+  if(d.devs.length){
+    el.appendChild(issEl('div', 'iss-sec', 'Anders als geplant'));
+    d.devs.forEach(dev => {
+      const body = item(dev.k);
+      body.append(issEl('div', 'iss-v', dev.v), issEl('div', 'iss-m', dev.p));
+    });
+  }
+  if(d.incidents.length){
+    el.appendChild(issEl('div', 'iss-sec', 'Vorfälle'));
+    d.incidents.forEach(inc => {
+      const body = item(formatClock(new Date(inc.occurred_at).getTime()), true);
+      body.appendChild(issEl('div', 'iss-v', inc.body || inc.kind || 'Vorfall'));
+      const meta = [inc.lap != null ? `Runde ${inc.lap}` : null, inc.driver_name, inc.body ? inc.kind : null].filter(Boolean).join(' · ');
+      if(meta) body.appendChild(issEl('div', 'iss-m', meta));
+      const chips = damageChips(inc.damage);
+      if(chips) body.appendChild(chips);
+      d.incidentComments(inc.id).forEach(c => body.appendChild(commentLine(c, 'iss-txt')));
+      if(canComment) body.appendChild(issInputRow('Kommentar zum Vorfall…', 'Kommentar zum Vorfall', b => insertComment(b, inc.id), true));
+    });
+  }
+  if(d.stintComments.length){
+    el.appendChild(issEl('div', 'iss-sec', 'Kommentare'));
+    d.stintComments.forEach(c => item(formatClock(new Date(c.created_at).getTime())).appendChild(commentLine(c, 'iss-c')));
+  }
+  if(!d.devs.length && !d.incidents.length && !d.stintComments.length){
+    el.appendChild(issEl('div', 'iss-empty', state.done && teamUsesApp(team) ? 'Lief nach Plan.' : 'Noch nichts eingetragen.'));
+  }
+
+  if(canWrite && issMenu.form){
+    const live = teamLiveRow(team);
+    const damage = state.running && live && live.damage && typeof live.damage === 'object' ? live.damage : null;
+    const lap = state.running && live && live.laps != null ? live.laps + 1 : null;
+    const form = issEl('div', 'iss-form');
+    const fh = issEl('div', 'iss-head');
+    fh.appendChild(issEl('b', 'iss-form-title', 'Vorfall melden'));
+    fh.appendChild(issEl('span', 'iss-now', [formatClock(Date.now()), lap != null ? `Runde ${lap}` : null, driver].filter(Boolean).join(' · ')));
+    form.appendChild(fh);
+    const kinds = issEl('div', 'iss-chips');
+    INCIDENT_KINDS.forEach(k => {
+      const b = issEl('button', 'iss-kind' + (issMenu.kind === k ? ' on' : ''), k);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', issMenu.kind === k ? 'true' : 'false');
+      b.addEventListener('click', () => {
+        issMenu.kind = issMenu.kind === k ? null : k;
+        kinds.querySelectorAll('.iss-kind').forEach(o => {
+          const on = o.textContent === issMenu.kind;
+          o.classList.toggle('on', on);
+          o.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      });
+      kinds.appendChild(b);
+    });
+    form.appendChild(kinds);
+    const chips = damageChips(damage);
+    if(chips) form.appendChild(chips);
+    const text = issEl('input', 'iss-in wide');
+    text.type = 'text';
+    text.maxLength = COMMENT_MAX;
+    text.placeholder = 'Was ist passiert?';
+    text.setAttribute('aria-label', 'Was ist passiert');
+    form.appendChild(text);
+    const actions = issEl('div', 'iss-row end');
+    const cancel = issEl('button', 'iss-act', 'Abbrechen');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => { issMenu.form = false; issMenu.kind = null; renderIssueMenu(); });
+    const save = issEl('button', 'iss-act redf', 'Melden');
+    save.type = 'button';
+    save.addEventListener('click', async () => {
+      const body = text.value.trim();
+      if(!body && !issMenu.kind){ text.focus(); return; }
+      save.disabled = true;
+      const { error } = await pitwallClient.from('team_incidents').insert({
+        team_id: team.id, stint_id: s.id, created_by: meId, occurred_at: new Date().toISOString(),
+        lap, driver_name: driver, kind: issMenu.kind, damage, body: body || null, source: 'manual',
+      });
+      save.disabled = false;
+      if(error){ await pitwallAlert('Vorfall konnte nicht gespeichert werden: ' + error.message); return; }
+      if(!issMenu) return;
+      issMenu.form = false;
+      issMenu.kind = null;
+      text.value = '';
+      afterIssueWrite();
+    });
+    actions.append(cancel, save);
+    form.appendChild(actions);
+    el.appendChild(form);
+  }
+  if(canComment) el.appendChild(issInputRow('Kommentar schreiben…', `Kommentar zu Stint ${number}`, b => insertComment(b, null)));
+  if(canWrite && !issMenu.form){
+    const row = issEl('div', 'iss-row');
+    const add = issEl('button', 'iss-act red', '+ Vorfall');
+    add.type = 'button';
+    add.addEventListener('click', () => {
+      issMenu.form = true;
+      renderIssueMenu();
+      const anchor = issueMenuAnchor();
+      if(anchor) positionIssueMenu(anchor);
+    });
+    row.appendChild(add);
+    el.appendChild(row);
+  }
 }
 
-function openStintComments(stint, team, number){
-  const iAmIn = !!currentProfile && (team.team_event_members || []).some(m => m.user_id === currentProfile.id);
-  const canWrite = iAmIn && !team.dnf && !team._eventDone && can('comments_write');
-  const colorOf = teamColorMap(team);
-  let comments = (stint.team_stint_comments || []).slice();
-  let editingId = null;
-
-  const overlay = document.createElement('div');
-  overlay.className = 'pitwall-modal-overlay';
-  const modal = document.createElement('div');
-  modal.className = 'pitwall-modal comments-modal';
-  modal.setAttribute('role', 'dialog');
-  modal.setAttribute('aria-modal', 'true');
-  overlay.appendChild(modal);
-
-  const head = document.createElement('div');
-  head.className = 'comments-head';
-  const headText = document.createElement('div');
-  const title = document.createElement('h3');
-  title.className = 'pitwall-modal-title';
-  title.style.margin = '0';
-  title.textContent = `Kommentare · Stint ${number}`;
-  title.id = 'comments-title-' + stint.id;
-  modal.setAttribute('aria-labelledby', title.id);
-  headText.appendChild(title);
-  const driver = stintDriverName(stint);
-  const sub = document.createElement('div');
-  sub.className = 'comments-sub';
-  sub.textContent = `Fahrer: ${driver || 'offen'}` + (team.name ? ` · ${team.name}` : '');
-  headText.appendChild(sub);
-  head.appendChild(headText);
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.className = 'comments-close';
-  closeBtn.textContent = '✕';
-  closeBtn.setAttribute('aria-label', 'Schließen');
-  head.appendChild(closeBtn);
-  modal.appendChild(head);
-
-  const list = document.createElement('div');
-  list.className = 'comments-list';
-  modal.appendChild(list);
-
-  const message = document.createElement('div');
-  message.className = 'form-message';
-  message.hidden = true;
-
-  let composeInput = null;
-  if(canWrite){
-    const compose = document.createElement('div');
-    compose.className = 'comments-compose';
-    composeInput = document.createElement('textarea');
-    composeInput.maxLength = COMMENT_MAX;
-    composeInput.placeholder = 'Kommentar schreiben…';
-    composeInput.setAttribute('aria-label', 'Neuer Kommentar');
-    compose.appendChild(composeInput);
-    compose.appendChild(message);
-    const actions = document.createElement('div');
-    actions.className = 'pitwall-modal-actions';
-    const sendBtn = document.createElement('button');
-    sendBtn.type = 'button';
-    sendBtn.className = 'pitwall-modal-btn primary';
-    sendBtn.textContent = 'Senden';
-    sendBtn.addEventListener('click', async () => {
-      const body = composeInput.value.trim();
-      if(!body) return;
-      sendBtn.disabled = true;
-      const { error } = await pitwallClient.from('team_stint_comments').insert({ stint_id: stint.id, user_id: currentProfile.id, body });
-      sendBtn.disabled = false;
-      if(error){ showError('Kommentar konnte nicht gespeichert werden: ' + error.message); return; }
-      composeInput.value = '';
-      reload();
+// ---- Who's live: presence on the team's private channel team-live:<id>
+// (only members can join it) with { role: 'driver' | 'spotter', name }.
+// The driver's 5-s stream (any broadcast with role 'driver') counts too;
+// more than 12 s without it = red. Everyone else only sees what the app
+// writes into team_live once per lap. ----
+const DRIVER_STALE_MS = 12000;
+const teamLiveChannels = {}; // teamId -> { ch, presence: [], driverPingAt, driverName }
+function syncTeamLiveChannels(){
+  const want = new Set();
+  const meId = currentProfile && currentProfile.id;
+  const groups = teLastView && teLastView.teamsByEvent ? Object.entries(teLastView.teamsByEvent) : [];
+  groups.forEach(([eventId, teams]) => {
+    const ev = (teLastView.events || []).find(e => e.id === eventId);
+    if(!ev || !meId) return;
+    teams.forEach(t => {
+      if(!(t.team_event_members || []).some(m => m.user_id === meId)) return;
+      // From shortly before the slot (Training) to the end of the race.
+      const slotMs = new Date(t.slot_time).getTime();
+      const endMs = slotMs + (preRaceMinutes(ev) + (ev.duration_minutes || 0)) * 60000;
+      const now = Date.now();
+      if(now >= slotMs - 30 * 60000 && now <= endMs) want.add(t.id);
     });
-    actions.appendChild(sendBtn);
-    compose.appendChild(actions);
-    modal.appendChild(compose);
-  }else{
-    const note = document.createElement('div');
-    note.className = 'comments-readonly';
-    note.textContent = team.dnf ? 'Team ist DNF - Kommentare sind schreibgeschützt.'
-      : team._eventDone ? 'Event abgeschlossen - Kommentare sind nur noch zum Lesen.'
-      : 'Nur Mitglieder dieses Teams können kommentieren.';
-    modal.appendChild(note);
-    modal.appendChild(message);
-  }
+  });
+  Object.keys(teamLiveChannels).forEach(id => {
+    if(want.has(id)) return;
+    if(teamLiveChannels[id].ch) pitwallClient.removeChannel(teamLiveChannels[id].ch);
+    delete teamLiveChannels[id];
+  });
+  want.forEach(id => { if(!teamLiveChannels[id]) joinTeamLiveChannel(id); });
+}
+async function joinTeamLiveChannel(teamId){
+  const st = { ch: null, presence: [], driverPingAt: 0, driverName: null };
+  teamLiveChannels[teamId] = st;
+  try{ await pitwallClient.realtime.setAuth(); }catch(e){}
+  if(teamLiveChannels[teamId] !== st) return;
+  st.ch = pitwallClient.channel(`team-live:${teamId}`, { config: { private: true } });
+  st.ch.on('presence', { event: 'sync' }, () => {
+    const state = st.ch.presenceState();
+    st.presence = Object.values(state).flat().filter(p => p && (p.role === 'driver' || p.role === 'spotter'));
+    refreshLiveBars(teamId);
+  });
+  st.ch.on('broadcast', { event: '*' }, msg => {
+    const p = msg && msg.payload;
+    if(!p || p.role !== 'driver') return;
+    const fresh = Date.now() - st.driverPingAt > DRIVER_STALE_MS;
+    st.driverPingAt = Date.now();
+    if(p.name) st.driverName = p.name;
+    if(fresh) refreshLiveBars(teamId);
+  });
+  st.ch.subscribe(status => {
+    if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.error('Team live channel:', status);
+  });
+}
+function refreshLiveBars(teamId){
+  document.querySelectorAll(teamId ? `.tl-bar[data-live-team="${teamId}"]` : '.tl-bar').forEach(b => { if(b._args) fillLiveBar(b, ...b._args); });
+}
+// Red for the driver once the 12 s are over, without waiting for a redraw.
+setInterval(() => refreshLiveBars(), 5000);
 
-  function showError(text){
-    message.textContent = text;
-    message.className = 'form-message error';
-    message.hidden = false;
-  }
+function renderLiveBar(team, startMs, raceMinutes){
+  const bar = document.createElement('div');
+  bar.className = 'tl-bar';
+  bar.dataset.liveTeam = team.id;
+  bar._args = [team, startMs, raceMinutes];
+  fillLiveBar(bar, team, startMs, raceMinutes);
+  return bar;
+}
+function fillLiveBar(bar, team, startMs, raceMinutes){
+  const now = Date.now();
+  const isLive = startMs != null && raceMinutes > 0 && now >= startMs && now <= startMs + raceMinutes * 60000;
+  const st = teamLiveChannels[team.id];
+  const live = teamLiveRow(team);
+  const driverPinged = !!st && now - st.driverPingAt < DRIVER_STALE_MS;
+  const show = isLive && !team.dnf && (teamUsesApp(team) || (!!st && (st.presence.length > 0 || driverPinged)));
+  bar.hidden = !show;
+  bar.innerHTML = '';
+  if(!show) return;
 
-  function renderList(){
-    list.innerHTML = '';
-    const sorted = comments.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-    if(!sorted.length){
-      const empty = document.createElement('div');
-      empty.className = 'comments-empty';
-      empty.textContent = 'Noch keine Kommentare.';
-      list.appendChild(empty);
-      return;
-    }
-    sorted.forEach(c => {
-      const item = document.createElement('div');
-      item.className = 'comment';
-      const meta = document.createElement('div');
-      meta.className = 'comment-meta';
-      const name = (c.profiles && c.profiles.username) || 'Unbekannt';
-      const author = document.createElement('span');
-      author.className = 'comment-author';
-      author.textContent = name;
-      const color = colorOf(c.user_id, name);
-      if(color) author.style.color = color;
-      meta.appendChild(author);
-      const time = document.createElement('span');
-      time.textContent = formatCommentTime(c.created_at) + (c.updated_at ? ' · bearbeitet' : '');
-      meta.appendChild(time);
-      const isOwn = currentProfile && c.user_id === currentProfile.id;
-      if(isOwn && canWrite && editingId !== c.id){
-        const actions = document.createElement('span');
-        actions.className = 'comment-actions';
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.textContent = 'Bearbeiten';
-        editBtn.addEventListener('click', () => { editingId = c.id; renderList(); });
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'danger';
-        delBtn.textContent = 'Löschen';
-        delBtn.addEventListener('click', async () => {
-          if(!(await pitwallConfirm('Kommentar wirklich löschen?', { confirmText: 'Löschen', danger: true }))) return;
-          const { error } = await pitwallClient.from('team_stint_comments').delete().eq('id', c.id);
-          if(error){ showError('Löschen fehlgeschlagen: ' + error.message); return; }
-          reload();
-        });
-        actions.appendChild(editBtn);
-        actions.appendChild(delBtn);
-        meta.appendChild(actions);
-      }
-      item.appendChild(meta);
-
-      if(editingId === c.id){
-        const editInput = document.createElement('textarea');
-        editInput.maxLength = COMMENT_MAX;
-        editInput.value = c.body;
-        editInput.setAttribute('aria-label', 'Kommentar bearbeiten');
-        item.appendChild(editInput);
-        const editActions = document.createElement('div');
-        editActions.className = 'comment-edit-actions';
-        const cancel = document.createElement('button');
-        cancel.type = 'button';
-        cancel.className = 'pitwall-modal-btn';
-        cancel.textContent = 'Abbrechen';
-        cancel.addEventListener('click', () => { editingId = null; renderList(); });
-        const save = document.createElement('button');
-        save.type = 'button';
-        save.className = 'pitwall-modal-btn primary';
-        save.textContent = 'Speichern';
-        save.addEventListener('click', async () => {
-          const body = editInput.value.trim();
-          if(!body) return;
-          save.disabled = true;
-          const { error } = await pitwallClient.from('team_stint_comments').update({ body }).eq('id', c.id);
-          save.disabled = false;
-          if(error){ showError('Speichern fehlgeschlagen: ' + error.message); return; }
-          editingId = null;
-          reload();
-        });
-        editActions.appendChild(cancel);
-        editActions.appendChild(save);
-        item.appendChild(editActions);
-        setTimeout(() => editInput.focus(), 0);
-      }else{
-        const body = document.createElement('div');
-        body.className = 'comment-body';
-        body.textContent = c.body;
-        item.appendChild(body);
-      }
-      list.appendChild(item);
+  // Who should be there right now: the running stint's driver and spotter.
+  const { stints, timeline } = stintWeights(team, raceMinutes);
+  const idx = timeline.findIndex(tl => startMs + tl.from * 60000 <= now && now < startMs + tl.to * 60000);
+  const running = idx >= 0 ? stints[idx] : null;
+  const people = { driver: null, spotters: [] };
+  if(st){
+    const drivers = st.presence.filter(p => p.role === 'driver');
+    const name = (drivers[0] && drivers[0].name) || st.driverName || (live && live.driver_name) || (running && stintDriverName(running));
+    if(name) people.driver = { name, on: drivers.length > 0 || driverPinged };
+    const seen = new Set();
+    st.presence.filter(p => p.role === 'spotter' && p.name).forEach(p => {
+      if(seen.has(p.name)) return;
+      seen.add(p.name);
+      people.spotters.push({ name: p.name, on: true });
     });
+    const planned = running && stintSpotterName(running);
+    if(planned && !seen.has(planned)) people.spotters.push({ name: planned, on: false });
+  }else if(live && live.driver_name){
+    people.driver = { name: live.driver_name, on: now - new Date(live.updated_at).getTime() < 5 * 60000 };
   }
 
-  async function fetchComments(){
-    const { data, error } = await pitwallClient
-      .from('team_stint_comments')
-      .select('id,user_id,body,created_at,updated_at,profiles(username)')
-      .eq('stint_id', stint.id)
-      .order('created_at', { ascending: true });
-    if(error){ showError('Kommentare konnten nicht geladen werden: ' + error.message); return false; }
-    comments = data || [];
-    renderList();
-    list.scrollTop = list.scrollHeight;
-    return true;
+  const liveEl = issEl('span', 'tl-live', 'LIVE');
+  liveEl.prepend(document.createElement('i'));
+  bar.appendChild(liveEl);
+  const person = (label, list) => {
+    if(!list.length) return;
+    const p = issEl('span', 'tl-p');
+    p.appendChild(document.createTextNode(label));
+    list.forEach(x => {
+      const dot = document.createElement('i');
+      if(!x.on) dot.className = 'off';
+      p.append(dot, issEl('b', null, x.name));
+    });
+    bar.appendChild(p);
+  };
+  person('Fahrer', people.driver ? [people.driver] : []);
+  person('Spotter', people.spotters);
+  const stats = teamPitStats(team);
+  if(stats.count){
+    const pit = issEl('span', 'tl-pit');
+    pit.innerHTML = PIT_ICON;
+    pit.append(document.createTextNode('Boxenzeit '), issEl('b', null, formatPitTotal(stats.total)),
+      document.createTextNode(` · ${stats.count} ${stats.count === 1 ? 'Stopp' : 'Stopps'} · Ø ${formatDecimalDe(stats.avg)} s`));
+    bar.appendChild(pit);
   }
-  async function reload(){
-    message.hidden = true;
-    if(!(await fetchComments())) return;
-    // Counts on the bubbles everywhere else.
-    loadTeamEvents();
-    refreshNextStartHero('dash-next-start', 'message');
-  }
-  // Someone else commented while this is open: show it right away - but
-  // never while you're editing one of yours (that would wipe your text).
-  liveCommentsRefresh = () => { if(editingId === null) fetchComments(); };
+}
 
-  function close(){
-    overlay.remove();
-    document.removeEventListener('keydown', onKeydown);
-    liveCommentsRefresh = null;
+// "17:02 Plan angepasst · von Jonsi · Rundenzeit +1,4 s" - the latest
+// change from the app that hasn't been undone. The circle arrow (race team
+// only) asks first, then puts the stints back as they were.
+function renderPlanChange(team){
+  const ch = (team.team_plan_changes || []).find(c => !c.undone_at);
+  if(!ch) return null;
+  const time = formatClock(new Date(ch.created_at).getTime());
+  const el = issEl('div', 'tl-change');
+  if(canWriteLive(team)){
+    const undo = issEl('button', 'tl-undo');
+    undo.type = 'button';
+    undo.innerHTML = UNDO_ICON;
+    undo.setAttribute('aria-label', `Anpassung von ${time} rückgängig machen`);
+    undo.addEventListener('click', async () => {
+      if(!(await pitwallConfirm(`Anpassung von ${time} rückgängig machen?`, { confirmText: 'Rückgängig machen' }))) return;
+      undo.disabled = true;
+      await undoPlanChange(team, ch);
+    });
+    el.appendChild(undo);
   }
-  function onKeydown(e){
-    // Escape belongs to the confirm dialog while that one is open on top.
-    if(e.key === 'Escape' && document.getElementById('pitwall-modal-overlay').hidden) close();
+  const text = issEl('div', 'tl-change-text');
+  text.appendChild(issEl('b', null, `${time} Plan angepasst`));
+  const who = profileNameById(ch.created_by);
+  if(who) text.append(document.createTextNode(' '), issEl('span', 'tl-muted', `von ${who}`));
+  if(ch.reason) text.appendChild(document.createTextNode(` · ${ch.reason}`));
+  el.appendChild(text);
+  return el;
+}
+const STINT_RESTORE_COLUMNS = ['position', 'user_id', 'spotter_id', 'duration_minutes', 'laps', 'laps_increased', 'driver_name', 'spotter_name', 'edited', 'tire_fl', 'tire_fr', 'tire_rl', 'tire_rr', 'tires_from_quali', 'remaining_minutes', 'ist_added', 'pit_seconds', 'tires_actual', 'laps_by_app'];
+async function undoPlanChange(team, change){
+  const fail = async msg => { await pitwallAlert('Rückgängig hat nicht geklappt: ' + msg); loadTeamEvents(); };
+  const { data: full, error } = await pitwallClient.from('team_plan_changes')
+    .select('stints_before,created_at,undone_at,from_position').eq('id', change.id).single();
+  if(error) return fail(error.message);
+  if(full.undone_at){ loadTeamEvents(); return; }
+  const before = (Array.isArray(full.stints_before) ? full.stints_before : []).filter(s => s && s.id);
+  const keep = new Set(before.map(s => s.id));
+  // Stints the change added (in the changed range, created with or after
+  // it) go again - nothing before from_position is ever touched.
+  const { data: current, error: curError } = await pitwallClient.from('team_stints').select('id,position,created_at').eq('team_id', team.id);
+  if(curError) return fail(curError.message);
+  const changedAt = new Date(full.created_at).getTime() - 5000;
+  const added = full.from_position == null ? [] : (current || [])
+    .filter(s => !keep.has(s.id) && s.position >= full.from_position && new Date(s.created_at).getTime() >= changedAt)
+    .map(s => s.id);
+  if(added.length){
+    const { error: delError } = await pitwallClient.from('team_stints').delete().in('id', added);
+    if(delError) return fail(delError.message);
   }
-  closeBtn.addEventListener('click', close);
-  overlay.addEventListener('click', e => { if(e.target === overlay) close(); });
-  document.addEventListener('keydown', onKeydown);
-
-  renderList();
-  document.body.appendChild(overlay);
-  list.scrollTop = list.scrollHeight;
-  if(composeInput) composeInput.focus(); else closeBtn.focus();
+  const existing = new Set((current || []).map(s => s.id));
+  for(const s of before){
+    const row = {};
+    STINT_RESTORE_COLUMNS.forEach(k => { if(k in s) row[k] = s[k]; });
+    const res = existing.has(s.id)
+      ? await pitwallClient.from('team_stints').update(row).eq('id', s.id)
+      : await pitwallClient.from('team_stints').insert({ ...row, id: s.id, team_id: team.id });
+    if(res.error) return fail(res.error.message);
+  }
+  const { error: markError } = await pitwallClient.from('team_plan_changes')
+    .update({ undone_at: new Date().toISOString(), undone_by: currentProfile.id }).eq('id', change.id);
+  if(markError) return fail(markError.message);
+  afterIssueWrite();
 }
 
 // ---- DNF: the team's card is darkened with a big red DNF on top,
@@ -6998,6 +7418,7 @@ function renderStintPlan(team, ev){
   const raceMinutes = ev.duration_minutes || 0;
   const live = isEventLiveForTeam(team, ev);
   const myStintsOnly = !!teMyStintsOnly[team.id];
+  const usesApp = teamUsesApp(team);
 
   const headerTools = document.createElement('div');
   headerTools.className = 'stint-plan-header';
@@ -7020,6 +7441,9 @@ function renderStintPlan(team, ev){
   }
   header.appendChild(headerTools);
   wrap.appendChild(header);
+  wrap.appendChild(renderLiveBar(team, startMs, raceMinutes));
+  const planChange = renderPlanChange(team);
+  if(planChange) wrap.appendChild(planChange);
 
   if(team.dnf){
     const dnfNote = document.createElement('p');
@@ -7387,8 +7811,10 @@ function renderStintPlan(team, ev){
     groupMeta.appendChild(timeEl);
     const stintDst = dstShiftInfo(stintStart.getTime(), stintEnd.getTime());
     if(stintDst) groupMeta.appendChild(dstNoteEl(stintDst));
-    // Finished events are a trophy cabinet: everyone may read the comments.
-    if(iAmIn || team._eventDone) timeEl.appendChild(renderCommentButton(stint, team, stintIdx + 1));
+    groupMeta.appendChild(renderStintIssueButton(team, stint, stintIdx + 1, {
+      done: stintEnd.getTime() <= now,
+      running: !team.dnf && stintStart.getTime() <= now && now < stintEnd.getTime(),
+    }));
 
     if(iAmIn){
       // Planned laps and minutes share one padlock - locked, neither can
@@ -7410,6 +7836,14 @@ function renderStintPlan(team, ev){
       const lapsPair = document.createElement('span');
       lapsPair.className = 'stint-size-pair';
       lapsPair.appendChild(lapsInput);
+      // Laps the app counted: still overwritable.
+      if(stint.laps_by_app){
+        const tick = document.createElement('span');
+        tick.className = 'tl-tick';
+        tick.textContent = '✓';
+        tick.setAttribute('aria-label', 'von der App erfasst');
+        lapsPair.appendChild(tick);
+      }
       groupControls.appendChild(lapsPair);
 
       const unit = document.createElement('span');
@@ -7457,7 +7891,7 @@ function renderStintPlan(team, ev){
 
     groupControls.appendChild(renderTireControl(stint, team, canEdit, live, budget));
 
-    if(iAmIn){
+    if(iAmIn && !usesApp){
       const rest = document.createElement('span');
       rest.className = 'stint-rest';
       const restLabel = document.createElement('span');
@@ -8290,7 +8724,8 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
   const list = document.createElement('div');
   list.className = 'sl';
   list.dataset.teamId = team.id;
-  list.innerHTML = '<div class="sl-row sl-head"><span>Stint</span><span>Zeit</span><span>Runden</span><span>Reifen</span><span>Fahrer</span><span>Spotter</span></div>';
+  list.innerHTML = '<div class="sl-row sl-head"><span>Stint</span><span>Zeit</span><span><span class="sr-only">Vorfälle und Kommentare</span></span><span>Runden</span><span>Reifen</span><span>Fahrer</span><span>Spotter</span></div>';
+  const pitStats = teamPitStats(team);
   const dnfInfo = teamDnfInfo(team, startMs, raceMinutes);
   const refuelGame = shareMeta && shareMeta.game;
   const refuel = lastStopRefuel(team, stints, laps, refuelGame);
@@ -8312,6 +8747,7 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     const added = !!s.ist_added && !dropped;
     const nowMs = Date.now();
     const running = !team.dnf && startMs != null && !dropped && startMs + from * 60000 <= nowMs && nowMs < startMs + to * 60000;
+    const done = startMs != null && startMs + to * 60000 <= nowMs;
     const dnfStint = !!dnfInfo && dnfInfo.stintIdx === i;
     row.className = 'sl-row' + (driverColor ? ' colored' : '') + (dropped ? ' dropped' : '') + (added ? ' added' : '') + (running ? ' running' : '') + (dnfStint ? ' dnf' : '');
     row.dataset.mine = isMine(s) ? '1' : '0';
@@ -8348,6 +8784,12 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
       timeEl.appendChild(tag);
     }
     if(s.remaining_minutes != null) timeEl.title = `Ist: noch ${formatDuration(s.remaining_minutes) || '0min'} Rennzeit nach diesem Stint`;
+    const pitBadge = stintPitBadge(team, s, i, pitStats);
+    if(pitBadge){
+      const lineBreak = document.createElement('span');
+      lineBreak.className = 'tl-break';
+      timeEl.append(lineBreak, pitBadge);
+    }
     if(driverColor){ num.style.color = driverColor; timeEl.style.color = driverColor; }
     const nameEl = (label, name, color) => {
       const el = document.createElement('span');
@@ -8368,20 +8810,25 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     const dots = document.createElement('span');
     dots.className = 'sl-tire-dots';
     dots.setAttribute('aria-hidden', 'true');
+    const actualTires = stintActualTires(s);
+    const shownTires = actualTires ? { ...s, ...actualTires, tires_from_quali: false } : s;
     TIRE_CORNERS.forEach(([key]) => {
       const d = document.createElement('i');
-      d.style.background = TIRE_COMPOUND_COLORS[s[key]] || 'transparent';
-      if(!s[key]) d.style.boxShadow = 'inset 0 0 0 1px var(--muted)';
+      d.style.background = TIRE_COMPOUND_COLORS[shownTires[key]] || 'transparent';
+      if(!shownTires[key]) d.style.boxShadow = 'inset 0 0 0 1px var(--muted)';
       dots.appendChild(d);
     });
     tireEl.appendChild(dots);
-    tireEl.appendChild(document.createTextNode(tireChangeSummary(s)));
+    tireEl.appendChild(document.createTextNode(tireChangeSummary(shownTires)));
+    // One button per stint for deviations, incidents and comments - on the
+    // PC in its own column after the time, on the phone at the card's end.
+    const issState = { done, running };
+    const issCell = document.createElement('span');
+    issCell.className = 'sl-iss';
+    issCell.appendChild(renderStintIssueButton(team, s, i + 1, issState));
     const cmtWrap = document.createElement('span');
     cmtWrap.className = 'sl-cmt';
-    if(iAmIn || team._eventDone){
-      timeEl.appendChild(renderCommentButton(s, team, i + 1));
-      cmtWrap.appendChild(renderCommentButton(s, team, i + 1));
-    }
+    cmtWrap.appendChild(renderStintIssueButton(team, s, i + 1, issState));
     const dst = startMs != null ? dstShiftInfo(startMs + from * 60000, startMs + to * 60000) : null;
     if(dst){
       timeEl.appendChild(dstNoteEl(dst));
@@ -8394,7 +8841,7 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     restEl.appendChild(document.createTextNode(raceMinutes ? (formatDuration(Math.max(0, raceMinutes - to)) || '0min') : '–'));
     const more = document.createElement('span');
     more.className = 'sl-more';
-    more.append(timeEl, lapsEl, tireEl, restEl);
+    more.append(timeEl, issCell, lapsEl, tireEl, restEl);
     const bar = document.createElement('span');
     bar.className = 'sl-bar';
     if(driverColor) bar.style.background = driverColor;
@@ -8417,6 +8864,9 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
       idx => startMs != null ? startMs + timeline[idx].from * 60000 : null);
   }
   stripeStintRows(list);
+  if(startMs != null) wrap.appendChild(renderLiveBar(team, startMs, raceMinutes));
+  const planChange = renderPlanChange(team);
+  if(planChange) wrap.appendChild(planChange);
   if(dstFirst) wrap.appendChild(dstBannerEl(dstFirst, dstStints));
   wrap.appendChild(list);
   return wrap;
@@ -8497,6 +8947,26 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
       const cardDnf = teamDnfInfo(t, new Date(t.slot_time).getTime() + preRaceMinutes(ev) * 60000, ev.duration_minutes);
       dnfBadge.textContent = cardDnf ? `DNF · ${dnfSummary(cardDnf)}` : 'DNF';
       headRow.appendChild(dnfBadge);
+    }
+    // Startnummer: the Spotter app finds the team's car by it.
+    const canEditNumber = iAmIn && !isTeamReadOnly(t) && can('teams_edit');
+    if(t.car_number || canEditNumber){
+      const nrEl = document.createElement(canEditNumber ? 'button' : 'span');
+      nrEl.className = 'te-car-number' + (t.car_number ? '' : ' empty');
+      nrEl.textContent = t.car_number ? `#${t.car_number}` : '# Startnummer';
+      if(canEditNumber){
+        nrEl.type = 'button';
+        nrEl.setAttribute('aria-label', t.car_number ? `Startnummer ${t.car_number} ändern` : 'Startnummer eintragen');
+        nrEl.addEventListener('click', async () => {
+          const value = await pitwallPromptText('Startnummer', t.car_number || '');
+          if(value == null) return;
+          const nr = value.replace(/^#/, '').trim().slice(0, 8);
+          const { error } = await pitwallClient.from('team_event_teams').update({ car_number: nr || null }).eq('id', t.id);
+          if(error) await pitwallAlert('Startnummer konnte nicht gespeichert werden: ' + error.message);
+          loadTeamEvents();
+        });
+      }
+      headRow.appendChild(nrEl);
     }
     if(t.car){
       const carEl = document.createElement('span');
@@ -8597,6 +9067,15 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
       // (the only way to get someone onto a team while the event is still
       // an unpublished draft, since nobody else can even see it to join).
       // Both go through the same modal so several can be queued up at once.
+      if(iAmIn){
+        const appLink = document.createElement('a');
+        appLink.className = 'te-team-btn te-app-link';
+        appLink.href = SPOTTER_DOWNLOAD_URL;
+        appLink.target = '_blank';
+        appLink.rel = 'noopener';
+        appLink.textContent = 'Spotter-App ↓';
+        actionsGroup.appendChild(appLink);
+      }
       if(iAmIn && !t.dnf && can('teams_add_members')){
         const addDriversBtn = document.createElement('button');
         addDriversBtn.type = 'button';
@@ -9394,14 +9873,17 @@ function formatDayTab(d){
 // Shared between the main list and the single-event draft editor so the
 // two select() calls can't silently drift apart the way they already have
 // once this session.
-const TEAM_EVENT_TEAMS_COLUMNS = 'id,event_id,slot_time,name,car,created_by,est_lap_time_seconds,tank_liters,consumption_per_lap,resource_type,max_stint_minutes,refuel_reserve_laps,stints_locked,dnf,dnf_at,lap_time_locked,quali_tyre_sets,durations_locked,recalc_locked,team_event_members(id,user_id,manual_name,note,leave_requested,profiles(username)),team_stints(id,position,user_id,spotter_id,duration_minutes,laps,laps_increased,driver_name,spotter_name,edited,tire_fl,tire_fr,tire_rl,tire_rr,tires_from_quali,remaining_minutes,ist_added,team_stint_comments(id,user_id,body,created_at,updated_at,profiles(username)),driver:profiles!user_id(username),spotter:profiles!spotter_id(username))';
+const TEAM_EVENT_TEAMS_COLUMNS = 'id,event_id,slot_time,name,car,car_number,created_by,est_lap_time_seconds,tank_liters,consumption_per_lap,resource_type,max_stint_minutes,refuel_reserve_laps,stints_locked,dnf,dnf_at,lap_time_locked,quali_tyre_sets,durations_locked,recalc_locked,team_event_members(id,user_id,manual_name,note,leave_requested,profiles(username)),team_stints(id,position,user_id,spotter_id,duration_minutes,laps,laps_increased,driver_name,spotter_name,edited,tire_fl,tire_fr,tire_rl,tire_rr,tires_from_quali,remaining_minutes,ist_added,pit_seconds,tires_actual,laps_by_app,consumption_per_lap,team_stint_comments(id,user_id,body,created_at,updated_at,incident_id,profiles(username)),driver:profiles!user_id(username),spotter:profiles!spotter_id(username)),team_incidents(id,stint_id,created_by,occurred_at,lap,driver_name,kind,damage,body,source),team_plan_changes(id,created_by,created_at,reason,from_position,to_position,undone_at),team_live(*)';
 
 // Every team query wants the same columns and the same order (teams by
 // creation, stints by position) - `filter` adds the event condition.
 function selectTeams(filter){
   return filter(pitwallClient.from('team_event_teams').select(TEAM_EVENT_TEAMS_COLUMNS))
     .order('created_at', { ascending: true })
-    .order('position', { foreignTable: 'team_stints', ascending: true });
+    .order('position', { foreignTable: 'team_stints', ascending: true })
+    .order('occurred_at', { foreignTable: 'team_incidents', ascending: true })
+    .order('created_at', { foreignTable: 'team_plan_changes', ascending: false })
+    .limit(5, { foreignTable: 'team_plan_changes' });
 }
 
 // Last fetched list state, so picking another event or day in the
@@ -9472,6 +9954,8 @@ async function loadTeamEvents(){
 function rerenderTeamEvents(){
   const focusState = captureLiveFocus();
   try{ renderTeamEventsView(); }finally{ restoreLiveFocus(focusState); }
+  refreshIssueMenu();
+  syncTeamLiveChannels();
 }
 function renderTeamEventsView(){
   const master = document.getElementById('te-master');
