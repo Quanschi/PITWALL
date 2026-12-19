@@ -1162,49 +1162,76 @@ a.te-app-link{text-decoration:none;display:inline-flex;align-items:center;}
 .sl-row.dnf{background:rgba(232,92,74,0.22);box-shadow:inset 0 0 0 1px var(--red);border-radius:8px;}
 .sl-dnf{font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:0.4px;color:#fff;background:var(--red);border-radius:8px;padding:1px 6px;}
 
-/* Stint list, phone parts. On the PC .sl-more is invisible to the grid and
-   the phone-only pieces (colour bar, badges, second comment button, rest)
-   are hidden, so the table stays exactly as before. */
+/* Stint list (Karte A). PC: a table - Stint und Zeit | ✓/△ | Fahrer und
+   Spotter | Runden | Reifen | Rest danach. .sl-more is invisible to the
+   grid there; the phone-only pieces are hidden. */
 .sl-more{display:contents;}
-.sl-bar, .sl-badges, .sl-cmt, .sl-rest{display:none;}
-/* Phone: one card per stint with number, driver, spotter and the comment
-   button only; tapping the card shows time, laps, tires and the rest. */
+.sl-cmt, .sl-from, .sl-badges, .sl-boxd{display:none;}
+.sl .sl-row{grid-template-columns:18px minmax(150px,1.2fr) 84px minmax(150px,1fr) 76px minmax(150px,1.15fr) 76px; grid-template-areas:"num time iss who laps tires rest"; column-gap:12px; align-items:center; padding:10px 8px; font-size:14px;}
+.sl .sl-row.sl-head{display:grid; grid-template-areas:none; font-family:'Inter',sans-serif; font-size:12.5px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--muted); padding:0 8px 10px;}
+.sl-head .sl-h-time{grid-column:1 / 3;}
+.sl .sl-row > .sl-num{grid-area:num; align-self:start; padding-top:3px; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:400; color:var(--muted);}
+.sl .sl-time{grid-area:time; display:flex; flex-direction:column; align-items:flex-start; gap:3px; color:var(--text); font-weight:400; min-width:0;}
+.sl .sl-tt{font-family:'JetBrains Mono',monospace; font-weight:400;}
+.sl .sl-row.running .sl-time .sl-tt{font-weight:700;}
+.sl-sub{display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-family:'Inter',sans-serif; font-size:12px; color:var(--muted);}
+.sl-sub .tl-box{margin:0;}
+.sl-run{font-weight:600; color:var(--green);}
+.sl-chg{font-size:11.5px; font-weight:600; color:var(--amber);}
+.sl .sl-iss{grid-area:iss; align-self:center;}
+.sl-who{grid-area:who; display:flex; align-items:center; gap:12px; min-width:0;}
+.sl-bar{display:block; width:3px; height:36px; border-radius:2px; flex:none; background:var(--line);}
+.sl-who-txt{display:flex; flex-direction:column; min-width:0;}
+.sl-dn{display:flex; align-items:baseline; gap:8px; min-width:0;}
+.sl .sl-name.sl-driver{font-size:15px; font-weight:600; line-height:1.25; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sl .sl-name.sl-driver.open{color:var(--muted); font-weight:400; font-style:italic;}
+.sl .sl-name.sl-spotter{font-size:13px; line-height:1.3; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sl-spn.open{font-style:italic;}
+.sl .sl-laps{grid-area:laps;}
+.sl .sl-tires{grid-area:tires; gap:9px; font-size:14px;}
+.sl-tiret.none{color:var(--muted);}
+.sl .sl-rest{grid-area:rest; display:block; font-family:'JetBrains Mono',monospace; color:var(--muted);}
+.sl .sl-row.done > .sl-who, .sl .sl-row.done .sl-tt, .sl .sl-row.done .sl-num, .sl .sl-row.done .sl-laps, .sl .sl-row.done .sl-tires, .sl .sl-row.done .sl-rest{opacity:0.6;}
+.sl .sl-row.zebra{background:none;}
+.sl .sl-row.running{background:rgba(34,197,94,0.10); border-radius:10px;}
+.sl .sl-row.refuel-last{background:rgba(255,176,32,0.07); border-radius:10px;}
+.sl-fuel{display:inline-flex; align-items:center; gap:5px; color:var(--amber); font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; line-height:1; white-space:nowrap;}
+.sl-fuel[hidden]{display:none;}
+.sl-fuel svg{width:14px; height:14px; flex-shrink:0;}
+/* Phone: one card per stint - number, colour bar, driver with start time
+   and a badge, spotter, and the ✓/△ button; tapping shows the details. */
 @media(max-width:640px){
   .sl{border-top:0; gap:6px;}
-  .sl-head{display:none;}
-  .sl .sl-row{grid-template-columns:22px 4px minmax(0,1fr) auto auto; grid-template-areas:"num bar drv drv cmt" "num bar spt badge cmt" ". . more more more"; column-gap:8px; row-gap:2px; align-items:center; padding:6px 2px 6px 4px; border:1px solid var(--line); border-radius:12px; background:var(--panel); cursor:pointer; -webkit-tap-highlight-color:transparent;}
-  .sl .sl-row.zebra{background:var(--panel);}
-  .sl .sl-row.open{background:var(--panel-2);}
-  .sl .sl-row.running{background:rgba(34,197,94,0.10); border-color:rgba(34,197,94,0.45);}
+  .sl-head{display:none !important;}
+  .sl .sl-row{grid-template-columns:22px minmax(0,1fr) auto; grid-template-areas:"num who cmt" "more more more"; column-gap:10px; row-gap:0; align-items:center; padding:8px 8px 8px 6px; border:1px solid var(--line); border-radius:12px; background:var(--panel); cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .sl .sl-row.running{background:rgba(34,197,94,0.10); border-color:rgba(34,197,94,0.45); border-radius:12px;}
+  .sl .sl-row.refuel-last{background:var(--panel); border-color:rgba(255,176,32,0.45); border-radius:12px;}
   .sl .sl-row.added{background:rgba(232,92,74,0.14);}
   .sl .sl-row.dnf{background:rgba(232,92,74,0.22); border-color:var(--red); box-shadow:none;}
-  .sl .sl-row.refuel-last{border-color:rgba(255,176,32,0.45);}
   .sl-row:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
-  .sl-num{grid-area:num; font-family:'Rajdhani',sans-serif; font-size:22px; font-weight:700; text-align:right; color:var(--muted) !important;}
-  .sl-hash{display:none;}
-  .sl-bar{display:block; grid-area:bar; width:4px; height:36px; border-radius:2px; background:var(--line);}
-  .sl-name.sl-driver{grid-area:drv; font-size:16px; font-weight:600; align-self:end; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .sl-name.sl-spotter{grid-area:spt; font-size:13px; font-weight:400; align-self:start; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .sl-name.sl-spotter .sl-k{display:inline; font-family:'Inter',sans-serif; font-size:13px; letter-spacing:0; text-transform:none; margin-right:4px;}
-  .sl-badges{display:flex; grid-area:badge; align-items:center; align-self:start; gap:6px;}
+  .sl .sl-row > .sl-num{align-self:center; padding:0; font-size:13px; text-align:right;}
+  .sl .sl-row.done > .sl-num{opacity:0.6;}
+  .sl-who{gap:10px;}
+  .sl-bar{height:40px;}
+  .sl .sl-name.sl-driver{font-size:16px;}
+  .sl-from{display:inline; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); flex:none;}
+  .sl-badges{display:inline-flex; align-items:center; flex:none;}
   .sl-badges:empty{display:none;}
-  .sl-live{font-size:11px; font-weight:600; color:var(--carbon); background:var(--green); border-radius:10px; padding:3px 8px;}
-  .sl-fuel{display:inline-flex; align-items:center; gap:5px; color:var(--amber); border:1px solid rgba(255,176,32,0.5); border-radius:10px; padding:2px 7px; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; line-height:1; white-space:nowrap;}
-  .sl-fuel[hidden]{display:none;}
-  .sl-fuel svg{width:14px; height:14px; flex-shrink:0;}
+  .sl-badge{font-size:12px; font-weight:600; color:var(--amber); white-space:nowrap;}
+  .sl-badge.run{color:var(--green);}
   .sl-cmt{display:block; grid-area:cmt;}
-  .sl-cmt .iss-btn{min-width:56px; height:44px; justify-content:center;}
-  .sl-more .sl-iss{display:none;}
-  .sl-more .tl-break{display:none;}
-  .sl-more .sl-time .tl-box{margin-top:0;}
-  .sl-more{display:none; grid-area:more; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; padding:6px 4px 8px 0; font-size:13.5px; cursor:default;}
+  .sl-cmt .iss-btn{min-width:56px; height:44px; padding:0 12px; border-radius:10px; justify-content:center; font-size:12px;}
+  .sl-more{display:none; grid-area:more; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; padding:12px 4px 4px 37px; font-size:14px; cursor:default;}
   .sl-row.open .sl-more{display:grid;}
-  .sl-more > span{display:flex; flex-direction:column; align-items:flex-start; gap:3px;}
-  .sl-more .sl-k{display:block; font-family:'Inter',sans-serif; font-size:12px; letter-spacing:0; text-transform:none; margin:0;}
-  .sl-more .sl-time{color:var(--text) !important; font-weight:400;}
-  .sl-more .sl-tires{flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:8px;}
+  .sl-more > span{display:flex !important; flex-direction:column; align-items:flex-start; gap:3px; opacity:1 !important;}
+  .sl-more > *{grid-area:auto !important;}
+  .sl-dn{flex-wrap:wrap; row-gap:0;}
+  .sl .sl-name.sl-driver{flex:0 1 auto; max-width:100%;}
+  .sl-more .sl-k{display:block; font-family:'Inter',sans-serif; font-size:12px; letter-spacing:0; text-transform:none; margin:0; color:var(--muted);}
+  .sl-more .sl-iss, .sl-more .sl-sub{display:none !important;}
+  .sl-more .sl-tires{flex-direction:row !important; flex-wrap:wrap; align-items:center; column-gap:8px;}
   .sl-more .sl-tires .sl-k{flex-basis:100%;}
-  .sl-rest{font-family:'JetBrains Mono',monospace;}
+  .sl-more .sl-rest{color:var(--text);}
   /* Last stop: only under its stint, and only while that stint is open. */
   .sl .sl-refuel{border:1px solid rgba(255,176,32,0.45); border-radius:12px; margin-top:-2px;}
   .sl:has(.sl-row.refuel-last:not(.open)) .sl-refuel{display:none;}
@@ -1479,68 +1506,175 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   .te-slots{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 
-/* Desktop default: each group is invisible to layout, so .stint-row is
-   still one flat flex-wrap row exactly as if these groups didn't exist. */
-.stint-row-group{display:contents;}
+/* ---- Stintplan editor (Editor 1). PC: a table - ⠿ | # | Zeit | ✓/△ |
+   Fahrer | Spotter | Minuten | Runden | Reifen | (Ist-Rest) | ✕. Phone: one
+   card per stint, tap the driver to edit it. ---- */
+.se-list{display:flex; flex-direction:column; gap:2px; margin:4px 0 8px;}
+.se-head, .se-pc{display:grid; grid-template-columns:18px 22px 118px 64px minmax(0,1fr) minmax(0,1fr) 84px 84px minmax(170px,210px) 40px; gap:10px; align-items:center;}
+.se-list.has-rest .se-head, .se-list.has-rest .se-pc{grid-template-columns:18px 22px 118px 64px minmax(0,1fr) minmax(0,1fr) 84px 84px minmax(170px,210px) 84px 40px;}
+.se-head{font-size:12.5px; color:var(--muted); padding:0 10px 4px;}
+.se-pc{padding:6px 10px; border-radius:10px;}
+.se-ph{display:none;}
+.stint-plan .stint-row{display:block; padding:0; margin:0; border-radius:10px; gap:0;}
+.stint-plan .stint-row.active{background:rgba(34,197,94,0.10);}
+.stint-plan .stint-row.refuel-last{background:rgba(255,176,32,0.07);}
+.stint-plan .stint-row.ist-added{background:rgba(232,92,74,0.14);}
+.stint-plan .stint-row.completed{opacity:1;}
+.stint-plan .stint-row.completed .se-pc > *, .stint-plan .stint-row.completed .se-ph-top > :not(.iss-btn){opacity:0.6;}
+.stint-plan .stint-row.completed .stint-time{text-decoration:none;}
+.stint-plan .stint-row.zero-laps{opacity:0.45;}
+.se-pc .stint-number{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); min-width:0;}
+.se-time{display:flex; flex-direction:column; gap:2px; min-width:0;}
+.se-pc .stint-time{min-width:0; font-size:13.5px; color:var(--text);}
+.stint-row.active .se-pc .stint-time{color:var(--text); font-weight:700;}
+.se-tagline{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+.se-tag{font-size:11px; font-weight:600; white-space:nowrap; color:var(--amber);}
+.se-tag.run{color:var(--green);}
+.se-tag.muted{color:var(--muted);}
+.se-iss{display:flex;}
+.se-pc select, .se-pc input[type="number"], .se-pc input[type="text"]{width:100% !important; min-width:0; height:40px; box-sizing:border-box; margin:0;}
+.se-pc .stint-driver-select-wrap, .se-pc .stint-spotter-select-wrap{min-width:0; flex-direction:column; gap:4px;}
+.se-pc .stint-duration-input{text-align:left; padding:0 10px; font-family:'JetBrains Mono',monospace; font-size:14px;}
+.se-laps{position:relative; display:block;}
+.se-laps .se-tick{position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none;}
+.se-tick{color:var(--green); font-weight:700; font-size:12px;}
+.se-name{font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.se-name.open{color:var(--muted); font-weight:400; font-style:italic;}
+.se-num{font-family:'JetBrains Mono',monospace;}
+.se-tire{display:flex; align-items:center; gap:8px; width:100%; min-width:0; height:40px; padding:0 10px; box-sizing:border-box; background:var(--carbon); border:1px solid var(--line); border-radius:8px; color:var(--text); font:500 13px 'Inter',sans-serif; text-align:left; cursor:pointer;}
+.se-tire.ro{cursor:default; background:none;}
+.se-tire:hover:not(.ro){border-color:var(--muted);}
+.se-tire.open{box-shadow:0 0 0 2px var(--violet);}
+.se-tire .sl-tire-dots{flex:none;}
+.se-tire-t{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.se-tire-t.none{color:var(--muted);}
+.se-pc .stint-remove-btn{width:40px; height:40px; display:grid; place-items:center; border-radius:8px; padding:0;}
+.se-pc .stint-drag-handle{text-align:center; font-size:16px; color:#4A505B;}
+.stint-plan .stint-add-btn{height:40px; padding:0 16px; border-radius:10px;}
 
-/* ---- Mobile: turn each stint into a clearly separated, stacked card
-   instead of a single flex-wrap row cramming 8+ controls onto one line.
-   Each .stint-row-group becomes its own line grouping related controls
-   (time+status / laps+tyre / driver+spotter), so it reads top-to-bottom
-   instead of wrapping mid-thought. ---- */
+/* Calculator tile: fields left, result right. */
+.stint-plan .stint-calc{background:none; padding:0; margin:0 0 14px; border-radius:0;}
+.sc-sum{display:none;}
+.sc-tile{display:grid; grid-template-columns:minmax(0,1fr) 280px; background:#15181D; border:1px solid #262A32; border-radius:14px; overflow:hidden;}
+.sc-main{padding:16px 20px 18px; display:flex; flex-direction:column; gap:12px; min-width:0;}
+.sc-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+.sc-title{margin:0; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:21px; line-height:1; color:var(--text); flex:1;}
+.sc-head .stint-lock-toggle{margin:0;}
+.sc-fields{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; align-items:start;}
+.sc-fields.n5{grid-template-columns:repeat(5,minmax(0,1fr));}
+.sc-fields.n3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.sc-field{display:flex; flex-direction:column; min-width:0;}
+.sc-lab{display:flex; align-items:center; height:28px; font-size:12.5px; color:var(--muted);}
+.sc-in{position:relative; display:flex; align-items:center; height:44px; background:var(--carbon); border:1px solid var(--line); border-radius:10px; box-sizing:border-box;}
+.sc-in:focus-within{border-color:var(--violet);}
+.stint-plan .sc-in input.stint-calc-input{flex:1; min-width:0; width:auto !important; height:42px; margin:0; background:none; border:0; color:var(--text); font:500 16px 'JetBrains Mono',monospace; padding:0 12px; box-shadow:none;}
+.sc-in:has(input.missing){border-color:var(--red);}
+.sc-in .field-lock{margin-right:8px;}
+.sc-suf{padding-right:12px; font-size:12.5px; color:var(--muted); white-space:nowrap;}
+.sc-seg{display:flex; height:44px; box-sizing:border-box; background:var(--carbon); border:1px solid var(--line); border-radius:10px; padding:3px; gap:3px;}
+.sc-seg button{flex:1; border:0; border-radius:7px; background:none; color:var(--muted); font:500 14px 'Inter',sans-serif; cursor:pointer;}
+.sc-seg button.on{background:#2A2F38; color:var(--text); font-weight:600;}
+.sc-field .tl-measured{margin-top:6px; font-size:12.5px;}
+.sc-field .stint-ref-btn{margin-top:6px; font-family:'Inter',sans-serif; font-size:12.5px; min-height:24px;}
+.sc-res{background:#1F232A; border-left:1px solid #262A32; padding:16px 20px 18px; display:flex; flex-direction:column; gap:6px;}
+.sc-res-k{font-size:12.5px; color:var(--muted);}
+.sc-res-n{display:flex; align-items:baseline; gap:8px; font-family:'Rajdhani',sans-serif;}
+.sc-res-n b{font-weight:700; font-size:44px; line-height:1;}
+.sc-res-n span{font-weight:600; font-size:22px;}
+.sc-res-s{font-size:13px; color:var(--muted);}
+.sc-res .stint-calc-apply-row{display:block; margin-top:auto; padding-top:8px;}
+.sc-res .stint-calc-apply{width:100%; height:40px; margin:0; border-radius:10px; font:600 13px 'Inter',sans-serif; letter-spacing:0; text-transform:none; border-color:rgba(255,176,32,0.5);}
+.sc-res .stint-calc-apply-row .stint-calc-apply{padding:0 36px 0 12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sc-res .stint-calc-apply-row .field-lock{top:calc(50% + 4px);}
+.sc-res .stint-calc-hint.missing{margin:4px 0 0;}
+
+/* Tire popup: the car from above, tap a tire, pick the compound. */
+.tp-pop{position:absolute; z-index:61; width:380px; box-sizing:border-box; display:flex; gap:14px; background:var(--panel-2); border:1px solid #3A404B; border-radius:14px; padding:14px; box-shadow:0 12px 32px rgba(0,0,0,0.45); color:var(--text); font-family:'Inter',sans-serif;}
+.tp-car{position:relative; width:150px; height:315px; flex:none; color:var(--text);}
+.tp-car svg{position:absolute; left:0; top:0; pointer-events:none;}
+.tp-wheel{position:absolute; padding:0; border:0; border-radius:4px; cursor:pointer;}
+.tp-wheel.none{background:transparent; border:1.5px dashed rgba(233,231,225,0.55);}
+.tp-wheel.sel{box-shadow:0 0 0 2px var(--panel-2), 0 0 0 4px var(--violet);}
+.tp-wheel::after{content:''; position:absolute; inset:-8px -10px;}
+.tp-side{flex:1; min-width:0; display:flex; flex-direction:column; gap:10px;}
+.tp-head{display:flex; align-items:center; gap:8px;}
+.tp-cls{flex:1; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:20px; line-height:1;}
+.tp-seg{display:flex; height:40px; box-sizing:border-box; background:var(--carbon); border:1px solid var(--line); border-radius:8px; padding:2px; gap:2px;}
+.tp-seg button{flex:1; border:0; border-radius:6px; background:none; color:var(--muted); font:500 13px 'Inter',sans-serif; cursor:pointer;}
+.tp-seg button.on{background:#2A2F38; color:var(--text); font-weight:600;}
+.tp-selname{font-size:13px; font-weight:600; margin-top:2px;}
+.tp-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;}
+.tp-c{display:flex; align-items:center; gap:8px; height:40px; padding:0 10px; border-radius:8px; background:none; color:var(--text); border:1px solid var(--line); font:500 13px 'Inter',sans-serif; cursor:pointer; min-width:0; white-space:nowrap;}
+.tp-c.none{color:var(--muted);}
+.tp-c.on{border-color:var(--violet);}
+.tp-c i{width:11px; height:11px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1.5px var(--muted);}
+.tp-c i[style]{box-shadow:none;}
+.tp-quali{display:flex; align-items:center; gap:8px; font-size:13px; margin-top:auto; line-height:1.3; min-height:40px;}
+.tp-quali input{width:18px; height:18px; margin:0; accent-color:var(--amber); flex:none;}
+.tp-quali.disabled{color:var(--muted);}
+
 @media (max-width:640px){
-  .stint-plan{padding:12px;}
-  .stint-row{
-    display:flex;
-    flex-direction:column;
-    align-items:stretch;
-    position:relative;
-    gap:0;
-    padding:10px 34px 10px 10px;
-    border:1px solid var(--line);
-    border-radius:8px;
-    background:var(--panel-2);
-    margin-bottom:8px;
-  }
-  .stint-row.active{padding:10px 34px 10px 10px;}
-  .stint-row.zero-laps, .stint-row.ist-added{padding:10px 34px 10px 10px;}
-  .stint-row-group{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:6px;
-    width:100%;
-  }
-  .stint-row-meta{margin-bottom:6px;font-size:13px;}
-  .stint-row-controls{margin-bottom:6px;}
-  .stint-row-status:not(:empty){margin-bottom:6px;}
-  .stint-row-people{flex-direction:column;align-items:stretch;gap:8px;}
-  .stint-time{width:auto;font-size:13px;}
-  .stint-number{width:auto;}
-  .stint-drag-handle{order:-1;}
-  .stint-remove-btn{position:absolute;top:8px;right:6px;font-size:18px;}
-  .stint-driver-select-wrap, .stint-spotter-select-wrap{
-    display:flex;
-    flex-direction:column;
-    align-items:stretch;
-    gap:4px;
-    width:100%;
-  }
-  .stint-driver-select-wrap::before, .stint-spotter-select-wrap::before{
-    font-family:'JetBrains Mono',monospace;
-    font-size:10px;
-    letter-spacing:0.4px;
-    text-transform:uppercase;
-    color:var(--muted);
-  }
-  .stint-driver-select-wrap::before{content:'Fahrer';}
-  .stint-spotter-select-wrap::before{content:'Spotter';}
-  .stint-driver-text{width:100%;}
-  .stint-calc-row{flex-direction:column;}
-  .stint-calc-field{width:100%;}
-  .stint-calc-input{width:100% !important;}
-  .stint-calc-field .stint-calc-inline.lock-in-field{width:100%;}
-  .stint-plan-header{gap:8px;}
+  .stint-plan{padding:10px 0 0; border:0; background:none;}
+  .se-head, .se-pc{display:none !important;}
+  .se-list{gap:6px;}
+  .stint-plan .stint-row{border:1px solid var(--line); border-radius:12px; background:var(--panel); overflow:hidden;}
+  .stint-plan .stint-row.active{background:rgba(34,197,94,0.10); border-color:rgba(34,197,94,0.45);}
+  .stint-plan .stint-row.refuel-last{background:var(--panel); border-color:rgba(255,176,32,0.45);}
+  .se-ph{display:block;}
+  .se-ph-top{display:grid; grid-template-columns:22px minmax(0,1fr) auto auto; gap:10px; align-items:center; padding:8px;}
+  .se-ph-num{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--muted); text-align:right;}
+  .se-ph-who{display:flex; gap:10px; min-width:0; min-height:44px; align-items:stretch; background:none; border:0; padding:0; color:inherit; text-align:left; font:inherit; cursor:pointer;}
+  .se-ph-bar{width:3px; border-radius:2px; flex:none; background:var(--line);}
+  .se-ph-txt{display:flex; flex-direction:column; justify-content:center; min-width:0;}
+  .se-ph-d{font-weight:600; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .se-ph-d.open{color:var(--muted); font-weight:400; font-style:italic;}
+  .se-ph-s{font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .se-ph-s .open{font-style:italic;}
+  .se-ph-r{display:flex; flex-direction:column; align-items:flex-end; gap:3px; text-align:right;}
+  .se-ph-from{font-family:'JetBrains Mono',monospace; font-size:13px;}
+  .se-ph-laps{display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); white-space:nowrap;}
+  .se-ph-dots{display:inline-grid; grid-template-columns:repeat(2,5px); gap:1.5px;}
+  .se-ph-dots i{width:5px; height:5px; border-radius:50%; display:block;}
+  .se-ph-top .iss-btn{min-width:56px; height:44px; padding:0 12px; border-radius:10px; justify-content:center; font-size:12px;}
+  .se-ph-body{display:none; flex-direction:column; gap:14px; padding:14px; border-top:1px solid var(--line);}
+  .se-ph.open .se-ph-body{display:flex;}
+  .se-ph-time{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--muted);}
+  .se-ph-sec{display:flex; flex-direction:column; gap:6px; min-width:0;}
+  .se-ph-k{font-size:13px; color:var(--muted);}
+  .se-chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .se-chip{height:40px; padding:0 14px; border-radius:20px; background:none; border:1px solid var(--line); color:var(--text); font:600 14px 'Inter',sans-serif; cursor:pointer;}
+  .se-chip.on{background:rgba(167,139,250,0.14); border-color:var(--violet);}
+  .se-chip.none{color:var(--muted) !important; font-weight:500;}
+  .se-ph-two{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;}
+  .se-step{display:flex; align-items:center; height:44px; border:1px solid var(--line); border-radius:10px; background:var(--carbon); overflow:hidden;}
+  .se-step button{width:44px; height:100%; background:none; border:0; color:var(--muted); font-size:20px; cursor:pointer;}
+  .se-step button:disabled{opacity:0.4; cursor:not-allowed;}
+  .se-step-v{flex:1; text-align:center; font-family:'JetBrains Mono',monospace; font-size:16px;}
+  .se-ph-sec .se-tire{height:44px; border-radius:10px; font-size:14px;}
+  .se-ph-del{height:44px; border-radius:10px; background:none; border:1px solid rgba(232,92,74,0.5); color:var(--red); font:500 14px 'Inter',sans-serif; cursor:pointer;}
+  .stint-plan .stint-add-btn{width:100%; height:48px; border-radius:12px;}
+  /* Calculator: one summary line, the tile opens below it. */
+  .sc-sum{display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:12px; color:var(--text); text-align:left; font-family:'Inter',sans-serif; cursor:pointer;}
+  .stint-calc.open .sc-sum{border-radius:12px 12px 0 0;}
+  .sc-sum-l{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;}
+  .sc-sum-t{font-weight:600; font-size:15px;}
+  .sc-sum-m{font-size:13px; color:var(--muted);}
+  .sc-sum-lap{display:flex; gap:8px; flex-wrap:wrap; font-family:'JetBrains Mono',monospace; font-size:13px;}
+  .sc-meas{color:var(--text);}
+  .sc-plan{color:var(--amber);}
+  .sc-sum-r{display:flex; flex-direction:column; align-items:flex-end; text-align:right; flex:none; max-width:45%;}
+  .sc-sum-n{font-family:'Rajdhani',sans-serif; font-weight:700; font-size:24px; line-height:1;}
+  .sc-sum-s{font-size:12px; color:var(--muted);}
+  .sc-sum-chev{color:var(--muted); font-size:14px;}
+  .sc-tile{display:none; grid-template-columns:minmax(0,1fr); border-radius:0 0 12px 12px; border-top:0;}
+  .stint-calc.open .sc-tile{display:grid;}
+  .sc-main{padding:14px;}
+  .sc-fields, .sc-fields.n5, .sc-fields.n3{grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;}
+  .sc-res{border-left:0; border-top:1px solid #262A32; padding:14px;}
+  .sc-res-n b{font-size:36px;}
+  .sc-res .stint-calc-apply{height:44px;}
+  .tp-pop{width:calc(100vw - 16px); padding:12px; gap:10px;}
+  .tp-c{padding:0 8px; font-size:12.5px;}
 }
 
 /* ---- Account area (header, top-right) ---- */
@@ -6246,48 +6380,14 @@ function renderTireBudgetLine(team, budget, canEdit){
 // not make every re-render try (and reload) again.
 const teAutofilledTeams = new Set();
 
+// Phone: the calculator folds into one summary line (open teams kept here).
+const scOpenTeams = new Set();
 function renderStintCalculator(team, ev, stints){
   const box = document.createElement('div');
   box.className = 'stint-calc';
   const planLocked = isPlanLocked(team);
   const startMs = new Date(team.slot_time).getTime() + preRaceMinutes(ev) * 60000;
   const started = Date.now() >= startMs;
-
-  const title = document.createElement('div');
-  if(planLocked){
-    title.className = 'stint-locked-heading';
-    title.textContent = '🔒 Plan gesperrt bis Rennstart';
-    box.appendChild(title);
-    const sub = document.createElement('p');
-    sub.className = 'stint-locked-sub';
-    sub.textContent = `Ab Rennstart (${formatClock(startMs)} Uhr) kann wieder jeder im Team bearbeiten. Kommentare gehen jederzeit.`;
-    box.appendChild(sub);
-  }else{
-    title.className = 'stint-plan-title';
-    title.textContent = 'Stint-Rechner';
-    box.appendChild(title);
-  }
-
-  // Team creator only, and only before the start - once the race is on,
-  // the lock is over anyway.
-  if(currentProfile && currentProfile.id === team.created_by && !started){
-    const lockBtn = document.createElement('button');
-    lockBtn.type = 'button';
-    lockBtn.className = 'te-team-btn stint-lock-toggle';
-    lockBtn.textContent = planLocked ? '🔓 Plan entsperren' : '🔒 Plan bis Rennstart sperren';
-    lockBtn.title = 'Bis zum Rennstart kann niemand den Plan ändern - ab Rennstart ist er automatisch wieder für alle offen';
-    lockBtn.addEventListener('click', async () => {
-      const wantLock = !planLocked;
-      const msg = wantLock
-        ? 'Stintplan bis zum Rennstart sperren? Bis dahin kann niemand im Team etwas daran ändern (Kommentare gehen weiter). Ab Rennstart ist er automatisch wieder für alle offen.'
-        : 'Stintplan wieder entsperren?';
-      if(!(await pitwallConfirm(msg))) return;
-      const { error } = await pitwallClient.from('team_event_teams').update({ stints_locked: wantLock }).eq('id', team.id);
-      if(error) console.error('Toggle stints lock failed:', error.message);
-      loadTeamEvents();
-    });
-    box.appendChild(lockBtn);
-  }
 
   // One-time auto-fill while the team hasn't entered anything yet - never
   // overwrites existing values. Lap time: the 103% time for this class on
@@ -6316,27 +6416,106 @@ function renderStintCalculator(team, ev, stints){
     }
   }
 
-  // ACC has no Virtual Energy - every class there runs on plain fuel, so
-  // there's no real choice to offer.
+  // ACC has no Virtual Energy - every class there runs on plain fuel.
   const isAcc = ev.game === 'acc';
   const resourceType = isAcc ? 'Fuel' : (team.resource_type === 'Fuel' ? 'Fuel' : 'VE');
+  const unit = resourceType === 'Fuel' ? 'l' : '%';
+  const lapTime = team.est_lap_time_seconds;
+  const raceDuration = ev.duration_minutes;
+  const maxLapsPerStint = computeMaxLapsPerStint(team, lapTime);
+  const canPlan = lapTime > 0 && maxLapsPerStint > 0 && raceDuration > 0;
+  const plan = canPlan ? computeStintPlan({ raceDurationMinutes: raceDuration, lapTimeSeconds: lapTime, maxLapsPerStint }) : null;
+  const liveRow = teamLiveRow(team);
+  const measuredLap = liveRow && Number(liveRow.avg_lap_seconds) > 0 ? Number(liveRow.avg_lap_seconds) : null;
 
-  // Locked: the whole basis of the plan is frozen, not just the apply
-  // button - nothing to fill in until the race starts.
+  // Where the race stands: driven, running, still to come - and the first
+  // stint not started yet, from which a re-plan can start.
+  const timeline = stintTimeline(stints, raceDuration || 0);
+  const now = Date.now();
+  let doneCount = 0, runCount = 0, firstOpen = -1;
+  stints.forEach((s, i) => {
+    const a = startMs + timeline[i].from * 60000, b = startMs + timeline[i].to * 60000;
+    if(b <= now) doneCount++;
+    else if(a <= now) runCount++;
+    else if(firstOpen < 0) firstOpen = i;
+  });
+  const shownStints = started ? stints.filter(s => s.laps !== 0).length : (plan ? plan.numStints : stints.length);
+  const statusText = started && stints.length
+    ? [doneCount ? `${doneCount} gefahren` : '', runCount ? `${runCount} läuft` : '', stints.length - doneCount - runCount ? `${stints.length - doneCount - runCount} noch offen` : ''].filter(Boolean).join(', ')
+    : plan ? `${plan.totalLaps} Runden gesamt` : '';
+
+  // Phone summary - tap to open the calculator.
+  const open = scOpenTeams.has(team.id);
+  const sum = issEl('button', 'sc-sum');
+  sum.type = 'button';
+  sum.setAttribute('aria-expanded', open ? 'true' : 'false');
+  const sumL = issEl('span', 'sc-sum-l');
+  sumL.appendChild(issEl('span', 'sc-sum-t', planLocked ? '🔒 Stint-Rechner' : 'Stint-Rechner'));
+  sumL.appendChild(issEl('span', 'sc-sum-m', `${resourceType === 'Fuel' ? 'Sprit' : 'VE'}${team.consumption_per_lap ? ` · ${formatDecimalDe(team.consumption_per_lap, 2)} ${unit} pro Runde` : ''}`));
+  const lapLine = issEl('span', 'sc-sum-lap');
+  if(measuredLap) lapLine.appendChild(issEl('span', 'sc-meas', `Ø ${formatSecondsToLapTime(measuredLap)}`));
+  if(lapTime > 0) lapLine.appendChild(issEl('span', measuredLap ? 'sc-plan' : '', `${measuredLap ? 'Plan ' : ''}${formatSecondsToLapTime(lapTime)}`));
+  sumL.appendChild(lapLine);
+  const sumR = issEl('span', 'sc-sum-r');
+  if(shownStints) sumR.appendChild(issEl('span', 'sc-sum-n', `${shownStints} Stints`));
+  const sumStatus = started && stints.length
+    ? [doneCount ? `${doneCount} gefahren` : '', runCount ? `${runCount} läuft` : ''].filter(Boolean).join(', ')
+    : statusText;
+  if(sumStatus) sumR.appendChild(issEl('span', 'sc-sum-s', sumStatus));
+  sum.append(sumL, sumR, issEl('span', 'sc-sum-chev', open ? '⌃' : '⌄'));
+  sum.addEventListener('click', () => {
+    if(scOpenTeams.has(team.id)) scOpenTeams.delete(team.id); else scOpenTeams.add(team.id);
+    box.classList.toggle('open', scOpenTeams.has(team.id));
+    sum.setAttribute('aria-expanded', scOpenTeams.has(team.id) ? 'true' : 'false');
+    sum.querySelector('.sc-sum-chev').textContent = scOpenTeams.has(team.id) ? '⌃' : '⌄';
+  });
+  box.classList.toggle('open', open);
+  box.appendChild(sum);
+
+  const tile = issEl('div', 'sc-tile');
+  box.appendChild(tile);
+  const main = issEl('div', 'sc-main');
+  tile.appendChild(main);
+  const head = issEl('div', 'sc-head');
+  head.appendChild(issEl('h3', 'sc-title', planLocked ? '🔒 Plan gesperrt bis Rennstart' : 'Stint-Rechner'));
+  main.appendChild(head);
+  // Team creator only, and only before the start.
+  if(currentProfile && currentProfile.id === team.created_by && !started){
+    const lockBtn = issEl('button', 'te-team-btn stint-lock-toggle', planLocked ? '🔓 Plan entsperren' : '🔒 Bis Rennstart sperren');
+    lockBtn.type = 'button';
+    lockBtn.addEventListener('click', async () => {
+      const wantLock = !planLocked;
+      const msg = wantLock
+        ? 'Stintplan bis zum Rennstart sperren? Bis dahin kann niemand im Team etwas daran ändern (Kommentare gehen weiter). Ab Rennstart ist er automatisch wieder für alle offen.'
+        : 'Stintplan wieder entsperren?';
+      if(!(await pitwallConfirm(msg))) return;
+      const { error } = await pitwallClient.from('team_event_teams').update({ stints_locked: wantLock }).eq('id', team.id);
+      if(error) console.error('Toggle stints lock failed:', error.message);
+      loadTeamEvents();
+    });
+    head.appendChild(lockBtn);
+  }
+  if(planLocked){
+    main.appendChild(issEl('p', 'stint-locked-sub', `Ab Rennstart (${formatClock(startMs)} Uhr) kann wieder jeder im Team bearbeiten.`));
+  }
+
+  // Locked: the whole basis of the plan is frozen - nothing to fill in.
   if(!planLocked){
-    const row = document.createElement('div');
-    row.className = 'stint-calc-row';
-
-    function field(labelText, inputEl){
-      const wrap = document.createElement('div');
-      wrap.className = 'stint-calc-field';
-      const label = document.createElement('label');
-      label.textContent = labelText;
-      wrap.appendChild(label);
-      wrap.appendChild(inputEl);
-      return wrap;
-    }
-    function numberField(placeholder, value, step){
+    const fields = issEl('div', 'sc-fields');
+    main.appendChild(fields);
+    const field = (labelText, control, suffix) => {
+      const f = issEl('div', 'sc-field');
+      const lab = issEl('label', 'sc-lab', labelText);
+      f.appendChild(lab);
+      const boxEl = issEl('div', 'sc-in');
+      boxEl.appendChild(control);
+      if(suffix) boxEl.appendChild(issEl('span', 'sc-suf', suffix));
+      f.appendChild(boxEl);
+      if(control.id) lab.htmlFor = control.id;
+      fields.appendChild(f);
+      return f;
+    };
+    const numberInput = (placeholder, value, step, label) => {
       const input = document.createElement('input');
       input.type = 'number';
       input.step = step;
@@ -6344,178 +6523,187 @@ function renderStintCalculator(team, ev, stints){
       input.placeholder = placeholder;
       input.value = value || '';
       input.className = 'stint-calc-input';
+      input.setAttribute('aria-label', label);
       return input;
-    }
-    const lapTimeInput = document.createElement('input');
-    lapTimeInput.type = 'text';
-    lapTimeInput.placeholder = '01:46:500';
-    lapTimeInput.value = formatSecondsToLapTime(team.est_lap_time_seconds);
-    lapTimeInput.className = 'stint-calc-input';
-    lapTimeInput.disabled = !!team.lap_time_locked;
-    lapTimeInput.addEventListener('input', () => maskLapTimeInput(lapTimeInput));
-
-    // Lap time: the field, its padlock, and - when the team's value differs
-    // from it - a one-tap way back to the 103% reference time.
-    const lapField = document.createElement('div');
-    lapField.className = 'stint-calc-field';
-    const lapLabel = document.createElement('label');
-    lapLabel.textContent = 'Rundenzeit (mm:ss:mmm)';
-    lapField.appendChild(lapLabel);
-    const lapInline = document.createElement('div');
-    lapInline.className = 'stint-calc-inline lock-in-field';
-    lapInline.appendChild(lapTimeInput);
-    lapInline.appendChild(renderFieldLock(!!team.lap_time_locked, 'Rundenzeit',
-      () => updateTeamCalcInputs(team.id, { lap_time_locked: !team.lap_time_locked })));
-    lapField.appendChild(lapInline);
-    // Measured in the race (Spotter app): average lap and consumption.
-    const liveRow = teamLiveRow(team);
-    const measuredLap = liveRow && Number(liveRow.avg_lap_seconds) > 0 ? Number(liveRow.avg_lap_seconds) : null;
-    if(measuredLap){
-      const m = document.createElement('div');
-      m.className = 'tl-measured';
-      m.append('gemessen Ø ', Object.assign(document.createElement('b'), { textContent: formatSecondsToLapTime(measuredLap) }));
-      lapField.appendChild(m);
-      if(!team.lap_time_locked && Math.abs((team.est_lap_time_seconds || 0) - measuredLap) > 0.05){
-        const useBtn = document.createElement('button');
-        useBtn.type = 'button';
-        useBtn.className = 'stint-ref-btn';
-        useBtn.textContent = `Gemessen übernehmen: ${formatSecondsToLapTime(measuredLap)}`;
-        useBtn.addEventListener('click', () => updateTeamCalcInputs(team.id, { est_lap_time_seconds: measuredLap }));
-        lapField.appendChild(useBtn);
-      }
-    }
-    if(ref103 && !measuredLap && !team.lap_time_locked && Math.abs((team.est_lap_time_seconds || 0) - ref103) > 0.0005){
-      const refBtn = document.createElement('button');
-      refBtn.type = 'button';
-      refBtn.className = 'stint-ref-btn';
-      refBtn.textContent = `103%-Zeit übernehmen: ${formatSecondsToLapTime(ref103)}`;
-      refBtn.addEventListener('click', () => updateTeamCalcInputs(team.id, { est_lap_time_seconds: ref103 }));
-      lapField.appendChild(refBtn);
-    }
-
-    // Only Hypercar (LMU) runs on Virtual Energy - every ACC class and
-    // every other LMU class uses plain fuel (tank + liters/lap) instead.
-    // ACC never gets the choice at all since it has no VE concept.
-    // Switching this re-saves immediately, which reloads and re-renders
-    // with the matching field set below.
-    let resourceSel = null;
-    if(isAcc){
-      resourceSel = { value: 'Fuel' }; // stand-in so the code below can treat it uniformly
-    }else{
-      resourceSel = document.createElement('select');
-      resourceSel.className = 'stint-calc-input';
-      [['VE', 'VE (%)'], ['Fuel', 'Sprit (Liter)']].forEach(([value, label]) => {
-        const opt = document.createElement('option');
-        opt.value = value;
-        opt.textContent = label;
-        if(value === resourceType) opt.selected = true;
-        resourceSel.appendChild(opt);
-      });
-    }
-
-    const tankInput = numberField('z.B. 75', team.tank_liters, '0.1');
-    const consumptionInput = numberField(resourceType === 'Fuel' ? 'z.B. 3.00' : 'z.B. 4.00', team.consumption_per_lap, '0.01');
-    // Empty fields the calculation still needs get a red outline.
-    if(!(team.est_lap_time_seconds > 0)) lapTimeInput.classList.add('missing');
-    if(resourceType === 'Fuel' && !(team.tank_liters > 0)) tankInput.classList.add('missing');
-    if(!(team.consumption_per_lap > 0)) consumptionInput.classList.add('missing');
-    const maxStintInput = numberField('optional', team.max_stint_minutes, '1');
-
-    row.appendChild(lapField);
-    if(!isAcc) row.appendChild(field('Energieart', resourceSel));
-    if(resourceType === 'Fuel') row.appendChild(field('Tank (Liter)', tankInput));
-    const consumptionField = field(resourceType === 'Fuel' ? 'Verbrauch (Liter/Runde)' : 'VE-Verbrauch (%/Runde)', consumptionInput);
-    // Latest stint the app measured.
-    const measuredStint = (team.team_stints || []).slice().sort((a, b) => b.position - a.position)
-      .find(st => st.laps_by_app && Number(st.consumption_per_lap) > 0);
-    const measuredUse = measuredStint ? Number(measuredStint.consumption_per_lap) : null;
-    if(measuredUse && Math.abs((team.consumption_per_lap || 0) - measuredUse) > 0.005){
-      const useBtn = document.createElement('button');
-      useBtn.type = 'button';
-      useBtn.className = 'stint-ref-btn';
-      useBtn.textContent = `Gemessen übernehmen: ${formatDecimalDe(measuredUse, 2)}${resourceType === 'Fuel' ? ' l' : ' %'}`;
-      useBtn.addEventListener('click', () => updateTeamCalcInputs(team.id, { consumption_per_lap: measuredUse }));
-      consumptionField.appendChild(useBtn);
-    }
-    row.appendChild(consumptionField);
-    row.appendChild(field('Max. Stint-Zeit (min)', maxStintInput));
-    box.appendChild(row);
-
+    };
+    let resourceValue = resourceType;
     const saveInputs = () => {
       const patch = {
-        resource_type: resourceSel.value,
+        resource_type: resourceValue,
         consumption_per_lap: parseFloat(consumptionInput.value) || null,
         max_stint_minutes: parseInt(maxStintInput.value, 10) || null,
       };
       // A locked lap time is left exactly as it is.
       if(!team.lap_time_locked) patch.est_lap_time_seconds = parseLapTimeToSeconds(lapTimeInput.value);
-      if(resourceSel.value === 'Fuel') patch.tank_liters = parseFloat(tankInput.value) || null;
+      if(resourceValue === 'Fuel') patch.tank_liters = parseFloat(tankInput.value) || null;
       updateTeamCalcInputs(team.id, patch);
     };
+
+    // Energieart: VE or fuel (ACC: fuel only, no choice).
+    if(!isAcc){
+      const seg = issEl('div', 'sc-seg');
+      seg.setAttribute('role', 'group');
+      seg.setAttribute('aria-label', 'Energieart');
+      [['VE', 'VE'], ['Fuel', 'Sprit']].forEach(([v, label]) => {
+        const b = issEl('button', v === resourceType ? 'on' : '', label);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', v === resourceType ? 'true' : 'false');
+        b.addEventListener('click', () => { if(v !== resourceValue){ resourceValue = v; saveInputs(); } });
+        seg.appendChild(b);
+      });
+      const f = issEl('div', 'sc-field');
+      f.append(issEl('span', 'sc-lab', 'Energieart'), seg);
+      fields.appendChild(f);
+    }
+
+    // Lap time with its padlock; below: measured or the 103% reference.
+    const lapTimeInput = document.createElement('input');
+    lapTimeInput.type = 'text';
+    lapTimeInput.placeholder = '01:46:500';
+    lapTimeInput.value = formatSecondsToLapTime(team.est_lap_time_seconds);
+    lapTimeInput.className = 'stint-calc-input';
+    lapTimeInput.id = `sc-lap-${team.id}`;
+    lapTimeInput.disabled = !!team.lap_time_locked;
+    lapTimeInput.addEventListener('input', () => maskLapTimeInput(lapTimeInput));
+    const lapField = field('Rundenzeit', lapTimeInput);
+    lapField.querySelector('.sc-in').appendChild(renderFieldLock(!!team.lap_time_locked, 'Rundenzeit',
+      () => updateTeamCalcInputs(team.id, { lap_time_locked: !team.lap_time_locked })));
+    if(measuredLap){
+      const m = issEl('div', 'tl-measured');
+      m.append('gemessen Ø ', issEl('b', null, formatSecondsToLapTime(measuredLap)));
+      lapField.appendChild(m);
+      if(!team.lap_time_locked && Math.abs((team.est_lap_time_seconds || 0) - measuredLap) > 0.05){
+        const useBtn = issEl('button', 'stint-ref-btn', `Gemessen übernehmen: ${formatSecondsToLapTime(measuredLap)}`);
+        useBtn.type = 'button';
+        useBtn.addEventListener('click', () => updateTeamCalcInputs(team.id, { est_lap_time_seconds: measuredLap }));
+        lapField.appendChild(useBtn);
+      }
+    }
+    if(ref103 && !measuredLap && !team.lap_time_locked && Math.abs((team.est_lap_time_seconds || 0) - ref103) > 0.0005){
+      const refBtn = issEl('button', 'stint-ref-btn', `103%-Zeit übernehmen: ${formatSecondsToLapTime(ref103)}`);
+      refBtn.type = 'button';
+      refBtn.addEventListener('click', () => updateTeamCalcInputs(team.id, { est_lap_time_seconds: ref103 }));
+      lapField.appendChild(refBtn);
+    }
+
+    const tankInput = numberInput('z.B. 75', team.tank_liters, '0.1', 'Tank in Liter');
+    if(resourceType === 'Fuel') field('Tank', tankInput, 'l');
+    const consumptionInput = numberInput(resourceType === 'Fuel' ? 'z.B. 3.00' : 'z.B. 4.00', team.consumption_per_lap, '0.01', 'Verbrauch pro Runde');
+    const consumptionField = field('Verbrauch', consumptionInput, `${unit} pro Runde`);
+    // Latest stint the app measured.
+    const measuredStint = (team.team_stints || []).slice().sort((a, b) => b.position - a.position)
+      .find(st => st.laps_by_app && Number(st.consumption_per_lap) > 0);
+    const measuredUse = measuredStint ? Number(measuredStint.consumption_per_lap) : null;
+    if(measuredUse && Math.abs((team.consumption_per_lap || 0) - measuredUse) > 0.005){
+      const useBtn = issEl('button', 'stint-ref-btn', `Gemessen übernehmen: ${formatDecimalDe(measuredUse, 2)} ${unit}`);
+      useBtn.type = 'button';
+      useBtn.addEventListener('click', () => updateTeamCalcInputs(team.id, { consumption_per_lap: measuredUse }));
+      consumptionField.appendChild(useBtn);
+    }
+    const maxStintInput = numberInput('–', team.max_stint_minutes, '1', 'Längster Stint in Minuten');
+    field('Längster Stint', maxStintInput, 'min');
+    fields.classList.add(`n${fields.children.length}`);
+    // Empty fields the calculation still needs get a red outline.
+    if(!(team.est_lap_time_seconds > 0)) lapTimeInput.classList.add('missing');
+    if(resourceType === 'Fuel' && !(team.tank_liters > 0)) tankInput.classList.add('missing');
+    if(!(team.consumption_per_lap > 0)) consumptionInput.classList.add('missing');
     [lapTimeInput, tankInput, consumptionInput, maxStintInput].forEach(el => el.addEventListener('change', saveInputs));
-    if(!isAcc) resourceSel.addEventListener('change', saveInputs);
   }
 
-  const lapTime = team.est_lap_time_seconds;
-  const raceDuration = ev.duration_minutes;
-  const maxLapsPerStint = computeMaxLapsPerStint(team, lapTime);
-
-  if(lapTime > 0 && maxLapsPerStint > 0 && raceDuration > 0){
-    // No separate preview table here on purpose - fill in the numbers,
-    // click the button, the real (editable, drag-reorderable) stint list
-    // below appears. One place to look at, not two.
-    const plan = computeStintPlan({ raceDurationMinutes: raceDuration, lapTimeSeconds: lapTime, maxLapsPerStint });
-    const result = document.createElement('div');
-    result.className = 'stint-calc-result';
-    result.textContent = `→ ${plan.numStints} Stint${plan.numStints === 1 ? '' : 's'} · ${plan.totalLaps} Runden gesamt`;
-    box.appendChild(result);
-
-    if(!planLocked){
-      // Anyone in the team may (re)calculate; the padlock (also anyone's to
-      // open) keeps it from being pressed by accident mid-race.
-      const applyRow = document.createElement('div');
-      applyRow.className = 'stint-calc-apply-row';
-      const applyBtn = document.createElement('button');
-      applyBtn.type = 'button';
-      applyBtn.className = 'stint-calc-apply';
-      applyBtn.disabled = !!team.recalc_locked;
-      applyBtn.textContent = stints.length ? 'Stints neu berechnen (ersetzt aktuelle Stints)' : 'Stints berechnen';
-      applyBtn.addEventListener('click', async () => {
-        if(stints.length && !(await pitwallConfirm('Aktuellen Stintplan wirklich durch die Berechnung ersetzen? Fahrer-/Spotter-Zuordnungen, Reifen und Kommentare gehen dabei verloren.', { danger: true }))) return;
-        applyCalculatedStints(team.id, stints, plan, team.team_event_members || []);
-      });
-      applyRow.appendChild(applyBtn);
+  // Right: the result, and the button that (re)plans.
+  const res = issEl('div', 'sc-res');
+  tile.appendChild(res);
+  if(raceDuration) res.appendChild(issEl('span', 'sc-res-k', `Ergebnis für ${raceDuration % 60 ? formatDuration(raceDuration) : `${raceDuration / 60} h`} Rennen`));
+  if(shownStints){
+    const n = issEl('div', 'sc-res-n');
+    n.append(issEl('b', null, String(shownStints)), issEl('span', null, shownStints === 1 ? 'Stint' : 'Stints'));
+    res.appendChild(n);
+  }
+  if(statusText) res.appendChild(issEl('span', 'sc-res-s', statusText));
+  if(!planLocked){
+    const applyRow = issEl('div', 'stint-calc-apply-row');
+    const applyBtn = issEl('button', 'stint-calc-apply');
+    applyBtn.type = 'button';
+    applyRow.appendChild(applyBtn);
+    res.appendChild(applyRow);
+    // Once the race is on: re-plan from the first stint not started yet,
+    // the ones driven (and running) stay as they are.
+    const fromIdx = started && stints.length ? firstOpen : -1;
+    applyBtn.textContent = fromIdx >= 0 ? `Ab Stint ${fromIdx + 1} neu berechnen`
+      : stints.length ? 'Neu berechnen' : 'Stints berechnen';
+    applyBtn.disabled = !canPlan || !!team.recalc_locked || (started && stints.length > 0 && fromIdx < 0);
+    applyBtn.addEventListener('click', async () => {
+      if(fromIdx >= 0){
+        if(!(await pitwallConfirm(`Ab Stint ${fromIdx + 1} neu berechnen? Fahrer, Spotter und Reifen bleiben.`, { confirmText: 'Neu berechnen' }))) return;
+        recalcFromStint(team, ev, fromIdx);
+        return;
+      }
+      if(stints.length && !(await pitwallConfirm('Aktuellen Stintplan wirklich durch die Berechnung ersetzen? Fahrer-/Spotter-Zuordnungen, Reifen und Kommentare gehen dabei verloren.', { danger: true }))) return;
+      applyCalculatedStints(team.id, stints, plan, team.team_event_members || []);
+    });
+    if(canPlan){
       applyRow.appendChild(renderFieldLock(!!team.recalc_locked, 'Stints berechnen',
         () => updateTeamCalcInputs(team.id, { recalc_locked: !team.recalc_locked })));
-      box.appendChild(applyRow);
+    }else{
+      const missing = [];
+      if(!(lapTime > 0)) missing.push('Rundenzeit');
+      if(resourceType === 'Fuel' && !(team.tank_liters > 0)) missing.push('Tank');
+      if(!(team.consumption_per_lap > 0)) missing.push('Verbrauch');
+      if(!(raceDuration > 0)) missing.push('Renndauer des Events');
+      res.appendChild(issEl('div', 'stint-calc-hint missing', missing.length
+        ? `Es fehlt: ${missing.join(', ')}`
+        : 'Mit diesen Werten passt keine Runde in einen Stint.'));
     }
-  }else if(!planLocked){
-    // The button stays visible (just greyed out) and says what's missing,
-    // instead of silently disappearing.
-    const missing = [];
-    if(!(lapTime > 0)) missing.push('Rundenzeit');
-    if(resourceType === 'Fuel'){
-      if(!(team.tank_liters > 0)) missing.push('Tank (Liter)');
-      if(!(team.consumption_per_lap > 0)) missing.push('Verbrauch (Liter/Runde)');
-    }else if(!(team.consumption_per_lap > 0)){
-      missing.push('VE-Verbrauch (%/Runde)');
-    }
-    if(!(raceDuration > 0)) missing.push('Renndauer des Events');
-    const applyBtn = document.createElement('button');
-    applyBtn.type = 'button';
-    applyBtn.className = 'stint-calc-apply';
-    applyBtn.disabled = true;
-    applyBtn.textContent = stints.length ? 'Stints neu berechnen (ersetzt aktuelle Stints)' : 'Stints berechnen';
-    box.appendChild(applyBtn);
-    const hint = document.createElement('div');
-    hint.className = 'stint-calc-hint missing';
-    hint.textContent = missing.length
-      ? `Zum Berechnen fehlt noch: ${missing.join(', ')}`
-      : 'Mit diesen Werten passt keine einzige Runde in einen Stint - Verbrauch/Tank prüfen.';
-    box.appendChild(hint);
   }
-
   return box;
+}
+
+// Re-plans the race from one stint on: the time left from its start is
+// split into stints again (full ones first, same rule as the calculator).
+// Driver, spotter and tires on the stints that stay are kept; stints no
+// longer needed drop to 0 laps ("entfällt"). Logged as a plan change, so
+// the circle arrow can take it back.
+async function recalcFromStint(team, ev, idx){
+  const lapTime = team.est_lap_time_seconds;
+  const raceMinutes = ev.duration_minutes || 0;
+  const maxLaps = computeMaxLapsPerStint(team, lapTime);
+  const { data: fresh, error } = await pitwallClient.from('team_stints').select('*').eq('team_id', team.id).order('position');
+  if(error || !fresh || !fresh[idx]){ if(error) console.error('Load stints failed:', error.message); loadTeamEvents(); return; }
+  const tl = stintTimeline(fresh, raceMinutes);
+  const remaining = raceMinutes - tl[idx].from;
+  if(!(remaining > 0) || !(lapTime > 0) || !maxLaps){ loadTeamEvents(); return; }
+  const lapsPlan = computeStintPlan({ raceDurationMinutes: remaining, lapTimeSeconds: lapTime, maxLapsPerStint: maxLaps }).stints.map(x => x.laps);
+  const minutes = lapsPlan.map(l => Math.max(1, Math.round((l * lapTime) / 60)));
+  const before = minutes.slice(0, -1).reduce((a, b) => a + b, 0);
+  minutes[minutes.length - 1] = Math.max(1, remaining - before);
+  const following = fresh.slice(idx);
+  const live = isEventLiveForTeam(team, ev);
+  const { error: logError } = await pitwallClient.from('team_plan_changes').insert({
+    team_id: team.id,
+    created_by: currentProfile.id,
+    reason: `Ab Stint ${idx + 1} neu berechnet`,
+    from_position: following[0].position,
+    stints_before: following,
+  });
+  if(logError) console.error('Log plan change failed:', logError.message);
+  let nextPosition = Math.max(...fresh.map(s => s.position)) + 1;
+  for(let k = 0; k < Math.max(lapsPlan.length, following.length); k++){
+    if(k < lapsPlan.length && k < following.length){
+      const s = following[k];
+      if(s.laps === lapsPlan[k] && s.duration_minutes === minutes[k]) continue;
+      const { error: e } = await pitwallClient.from('team_stints').update({ laps: lapsPlan[k], duration_minutes: minutes[k], ...(live ? { edited: true, laps_increased: lapsPlan[k] > (s.laps ?? 0) } : {}) }).eq('id', s.id);
+      if(e) console.error('Update stint failed:', e.message);
+    }else if(k < lapsPlan.length){
+      const { error: e } = await pitwallClient.from('team_stints').insert({ team_id: team.id, position: nextPosition++, laps: lapsPlan[k], duration_minutes: minutes[k], laps_increased: live });
+      if(e) console.error('Add stint failed:', e.message);
+    }else{
+      const s = following[k];
+      if(s.laps === 0 && s.duration_minutes === 0) continue;
+      const { error: e } = await pitwallClient.from('team_stints').update({ laps: 0, duration_minutes: 0 }).eq('id', s.id);
+      if(e) console.error('Update stint failed:', e.message);
+    }
+  }
+  loadTeamEvents();
 }
 
 async function updateTeamCalcInputs(teamId, patch){
@@ -6585,147 +6773,226 @@ const TIRE_COMPOUNDS_BY_CLASS = {
 };
 const TIRE_CORNERS = [['tire_fl', 'VL'], ['tire_fr', 'VR'], ['tire_rl', 'HL'], ['tire_rr', 'HR']];
 
+// Tires of a stint: one button with the four dots and what changes; it
+// opens the popup with the car from above (class of the event).
 function renderTireControl(stint, team, canEdit, live, budget){
-  const compounds = TIRE_COMPOUNDS_BY_CLASS[detectClassPreset(team)] || TIRE_COMPOUNDS_BY_CLASS.Hypercar;
-  const fromQuali = !!stint.tires_from_quali && countedTires(stint) > 0;
-
-  const wrap = document.createElement('span');
-  wrap.className = 'stint-tire-wrap';
-
-  if(fromQuali){
-    const q = document.createElement('span');
-    q.className = 'stint-tire-q';
-    q.textContent = 'Q';
-    q.title = 'Gebrauchte Reifen aus der Quali';
-    wrap.appendChild(q);
-  }
-
-  const icon = document.createElement('span');
-  icon.className = 'stint-tire-icon';
-  const cornerLabel = TIRE_CORNERS.map(([key, label]) => `${label}: ${stint[key] || 'keine neuen'}`).join(', ');
-  icon.title = cornerLabel + (fromQuali ? ' (aus der Quali)' : '');
+  const el = document.createElement(canEdit ? 'button' : 'span');
+  el.className = 'se-tire' + (canEdit ? '' : ' ro');
+  if(canEdit) el.type = 'button';
+  el.dataset.tireStint = stint.id;
+  const dots = document.createElement('span');
+  dots.className = 'sl-tire-dots';
+  dots.setAttribute('aria-hidden', 'true');
   TIRE_CORNERS.forEach(([key]) => {
-    const dot = document.createElement('span');
-    dot.className = 'stint-tire-dot';
-    dot.style.background = TIRE_COMPOUND_COLORS[stint[key]] || 'var(--muted)';
-    icon.appendChild(dot);
+    const d = document.createElement('i');
+    d.style.background = TIRE_COMPOUND_COLORS[stint[key]] || 'transparent';
+    if(!stint[key]) d.style.boxShadow = 'inset 0 0 0 1px var(--muted)';
+    dots.appendChild(d);
   });
-  wrap.appendChild(icon);
-
-  // The four dots alone don't read as anything in particular sitting
-  // between the lap/duration controls - spell out what they're for.
-  const tireLabel = document.createElement('span');
-  tireLabel.className = 'stint-tire-label';
-  tireLabel.textContent = 'Reifenwechsel';
-  wrap.appendChild(tireLabel);
-
+  const any = TIRE_CORNERS.some(([k]) => stint[k]);
+  const text = issEl('span', 'se-tire-t' + (any ? '' : ' none'), tireChangeSummary(stint));
+  el.append(dots, text);
+  if(stint.tires_actual) el.appendChild(issEl('span', 'se-tick', '✓'));
+  el.setAttribute('aria-label', `Reifen: ${tireChangeSummary(stint)}`);
   if(canEdit){
-    icon.classList.add('clickable');
-    tireLabel.classList.add('clickable');
-    const menu = document.createElement('div');
-    menu.className = 'stint-tire-menu';
-    menu.hidden = true;
-    const card = document.createElement('div');
-    card.className = 'stint-tire-menu-card';
-    menu.appendChild(card);
-
-    // What's left of the allowance, so a change can be picked knowing it.
-    if(budget){
-      const info = document.createElement('div');
-      info.className = 'stint-tire-menu-budget';
-      if(budget.totalTires == null){
-        info.textContent = 'Kein Reifenkontingent für dieses Event hinterlegt.';
-      }else{
-        info.innerHTML = `Neue Reifen übrig: <b class="${budget.newLeft < 0 ? 'over' : ''}">${formatTireCount(budget.newLeft)}</b> von ${budget.newTotal}`
-          + (budget.qualiTires > 0 ? `<br>Quali-Satz übrig: <b class="${budget.qualiLeft < 0 ? 'over' : ''}">${formatTireCount(budget.qualiLeft)}</b> von ${budget.qualiTires} Reifen` : '')
-          + '<br>Regenreifen zählen nicht';
-      }
-      card.appendChild(info);
-    }
-
-    const swatchBtn = (label, compound, onPick) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'stint-tire-menu-item';
-      const swatch = document.createElement('span');
-      swatch.className = 'stint-tire-swatch';
-      swatch.style.background = TIRE_COMPOUND_COLORS[compound] || 'var(--muted)';
-      btn.appendChild(swatch);
-      btn.appendChild(document.createTextNode(label));
-      btn.addEventListener('click', () => onPick(compound || null));
-      return btn;
-    };
-
-    const allLabel = document.createElement('div');
-    allLabel.className = 'stint-tire-menu-label';
-    allLabel.textContent = 'Alle 4';
-    card.appendChild(allLabel);
-    const allRow = document.createElement('div');
-    allRow.className = 'stint-tire-menu-row';
-    const setAll = compound => {
-      updateStint(stint.id, { tire_fl: compound, tire_fr: compound, tire_rl: compound, tire_rr: compound }, live);
-    };
-    allRow.appendChild(swatchBtn('Keine', null, setAll));
-    compounds.forEach(c => allRow.appendChild(swatchBtn(c, c, setAll)));
-    card.appendChild(allRow);
-
-    const cornerLabelEl = document.createElement('div');
-    cornerLabelEl.className = 'stint-tire-menu-label';
-    cornerLabelEl.textContent = 'Einzeln';
-    card.appendChild(cornerLabelEl);
-    TIRE_CORNERS.forEach(([key, label]) => {
-      const cornerRow = document.createElement('div');
-      cornerRow.className = 'stint-tire-menu-corner';
-      const cornerTag = document.createElement('span');
-      cornerTag.className = 'stint-tire-corner-tag';
-      cornerTag.textContent = label;
-      cornerRow.appendChild(cornerTag);
-      const select = document.createElement('select');
-      const noneOpt = document.createElement('option');
-      noneOpt.value = '';
-      noneOpt.textContent = 'Keine';
-      select.appendChild(noneOpt);
-      compounds.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        if(stint[key] === c) opt.selected = true;
-        select.appendChild(opt);
-      });
-      select.addEventListener('change', () => updateStint(stint.id, { [key]: select.value || null }, live));
-      cornerRow.appendChild(select);
-      card.appendChild(cornerRow);
-    });
-
-    // Used tires from qualifying - only possible once some were reserved
-    // for it (Reifen-Zeile im Stintplan).
-    const qualiAvailable = budget && budget.qualiTires > 0;
-    const qualiRow = document.createElement('label');
-    qualiRow.className = 'stint-tire-quali' + (qualiAvailable || stint.tires_from_quali ? '' : ' disabled');
-    const qualiCb = document.createElement('input');
-    qualiCb.type = 'checkbox';
-    qualiCb.checked = !!stint.tires_from_quali;
-    qualiCb.disabled = !qualiAvailable && !stint.tires_from_quali;
-    qualiCb.addEventListener('change', () => updateStint(stint.id, { tires_from_quali: qualiCb.checked }, live));
-    qualiRow.appendChild(qualiCb);
-    qualiRow.appendChild(document.createTextNode(qualiAvailable || stint.tires_from_quali
-      ? 'Gebrauchte Reifen aus dem Quali-Satz'
-      : 'Quali-Reifen: erst „1 Satz (4 Reifen) für Quali“ ankreuzen'));
-    card.appendChild(qualiRow);
-    wrap.appendChild(menu);
-
-    const openMenu = e => {
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.addEventListener('click', e => {
       e.stopPropagation();
-      document.querySelectorAll('.stint-tire-menu').forEach(m => { if(m !== menu) m.hidden = true; });
-      menu.hidden = !menu.hidden;
-    };
-    icon.addEventListener('click', openMenu);
-    tireLabel.addEventListener('click', openMenu);
-    menu.addEventListener('click', e => { if(e.target === menu) menu.hidden = true; });
+      toggleTirePop(el, team, stint.id, live, budget);
+    });
   }
-
-  return wrap;
+  return el;
 }
+
+// Car outlines from above, per class (viewBox 200x420): tire rects
+// [x, y, w, h], body, detail lines and the rear wing [x1, x2, y, depth, curve].
+const TIRE_CARS = {
+  Hypercar: {
+    wing: [27.3, 172.7, 381.8, 11.8, 8],
+    tires: { fl: [27.3, 66.7, 22, 58.9], fr: [150.7, 66.7, 22, 58.9], rl: [25.6, 307.5, 23.7, 60.9], rr: [150.7, 307.5, 23.7, 60.9] },
+    body: 'M100 11.3 C133.8 11.3 157.5 14.6 166 23 L176.1 51.6 C179.5 68.4 179.5 116.6 176.1 139.1 C174.4 161.6 171 175 171 195.2 L171 251.4 C172.7 271.6 177.8 287.3 179.5 307.5 L179.5 376.8 C179.5 390.2 172.7 398.6 160.9 402 L39.1 402 C27.3 398.6 20.5 390.2 20.5 376.8 L20.5 307.5 C22.2 287.3 27.3 271.6 29 251.4 L29 195.2 C29 175 25.6 161.6 23.9 139.1 C20.5 116.6 20.5 68.4 23.9 51.6 L34 23 C42.5 14.6 66.2 11.3 100 11.3 Z M100 127.9 C113.5 127.9 122 139.1 123.7 161.6 L127.1 208.7 C127.1 235.7 115.2 253.6 100 260.4 C84.8 253.6 72.9 235.7 72.9 208.7 L76.3 161.6 C78 139.1 86.5 127.9 100 127.9 Z',
+    detail: 'M56 23 C67.9 46.6 76.3 70.1 81.4 98.7 Q100 105.4 118.6 98.7 C123.7 70.1 132.1 46.6 144 23 M29 44.9 L49.3 39 M171 44.9 L150.7 39 M78 163.8 Q100 152.6 122 163.8 M100 260.4 L100 264.9 M71.2 172.8 L57.7 166.1 L57.7 177.3 Z M128.8 172.8 L142.3 166.1 L142.3 177.3 Z M97.5 255.9 L97.5 373.4 M102.5 255.9 L102.5 373.4 M74.6 253.6 C79.7 307.5 86.5 343.2 89.9 376.8 M125.4 253.6 C120.3 307.5 113.5 343.2 110.1 376.8 M66.2 393.6 L66.2 403.7 M83.1 393.6 L83.1 403.7 M116.9 393.6 L116.9 403.7 M133.8 393.6 L133.8 403.7 M159.2 56.7 L171 53.3 M159.2 65.1 L171.9 62.5 M159.2 73.5 L172.7 71.8 M40.8 56.7 L29 53.3 M40.8 65.1 L28.1 62.5 M40.8 73.5 L27.3 71.8 M30.7 202 C40.8 195.2 49.3 197.5 57.7 208.7 M169.3 202 C159.2 195.2 150.7 197.5 142.3 208.7 M49.3 402 L49.3 408.7 L150.7 408.7 L150.7 402'
+  },
+  LMP2: {
+    wing: [31.5, 168.5, 383.5, 10.3, 9],
+    tires: { fl: [28.1, 73.9, 20.5, 54.7], fr: [151.4, 73.9, 20.5, 54.7], rl: [26.4, 303.1, 22.3, 56.6], rr: [151.4, 303.1, 22.3, 56.6] },
+    body: 'M100 21.4 C122.3 21.4 142.8 24.6 153.1 32.5 L171.9 61.2 C175.3 75.5 175.3 115.5 171.9 137.3 C170.2 154.7 165 167.8 165 189.6 L165 252.9 C166.8 272.5 173.6 285.6 175.3 303.1 L175.3 364.4 C175.3 375.5 170.2 381.9 161.6 383.5 L38.4 383.5 C29.8 381.9 24.7 375.5 24.7 364.4 L24.7 303.1 C26.4 285.6 33.2 272.5 35 252.9 L35 189.6 C35 167.8 29.8 154.7 28.1 137.3 C24.7 115.5 24.7 75.5 28.1 61.2 L46.9 32.5 C57.2 24.6 77.7 21.4 100 21.4 Z M100 122 C112 122 118.8 132.9 120.5 152.6 L124 198.4 C124 222.4 113.7 237.6 100 244.2 C86.3 237.6 76 222.4 76 198.4 L79.5 152.6 C81.2 132.9 88 122 100 122 Z',
+    detail: 'M86.3 23 C86.3 56.4 88 88.2 89.7 115.5 L110.3 115.5 C112 88.2 113.7 56.4 113.7 23 M48.6 37.3 C58.9 64.3 65.8 88.2 70.9 115.5 M151.4 37.3 C141.1 64.3 134.2 88.2 129.1 115.5 M79.5 150.4 Q100 139.5 120.5 150.4 M48.6 159.1 L36.7 152.6 L36.7 165.6 Z M151.4 159.1 L163.3 152.6 L163.3 165.6 Z M91.4 233.3 L108.6 233.3 L108.6 257.3 L91.4 257.3 Z M98.3 257.3 L98.3 375.5 M101.7 257.3 L101.7 375.5 M76 239.8 C81.2 292.2 88 324.9 91.4 361.2 M124 239.8 C118.8 292.2 112 324.9 108.6 361.2 M91.4 369.2 Q89.7 375.5 91.4 383.5 M108.6 369.2 Q110.3 375.5 108.6 383.5 M36.7 198.4 C45.2 191.8 53.8 194 60.6 204.9 M163.3 198.4 C154.8 191.8 146.2 194 139.4 204.9'
+  },
+  LMP3: {
+    wing: [32, 168, 377.1, 10.5, 7],
+    tires: { fl: [26.4, 83.2, 20.8, 52], fr: [152.9, 83.2, 20.8, 52], rl: [24.5, 303.8, 22.7, 54], rr: [152.9, 303.8, 22.7, 54] },
+    body: 'M100 27.2 C126.4 27.2 147.2 30.7 156.6 39.4 L171.7 67.5 C175.5 81.5 175.5 121.7 171.7 139.7 C169.9 155.5 166.1 166.7 166.1 186.9 L166.1 252.1 C168 270.1 173.6 281.3 175.5 297.1 L175.5 359.5 C175.5 371.8 169.9 378.8 160.4 380.6 L39.6 380.6 C30.1 378.8 24.5 371.8 24.5 359.5 L24.5 297.1 C26.4 281.3 32 270.1 33.9 252.1 L33.9 186.9 C33.9 166.7 30.1 155.5 28.3 139.7 C24.5 121.7 24.5 81.5 28.3 67.5 L43.4 39.4 C52.8 30.7 73.6 27.2 100 27.2 Z M100 126.2 C112.3 126.2 118.9 137.5 120.8 155.5 L124.5 198.2 C124.5 220.6 113.2 234.1 100 240.9 C86.8 234.1 75.5 220.6 75.5 198.2 L79.2 155.5 C81.1 137.5 87.7 126.2 100 126.2 Z',
+    detail: 'M86.8 28.9 C86.8 62.2 88.7 88.5 90.6 119.5 L109.4 119.5 C111.3 88.5 113.2 62.2 113.2 28.9 M47.1 44.7 C56.6 71 62.2 92 66 119.5 M152.9 44.7 C143.4 71 137.8 92 134 119.5 M79.2 153.2 Q100 142 120.8 153.2 M45.3 164.4 L33.9 157.7 L33.9 171.2 Z M154.7 164.4 L166.1 157.7 L166.1 171.2 Z M98.1 240.9 L98.1 345.5 M101.9 240.9 L101.9 345.5 M75.5 236.4 C81.1 285.8 86.8 319.5 90.6 357.8 M124.5 236.4 C118.9 285.8 113.2 319.5 109.4 357.8 M90.6 359.5 Q88.7 368.3 90.6 377.1 M109.4 359.5 Q111.3 368.3 109.4 377.1 M35.8 193.7 C45.3 186.9 52.8 189.2 60.4 200.4 M164.2 193.7 C154.7 186.9 147.2 189.2 139.6 200.4'
+  },
+  LMGTE: {
+    wing: [30.6, 169.4, 377.9, 11.5, 8],
+    tires: { fl: [27.2, 78.5, 20.3, 53], fr: [152.5, 78.5, 20.3, 53], rl: [25.5, 285.7, 23.7, 56.7], rr: [150.8, 285.7, 23.7, 56.7] },
+    body: 'M100 35.8 C133.9 35.8 157.6 39.4 167.7 51.8 C174.5 62.5 176.2 78.5 176.2 96.2 L176.2 133.4 C174.5 152.2 169.4 161.6 167.7 176.6 L167.7 246.2 C172.8 261.3 177.9 274.4 177.9 293.3 L177.9 347.7 C177.9 365.5 171.1 376.2 155.9 379.7 L44.1 379.7 C28.9 376.2 22.1 365.5 22.1 347.7 L22.1 293.3 C22.1 274.4 27.2 261.3 32.3 246.2 L32.3 176.6 C30.6 161.6 25.5 152.2 23.8 133.4 L23.8 96.2 C23.8 78.5 25.5 62.5 32.3 51.8 C42.4 39.4 66.1 35.8 100 35.8 Z M64.4 157.8 Q100 144.7 135.6 157.8 L130.5 187.9 Q100 180.4 69.5 187.9 Z M69.5 187.9 Q100 180.4 130.5 187.9 L128.8 257.5 Q100 263.2 71.2 257.5 Z',
+    detail: 'M34 39.4 Q100 25.2 166 39.4 M56 51.8 C62.7 87.4 66.1 124 67.8 154.1 M144 51.8 C137.3 87.4 133.9 124 132.2 154.1 M86.5 76.7 L113.5 76.7 L113.5 101.6 L86.5 101.6 Z M34 64.3 C40.7 57.2 50.9 53.6 59.4 53.6 M166 64.3 C159.3 57.2 149.1 53.6 140.6 53.6 M32.3 180.4 L18.7 174.8 L18.7 187.9 L32.3 191.7 Z M167.7 180.4 L181.3 174.8 L181.3 187.9 L167.7 191.7 Z M71.2 257.5 Q100 263.2 128.8 257.5 L133.9 312.1 Q100 317.5 66.1 312.1 Z M79.7 274.4 L120.3 274.4 M78 285.7 L122 285.7 M76.3 297 L123.7 297 M74.6 313.9 L74.6 377.9 M125.4 313.9 L125.4 377.9 M57.7 379.7 L57.7 392.1 M78.8 379.7 L78.8 392.1 M121.2 379.7 L121.2 392.1 M142.3 379.7 L142.3 392.1 M32.3 208.6 L32.3 236.8 M167.7 208.6 L167.7 236.8 M35.7 195.5 L66.1 191.7 M164.3 195.5 L133.9 191.7 M74.6 41.2 L125.4 41.2 L122 50.1 L78 50.1 Z'
+  },
+  LMGT3: {
+    wing: [34.6, 165.4, 364.5, 10.5, 6],
+    tires: { fl: [27.6, 70.7, 19.4, 55.8], fr: [153, 70.7, 19.4, 55.8], rl: [25.8, 287.8, 23, 57.7], rr: [151.2, 287.8, 23, 57.7] },
+    body: 'M100 28.8 C133.6 28.8 156.5 32.6 167.1 44.1 C174.2 55.5 176 70.7 176 89.8 L176 130.4 C174.2 147.9 170.7 157.6 168.9 173.1 L168.9 252.8 C172.4 266.4 177.7 278.1 177.7 295.5 L177.7 355 C177.7 374 170.7 385.5 154.8 389.3 L45.2 389.3 C29.3 385.5 22.3 374 22.3 355 L22.3 295.5 C22.3 278.1 27.6 266.4 31.1 252.8 L31.1 173.1 C29.3 157.6 25.8 147.9 24 130.4 L24 89.8 C24 70.7 25.8 55.5 32.9 44.1 C43.5 32.6 66.4 28.8 100 28.8 Z M64.7 180.9 Q100 167.3 135.3 180.9 L130 212 Q100 204.2 70 212 Z M70 212 Q100 204.2 130 212 L128.3 287.8 Q100 293.6 71.7 287.8 Z',
+    detail: 'M34.6 34.5 Q100 21.2 165.4 34.5 M52.3 46 C59.4 93.6 62.9 142 64.7 179 M147.7 46 C140.6 93.6 137.1 142 135.3 179 M70 112.9 L91.2 109 L91.2 130.4 L70 134.3 Z M130 112.9 L108.8 109 L108.8 130.4 L130 134.3 Z M32.9 57.4 C39.9 49.8 50.5 46 59.4 46 M167.1 57.4 C160.1 49.8 149.5 46 140.6 46 M31.1 198.4 L18.7 192.6 L18.7 206.2 L31.1 210 Z M168.9 198.4 L181.3 192.6 L181.3 206.2 L168.9 210 Z M71.7 287.8 Q100 293.6 128.3 287.8 L133.6 322.6 Q100 328.3 66.4 322.6 Z M78.8 330.2 L78.8 364.5 M121.2 330.2 L121.2 364.5 M31.1 229.5 L31.1 248.9 M168.9 229.5 L168.9 248.9 M59.4 389.3 L59.4 398.8 M140.6 389.3 L140.6 398.8 M34.6 213.9 L68.2 212 M165.4 213.9 L131.8 212 M75.3 32.6 L124.7 32.6 L121.2 42.2 L78.8 42.2 Z'
+  }
+};
+const TIRE_CAR_OF_CLASS = { Hypercar: 'Hypercar', LMP2: 'LMP2', LMP3: 'LMP3', GTE: 'LMGTE', LMGT3: 'LMGT3' };
+const TIRE_POS_NAMES = { fl: 'Vorn links', fr: 'Vorn rechts', rl: 'Hinten links', rr: 'Hinten rechts' };
+
+let tirePop = null; // { el, team, stintId, sel, mode, live, budget }
+function closeTirePop(){
+  if(!tirePop) return;
+  tirePop.el.remove();
+  document.querySelectorAll('.se-tire.open').forEach(b => { b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
+  tirePop = null;
+}
+function tirePopAnchor(){
+  return [...document.querySelectorAll(`.se-tire[data-tire-stint="${tirePop.stintId}"]`)].find(b => b.offsetParent !== null) || null;
+}
+function toggleTirePop(btn, team, stintId, live, budget){
+  if(tirePop && tirePop.stintId === stintId){ closeTirePop(); return; }
+  closeTirePop();
+  closeIssueMenu();
+  const el = document.createElement('div');
+  el.className = 'tp-pop';
+  el.setAttribute('role', 'dialog');
+  document.body.appendChild(el);
+  tirePop = { el, team, stintId, sel: 'fl', mode: 'all', live, budget };
+  renderTirePop();
+  btn.classList.add('open');
+  btn.setAttribute('aria-expanded', 'true');
+  positionTirePop(btn);
+}
+function positionTirePop(btn){
+  const el = tirePop.el;
+  const r = btn.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const left = vw <= 640 ? 8 : Math.max(8, Math.min(r.left, vw - el.offsetWidth - 8));
+  el.style.top = `${r.bottom + window.scrollY + 6}px`;
+  el.style.left = `${left + window.scrollX}px`;
+}
+function refreshTirePop(){
+  if(!tirePop) return;
+  const team = findViewTeam(tirePop.team.id);
+  if(team) tirePop.team = team;
+  if(!(tirePop.team.team_stints || []).some(s => s.id === tirePop.stintId)){ closeTirePop(); return; }
+  renderTirePop();
+  const anchor = tirePopAnchor();
+  if(anchor){
+    anchor.classList.add('open');
+    anchor.setAttribute('aria-expanded', 'true');
+    positionTirePop(anchor);
+  }else closeTirePop();
+}
+function renderTirePop(){
+  const { el, team } = tirePop;
+  const stint = (team.team_stints || []).find(s => s.id === tirePop.stintId);
+  if(!stint){ closeTirePop(); return; }
+  const classKey = detectClassPreset(team);
+  const carKey = TIRE_CAR_OF_CLASS[classKey] || 'LMP2';
+  const car = TIRE_CARS[carKey];
+  const compounds = TIRE_COMPOUNDS_BY_CLASS[classKey] || TIRE_COMPOUNDS_BY_CLASS.Hypercar;
+  const all = tirePop.mode === 'all';
+  const pick = async patch => {
+    Object.assign(stint, patch); // shown at once, the save reloads everyone's view
+    renderTirePop();
+    updateStint(stint.id, patch, tirePop.live);
+  };
+  el.innerHTML = '';
+  el.setAttribute('aria-label', `Reifen Stint ${(team.team_stints || []).indexOf(stint) + 1}`);
+
+  // Left: the car from above, each tire a button.
+  const panel = issEl('div', 'tp-car');
+  const k = 0.75; // viewBox 200x420 drawn at 150x315
+  Object.keys(TIRE_POS_NAMES).forEach(pos => {
+    const [x, y, w, h] = car.tires[pos];
+    const compound = stint['tire_' + pos];
+    const b = issEl('button', 'tp-wheel' + (compound ? '' : ' none') + (!all && tirePop.sel === pos ? ' sel' : ''));
+    b.type = 'button';
+    b.style.cssText = `left:${x * k}px;top:${y * k}px;width:${w * k}px;height:${h * k}px;` + (compound ? `background:${TIRE_COMPOUND_COLORS[compound]};` : '');
+    b.setAttribute('aria-label', `${TIRE_POS_NAMES[pos]}: ${compound || 'kein Wechsel'}`);
+    b.setAttribute('aria-pressed', !all && tirePop.sel === pos ? 'true' : 'false');
+    b.addEventListener('click', () => { tirePop.mode = 'one'; tirePop.sel = pos; renderTirePop(); });
+    panel.appendChild(b);
+  });
+  const [x1, x2, wy, wd, wc] = car.wing;
+  const wing = `M${x1} ${wy} Q100 ${wy - wc} ${x2} ${wy} L${x2} ${wy + wd} Q100 ${wy + wd - wc} ${x1} ${wy + wd} Z M${x1 - 5} ${wy - 8} L${x1} ${wy - 8} L${x1} ${wy + wd + 6} L${x1 - 5} ${wy + wd + 6} Z M${x2} ${wy - 8} L${x2 + 5} ${wy - 8} L${x2 + 5} ${wy + wd + 6} L${x2} ${wy + wd + 6} Z`;
+  const flap = `M${x1 + 1} ${wy + wd * 0.55} Q100 ${wy + wd * 0.55 - wc} ${x2 - 1} ${wy + wd * 0.55}`;
+  const arches = Object.values(car.tires).map(([x, y, w, h]) =>
+    `M${x - 5} ${y + 6} Q${x - 5} ${y - 5} ${x + 6} ${y - 5} L${x + w - 6} ${y - 5} Q${x + w + 5} ${y - 5} ${x + w + 5} ${y + 6} L${x + w + 5} ${y + h - 6} Q${x + w + 5} ${y + h + 5} ${x + w - 6} ${y + h + 5} L${x + 6} ${y + h + 5} Q${x - 5} ${y + h + 5} ${x - 5} ${y + h - 6} Z`).join(' ');
+  panel.insertAdjacentHTML('beforeend', `<svg width="150" height="315" viewBox="0 0 200 420" fill="none" aria-hidden="true">
+<path d="${arches}" stroke="currentColor" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="${car.detail}" stroke="currentColor" stroke-opacity=".5" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${car.body}" stroke="currentColor" stroke-opacity=".95" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${wing}" fill="var(--panel-2)" stroke="currentColor" stroke-opacity=".95" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="${flap}" stroke="currentColor" stroke-opacity=".5" stroke-width="1"/></svg>`);
+
+  // Right: class, all four or one, the compounds.
+  const side = issEl('div', 'tp-side');
+  const head = issEl('div', 'tp-head');
+  head.appendChild(issEl('span', 'tp-cls', carKey));
+  const x = issEl('button', 'iss-x', '✕');
+  x.type = 'button';
+  x.setAttribute('aria-label', 'Schließen');
+  x.addEventListener('click', closeTirePop);
+  head.appendChild(x);
+  side.appendChild(head);
+  const seg = issEl('div', 'tp-seg');
+  [['all', 'Alle 4'], ['one', 'Einzeln']].forEach(([mode, label]) => {
+    const b = issEl('button', mode === tirePop.mode ? 'on' : '', label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', mode === tirePop.mode ? 'true' : 'false');
+    b.addEventListener('click', () => { tirePop.mode = mode; renderTirePop(); });
+    seg.appendChild(b);
+  });
+  side.appendChild(seg);
+  side.appendChild(issEl('div', 'tp-selname', all ? 'Alle 4 Reifen' : TIRE_POS_NAMES[tirePop.sel]));
+  const current = all
+    ? (TIRE_CORNERS.every(([k2]) => stint[k2] === stint.tire_fl) ? (stint.tire_fl || null) : undefined)
+    : (stint['tire_' + tirePop.sel] || null);
+  const grid = issEl('div', 'tp-grid');
+  [...compounds, null].forEach(c => {
+    const b = issEl('button', 'tp-c' + (current === c ? ' on' : '') + (c ? '' : ' none'));
+    b.type = 'button';
+    const dot = issEl('i');
+    if(c) dot.style.background = TIRE_COMPOUND_COLORS[c];
+    b.append(dot, document.createTextNode(c || 'Kein Wechsel'));
+    b.setAttribute('aria-pressed', current === c ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      if(all) pick({ tire_fl: c, tire_fr: c, tire_rl: c, tire_rr: c });
+      else pick({ ['tire_' + tirePop.sel]: c });
+    });
+    grid.appendChild(b);
+  });
+  side.appendChild(grid);
+  // Used tires from qualifying - only once a set is kept for it.
+  const budget = tirePop.budget;
+  const qualiAvailable = !!budget && budget.qualiTires > 0;
+  const q = issEl('label', 'tp-quali' + (qualiAvailable || stint.tires_from_quali ? '' : ' disabled'));
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = !!stint.tires_from_quali;
+  cb.disabled = !qualiAvailable && !stint.tires_from_quali;
+  cb.addEventListener('change', () => pick({ tires_from_quali: cb.checked }));
+  q.append(cb, document.createTextNode('Aus dem Quali-Satz'));
+  side.appendChild(q);
+  el.append(panel, side);
+}
+document.addEventListener('pointerdown', e => {
+  if(!tirePop || tirePop.el.contains(e.target) || e.target.closest('.se-tire')) return;
+  if(!document.getElementById('pitwall-modal-overlay').hidden) return;
+  closeTirePop();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && tirePop) closeTirePop();
+});
+window.addEventListener('resize', () => {
+  if(!tirePop) return;
+  const anchor = tirePopAnchor();
+  if(anchor) positionTirePop(anchor); else closeTirePop();
+});
 
 // ---- Pitwall Spotter: live data from the Windows app. One button per
 // stint (✓ ran to plan, △ with the number of deviations + incidents, bubble
@@ -6788,6 +7055,16 @@ function stintDeviations(s){
     devs.push({ k: 'Reifen', v: tireChangeSummary(actual), p });
   }
   return devs;
+}
+// Stints the latest (not undone) plan change re-planned.
+function stintChangedBy(change, s){
+  if(!change || change.from_position == null) return false;
+  return s.position >= change.from_position && (change.to_position == null || s.position <= change.to_position);
+}
+// Race time left, as "3:43 h".
+function formatRestHours(min){
+  const m = Math.max(0, Math.round(min));
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h`;
 }
 function teamPitStats(team){
   const vals = (team.team_stints || []).map(s => s.pit_seconds).filter(v => v != null).map(Number);
@@ -7707,9 +7984,79 @@ function renderStintPlan(team, ev){
     return wrap;
   }
 
+  // Driver change: whoever's driving next spots for the stint right before
+  // them (they're up and waiting anyway) - unless that's their own double
+  // stint. Spotter change: just that.
+  function setDriver(stint, { userId, manualName }){
+    updateStint(stint.id, { user_id: userId, driver_name: manualName }, live);
+    const idx = stints.findIndex(s => s.id === stint.id);
+    const prevStint = idx > 0 ? stints[idx - 1] : null;
+    if(prevStint){
+      const prevIsSamePerson = userId ? prevStint.user_id === userId : (manualName && prevStint.driver_name === manualName);
+      if(!prevIsSamePerson) updateStint(prevStint.id, { spotter_id: userId, spotter_name: manualName }, live);
+    }
+  }
+  function setSpotter(stint, { userId, manualName }){
+    updateStint(stint.id, { spotter_id: userId, spotter_name: manualName }, live);
+  }
+  // Phone: the team as tappable names (plus "offen").
+  function personChips(curUserId, curManual, onPick){
+    const box = issEl('div', 'se-chips');
+    const people = members.map(m => ({
+      userId: m.user_id || null,
+      manualName: m.user_id ? null : m.manual_name,
+      name: (m.profiles && m.profiles.username) || m.manual_name || 'Unbekannt',
+    }));
+    if(curManual && !people.some(p => !p.userId && p.manualName === curManual)) people.push({ userId: null, manualName: curManual, name: curManual });
+    people.push({ userId: null, manualName: null, name: 'offen', none: true });
+    people.forEach(p => {
+      const on = p.none ? !curUserId && !curManual : p.userId ? p.userId === curUserId : !curUserId && p.manualName === curManual;
+      const b = issEl('button', 'se-chip' + (on ? ' on' : '') + (p.none ? ' none' : ''), p.name);
+      b.type = 'button';
+      b.disabled = !canEdit;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const c = p.none ? null : colorOf(p.userId, p.name);
+      if(c) b.style.color = c;
+      b.addEventListener('click', () => { if(!on) onPick({ userId: p.userId, manualName: p.manualName }); });
+      box.appendChild(b);
+    });
+    return box;
+  }
+  // Phone: − value + ; taps add up, written once they stop.
+  function stepper(label, value, min, disabled, onCommit){
+    const box = issEl('div', 'se-step');
+    let v = value ?? 0;
+    let timer = null;
+    const out = issEl('span', 'se-step-v', String(v));
+    const btn = (sign, aria) => {
+      const b = issEl('button', null, sign > 0 ? '+' : '−');
+      b.type = 'button';
+      b.disabled = disabled;
+      b.setAttribute('aria-label', aria);
+      b.addEventListener('click', () => {
+        v = Math.max(min, v + sign);
+        out.textContent = String(v);
+        clearTimeout(timer);
+        timer = setTimeout(() => { if(v !== value) onCommit(v); }, 700);
+      });
+      return b;
+    };
+    box.append(btn(-1, `Weniger ${label}`), out, btn(1, `Mehr ${label}`));
+    return box;
+  }
+
   const timeline = stintTimeline(stints, raceMinutes);
   const refuelData = () => { const w = stintWeights(team, raceMinutes); return lastStopRefuel(team, w.stints, w.laps, ev.game); };
   const refuel = refuelData();
+  const change = (team.team_plan_changes || []).find(c => !c.undone_at) || null;
+  const showRest = iAmIn && !usesApp;
+  const list = issEl('div', 'se-list' + (showRest ? ' has-rest' : '') + (canEdit ? ' can-edit' : ''));
+  if(stints.length){
+    const headRow = issEl('div', 'se-head');
+    ['', '#', 'Zeit', '', 'Fahrer', 'Spotter', 'Minuten', 'Runden', 'Reifen', ...(showRest ? ['Ist-Rest'] : []), ''].forEach(t => headRow.appendChild(issEl('span', null, t)));
+    list.appendChild(headRow);
+  }
+  wrap.appendChild(list);
   stints.forEach((stint, stintIdx) => {
     const stintStart = new Date(startMs + timeline[stintIdx].from * 60000);
     const stintEnd = new Date(startMs + timeline[stintIdx].to * 60000);
@@ -7719,55 +8066,44 @@ function renderStintPlan(team, ev){
       ? Math.ceil((stint.duration_minutes * 60) / lapTime)
       : null;
     const displayLaps = stint.laps ?? estimatedLaps;
-    // A stint that lost all its laps to a redistribution (see
-    // applyActualLaps) isn't automatically deleted - the driver/tire
-    // assignment on it might still matter to someone - but it no longer
-    // does anything, so it's flagged instead of just quietly sitting there
-    // looking like a normal planned stint.
+    // A stint that lost all its laps to a redistribution isn't deleted -
+    // its driver/tire assignment might still matter - it's flagged instead.
     const isZeroLaps = displayLaps === 0;
     if(isZeroLaps) zeroLapStints++;
+    const now = Date.now();
+    const done = stintEnd.getTime() <= now;
+    const running = !team.dnf && stintStart.getTime() <= now && now < stintEnd.getTime();
+    const changed = !done && !running && stintChangedBy(change, stint);
+    const number = stintIdx + 1;
 
     const row = document.createElement('div');
     row.className = 'stint-row' + (isZeroLaps ? ' zero-laps' : '') + (stint.ist_added && !isZeroLaps ? ' ist-added' : '');
-    const now = Date.now();
     // In a finished event every stint is over - fading them all would only
-    // make the plan (and its red/green marks) hard to read.
-    if(stintEnd.getTime() <= now && !team._eventDone) row.classList.add('completed');
-    // Shown to everyone looking at this plan, not just team members - "who's
-    // on track right now" is useful to know regardless of whether you've
-    // joined.
-    if(!team.dnf && stintStart.getTime() <= now && now < stintEnd.getTime()) row.classList.add('active');
+    // make the plan hard to read.
+    if(done && !team._eventDone) row.classList.add('completed');
+    if(running) row.classList.add('active');
     if(team.dnf){
       const dnfHere = teamDnfInfo(team, teamRaceStartMs(team), ev && ev.duration_minutes);
       if(dnfHere && dnfHere.stintIdx === stintIdx) row.classList.add('dnf-stint');
     }
+    if(refuel && stint.id === refuel.stintId) row.classList.add('refuel-last');
     row.dataset.stintId = stint.id;
+    const isMyStint = currentProfile && (stint.user_id === currentProfile.id || stint.spotter_id === currentProfile.id);
+    if(myStintsOnly && !isMyStint) return;
 
-    // Four groups, appended to `row` in the same left-to-right order their
-    // contents used to be appended directly - on desktop each group is
-    // `display:contents` so this is visually identical to before (one flat
-    // wrapping flex row). On mobile each group becomes its own stacked
-    // line instead, so related controls (time+status, laps/tire,
-    // driver/spotter) stay together instead of wrapping mid-group into an
-    // illegible jumble.
-    const groupMeta = document.createElement('div');
-    groupMeta.className = 'stint-row-group stint-row-meta';
-    const groupControls = document.createElement('div');
-    groupControls.className = 'stint-row-group stint-row-controls';
-    const groupStatus = document.createElement('div');
-    groupStatus.className = 'stint-row-group stint-row-status';
-    const groupPeople = document.createElement('div');
-    groupPeople.className = 'stint-row-group stint-row-people';
-    row.appendChild(groupMeta);
-    row.appendChild(groupControls);
-    row.appendChild(groupStatus);
-    row.appendChild(groupPeople);
+    const tagText = running ? `Läuft, noch ${Math.max(1, Math.ceil((stintEnd.getTime() - now) / 60000))} min`
+      : isZeroLaps ? 'entfällt' : changed ? 'geändert' : '';
+    const tagCls = running ? 'run' : isZeroLaps ? 'muted' : 'chg';
+    const timeText = `${formatSlotTime(stintStart.toISOString())}–${formatSlotTime(stintEnd.toISOString())}`;
+    const driverLabel = (stint.driver && stint.driver.username) || stint.driver_name || null;
+    const spotterLabel = (stint.spotter && stint.spotter.username) || stint.spotter_name || null;
+    const driverColor = driverLabel ? colorOf(stint.user_id, driverLabel) : null;
+    const spotterColor = spotterLabel ? colorOf(stint.spotter_id, spotterLabel) : null;
+    const sizeLocked = !canEdit || !!team.durations_locked;
+    const issState = { done, running };
 
-    const numberEl = document.createElement('span');
-    numberEl.className = 'stint-number';
-    numberEl.textContent = 'Stint ' + (stintIdx + 1);
-    groupMeta.appendChild(numberEl);
-
+    // ---- PC: one table row ----
+    const pc = issEl('div', 'se-pc');
     if(canEdit){
       row.draggable = true;
       row.addEventListener('dragstart', () => {
@@ -7781,13 +8117,10 @@ function renderStintPlan(team, ev){
       row.addEventListener('dragover', e => {
         e.preventDefault();
         if(!draggedStintId || draggedStintId === stint.id) return;
-        // Shows where the dragged stint would land if dropped right now -
-        // above the row if the cursor's in its top half, below it
-        // otherwise - so the drop target isn't a guess.
+        // Shows where the dragged stint would land if dropped right now.
         const rect = row.getBoundingClientRect();
         const before = (e.clientY - rect.top) < rect.height / 2;
-        const indicator = getDropIndicator();
-        row.parentNode.insertBefore(indicator, before ? row : row.nextSibling);
+        row.parentNode.insertBefore(getDropIndicator(), before ? row : row.nextSibling);
       });
       row.addEventListener('drop', e => {
         e.preventDefault();
@@ -7797,106 +8130,78 @@ function renderStintPlan(team, ev){
         if(!draggedStintId || draggedStintId === stint.id) return;
         reorderStints(team.id, draggedStintId, stint.id, before);
       });
-
-      const handle = document.createElement('span');
-      handle.className = 'stint-drag-handle';
-      handle.textContent = '⠿';
+      const handle = issEl('span', 'stint-drag-handle', '⠿');
       handle.title = 'Ziehen zum Umsortieren';
-      groupMeta.appendChild(handle);
-    }
-
-    const timeEl = document.createElement('span');
-    timeEl.className = 'stint-time';
-    timeEl.textContent = `${formatSlotTime(stintStart.toISOString())}–${formatSlotTime(stintEnd.toISOString())}`;
-    groupMeta.appendChild(timeEl);
+      pc.appendChild(handle);
+    }else pc.appendChild(issEl('span'));
+    pc.appendChild(issEl('span', 'stint-number', String(number)));
+    const timeCell = issEl('span', 'se-time');
+    timeCell.appendChild(issEl('span', 'stint-time', timeText));
     const stintDst = dstShiftInfo(stintStart.getTime(), stintEnd.getTime());
-    if(stintDst) groupMeta.appendChild(dstNoteEl(stintDst));
-    groupMeta.appendChild(renderStintIssueButton(team, stint, stintIdx + 1, {
-      done: stintEnd.getTime() <= now,
-      running: !team.dnf && stintStart.getTime() <= now && now < stintEnd.getTime(),
-    }));
+    if(tagText || stintDst){
+      const tagLine = issEl('span', 'se-tagline');
+      if(tagText) tagLine.appendChild(issEl('span', 'se-tag ' + tagCls, tagText));
+      if(stintDst) tagLine.appendChild(dstNoteEl(stintDst));
+      timeCell.appendChild(tagLine);
+    }
+    pc.appendChild(timeCell);
+    const issCell = issEl('span', 'se-iss');
+    issCell.appendChild(renderStintIssueButton(team, stint, number, issState));
+    pc.appendChild(issCell);
 
     if(iAmIn){
-      // Planned laps and minutes share one padlock - locked, neither can
-      // be typed into until someone opens it again.
-      const sizeLocked = !canEdit || !!team.durations_locked;
-      const lapsInput = document.createElement('input');
-      lapsInput.type = 'number';
-      lapsInput.className = 'stint-duration-input';
-      lapsInput.min = '0';
-      lapsInput.value = displayLaps ?? '';
-      lapsInput.disabled = sizeLocked;
-      lapsInput.setAttribute('aria-label', `Runden Stint ${stintIdx + 1}`);
-      lapsInput.title = 'Geplante bzw. tatsächlich gefahrene Runden - eine Änderung verteilt die Differenz automatisch auf die folgenden Stints';
-      lapsInput.addEventListener('change', () => {
-        const val = parseInt(lapsInput.value, 10);
-        if(!isNaN(val) && val >= 0) applyActualLaps(stint, val);
-      });
-      // Field + unit stay together when the row wraps (phone).
-      const lapsPair = document.createElement('span');
-      lapsPair.className = 'stint-size-pair';
-      lapsPair.appendChild(lapsInput);
-      // Laps the app counted: still overwritable.
-      if(stint.laps_by_app){
-        const tick = document.createElement('span');
-        tick.className = 'tl-tick';
-        tick.textContent = '✓';
-        tick.setAttribute('aria-label', 'von der App erfasst');
-        lapsPair.appendChild(tick);
-      }
-      groupControls.appendChild(lapsPair);
-
-      const unit = document.createElement('span');
-      unit.className = 'stint-duration-unit';
-      unit.textContent = 'Runden';
-      lapsPair.appendChild(unit);
-
-      // An alternate unit for the same edit the laps field makes, not a
-      // separate mechanism - someone fuel-saving (or pushing) genuinely
-      // drives a different number of minutes without necessarily driving a
-      // clean number of laps, so this converts to laps (rounding up: time
-      // spent partway into a lap still means that lap had to be driven,
-      // same convention as the race's own totalLaps calculation) and runs
-      // through the exact same redistribution as editing laps directly.
+      pc.appendChild(makePersonField('stint-driver-select', 'Fahrer offen', stint.user_id, stint.driver_name, v => setDriver(stint, v)));
+      pc.appendChild(makePersonField('stint-spotter-select', 'Spotter offen', stint.spotter_id, stint.spotter_name, v => setSpotter(stint, v)));
+      // Planned minutes and laps share one padlock. Either one changed
+      // re-spreads the difference over the stints after it.
       const minutesInput = document.createElement('input');
       minutesInput.type = 'number';
       minutesInput.className = 'stint-duration-input';
       minutesInput.min = '1';
       minutesInput.value = stint.duration_minutes;
       minutesInput.disabled = sizeLocked;
-      minutesInput.setAttribute('aria-label', `Stintzeit Stint ${stintIdx + 1} in Minuten`);
-      minutesInput.title = 'Tatsächliche Stintzeit (z.B. länger durch Sprit sparen) - wie bei den Runden verteilt eine Änderung die Differenz automatisch auf die folgenden Stints';
+      minutesInput.setAttribute('aria-label', `Minuten Stint ${number}`);
       minutesInput.addEventListener('change', () => {
         const val = parseInt(minutesInput.value, 10);
         if(isNaN(val) || val <= 0) return;
         const derivedLaps = lapTime > 0 ? Math.ceil((val * 60) / lapTime) : (stint.laps ?? 0);
         applyActualLaps(stint, derivedLaps);
       });
-      const minutesPair = document.createElement('span');
-      minutesPair.className = 'stint-size-pair';
-      minutesPair.appendChild(minutesInput);
-      groupControls.appendChild(minutesPair);
-
-      const minutesUnit = document.createElement('span');
-      minutesUnit.className = 'stint-duration-unit';
-      minutesUnit.textContent = 'min';
-      minutesPair.appendChild(minutesUnit);
-
+      pc.appendChild(minutesInput);
+      const lapsCell = issEl('span', 'se-laps');
+      const lapsInput = document.createElement('input');
+      lapsInput.type = 'number';
+      lapsInput.className = 'stint-duration-input';
+      lapsInput.min = '0';
+      lapsInput.value = displayLaps ?? '';
+      lapsInput.disabled = sizeLocked;
+      lapsInput.setAttribute('aria-label', `Runden Stint ${number}`);
+      lapsInput.addEventListener('change', () => {
+        const val = parseInt(lapsInput.value, 10);
+        if(!isNaN(val) && val >= 0) applyActualLaps(stint, val);
+      });
+      lapsCell.appendChild(lapsInput);
+      // Laps the app counted: still overwritable.
+      if(stint.laps_by_app){
+        const tick = issEl('span', 'se-tick', '✓');
+        tick.setAttribute('aria-label', 'von der App erfasst');
+        lapsCell.appendChild(tick);
+      }
+      pc.appendChild(lapsCell);
     }else{
-      const lapsEl = document.createElement('span');
-      lapsEl.className = 'stint-laps';
-      lapsEl.textContent = displayLaps != null ? `≈${displayLaps} R.` : '';
-      groupControls.appendChild(lapsEl);
+      const nameText = (label, color, fallback) => {
+        const el = issEl('span', 'se-name' + (label ? '' : ' open'), label || fallback);
+        if(color) el.style.color = color;
+        return el;
+      };
+      pc.appendChild(nameText(driverLabel, driverColor, 'Fahrer offen'));
+      pc.appendChild(nameText(spotterLabel, spotterColor, 'Spotter offen'));
+      pc.appendChild(issEl('span', 'se-num', String(stint.duration_minutes ?? '–')));
+      pc.appendChild(issEl('span', 'se-num', displayLaps != null ? String(displayLaps) : '–'));
     }
+    pc.appendChild(renderTireControl(stint, team, canEdit, live, budget));
 
-    groupControls.appendChild(renderTireControl(stint, team, canEdit, live, budget));
-
-    if(iAmIn && !usesApp){
-      const rest = document.createElement('span');
-      rest.className = 'stint-rest';
-      const restLabel = document.createElement('span');
-      restLabel.className = 'stint-rest-label';
-      restLabel.textContent = 'Ist-Rest';
+    if(showRest){
       const restInput = document.createElement('input');
       restInput.type = 'text';
       restInput.inputMode = 'numeric';
@@ -7907,10 +8212,7 @@ function renderStintPlan(team, ev){
       const raceStarted = Date.now() >= startMs;
       restInput.disabled = !canIst || !raceStarted;
       if(!raceStarted) restInput.placeholder = 'ab Start';
-      restInput.setAttribute('aria-label', `Ist-Zeit: Rest-Renndauer nach Stint ${stintIdx + 1}`);
-      restInput.title = raceStarted
-        ? 'Ist-Zeit: Restzeit des Rennens am Ende dieses Stints als hh:mm (z.B. 09:30). Die folgenden Stints werden auf die noch zu fahrende Zeit und die Rundenzeit neu berechnet - die Soll-Runden/-Zeit dieses Stints bleiben.'
-        : `Ist-Zeit kann erst ab Rennstart (${formatClock(startMs)} Uhr) eingetragen werden`;
+      restInput.setAttribute('aria-label', `Ist-Zeit: Rest-Renndauer nach Stint ${number}`);
       restInput.addEventListener('input', () => {
         maskRestTimeInput(restInput);
         restInput.classList.remove('invalid');
@@ -7921,7 +8223,7 @@ function renderStintPlan(team, ev){
         if(Number.isNaN(val) || tooLong){
           restInput.classList.add('invalid');
           restInput.title = tooLong
-            ? `Mehr als die Renndauer (${formatRestTime(raceMinutes)}) - bitte die Restzeit des Rennens eintragen, z.B. 09:30`
+            ? `Mehr als die Renndauer (${formatRestTime(raceMinutes)})`
             : 'Bitte als hh:mm eintragen, z.B. 09:30';
           return;
         }
@@ -7929,68 +8231,98 @@ function renderStintPlan(team, ev){
         if(val === (stint.remaining_minutes ?? null)) return;
         applyRemainingTime(stint, val);
       });
-      rest.appendChild(restLabel);
-      rest.appendChild(restInput);
-      groupControls.appendChild(rest);
+      pc.appendChild(restInput);
     }
+    if(canEdit){
+      const removeBtn = issEl('button', 'stint-remove-btn', '✕');
+      removeBtn.type = 'button';
+      removeBtn.setAttribute('aria-label', `Stint ${number} entfernen`);
+      removeBtn.addEventListener('click', () => deleteStint(stint.id));
+      pc.appendChild(removeBtn);
+    }else pc.appendChild(issEl('span'));
+    row.appendChild(pc);
 
-    const driverLabel = (stint.driver && stint.driver.username) || stint.driver_name || null;
-    const spotterLabel = (stint.spotter && stint.spotter.username) || stint.spotter_name || null;
-
-    if(iAmIn){
-      const driverField = makePersonField('stint-driver-select', 'Fahrer offen', stint.user_id, stint.driver_name,
-        ({ userId, manualName }) => {
-          updateStint(stint.id, { user_id: userId, driver_name: manualName }, live);
-          // Default: whoever's driving next spots for the active stint
-          // right before them - they're already up and paying attention,
-          // waiting to get in - still just a starting point, the spotter
-          // field on that earlier stint stays manually editable if that's
-          // wrong for this handover. Skipped when the same person is
-          // already driving that earlier stint too (a double stint) -
-          // someone can't spot for themselves.
-          const idx = stints.findIndex(s => s.id === stint.id);
-          const prevStint = idx > 0 ? stints[idx - 1] : null;
-          if(prevStint){
-            const prevIsSamePerson = userId ? prevStint.user_id === userId : (manualName && prevStint.driver_name === manualName);
-            if(!prevIsSamePerson) updateStint(prevStint.id, { spotter_id: userId, spotter_name: manualName }, live);
-          }
-        });
-      groupPeople.appendChild(driverField);
-
-      const spotterField = makePersonField('stint-spotter-select', 'Spotter offen', stint.spotter_id, stint.spotter_name,
-        ({ userId, manualName }) => updateStint(stint.id, { spotter_id: userId, spotter_name: manualName }, live));
-      groupPeople.appendChild(spotterField);
-
-      if(canEdit){
-        const removeBtn = document.createElement('button');
-        removeBtn.type = 'button';
-        removeBtn.className = 'stint-remove-btn';
-        removeBtn.textContent = '✕';
-        removeBtn.title = 'Stint entfernen';
-        removeBtn.addEventListener('click', () => deleteStint(stint.id));
-        row.appendChild(removeBtn);
+    // ---- Phone: a card, tap the driver to edit the stint ----
+    const open = seOpenStints.has(stint.id);
+    const ph = issEl('div', 'se-ph' + (open ? ' open' : ''));
+    const top = issEl('div', 'se-ph-top');
+    top.appendChild(issEl('span', 'se-ph-num', String(number)));
+    const who = issEl('button', 'se-ph-who');
+    who.type = 'button';
+    who.setAttribute('aria-expanded', open ? 'true' : 'false');
+    who.setAttribute('aria-label', `Stint ${number} ${canEdit ? 'bearbeiten' : 'Details'}`);
+    const bar = issEl('i', 'se-ph-bar');
+    if(driverColor) bar.style.background = driverColor;
+    const whoTxt = issEl('span', 'se-ph-txt');
+    const dn = issEl('span', 'se-ph-d' + (driverLabel ? '' : ' open'), driverLabel || 'Fahrer offen');
+    if(driverColor) dn.style.color = driverColor;
+    const sp = issEl('span', 'se-ph-s');
+    sp.appendChild(document.createTextNode('Spotter '));
+    const spn = issEl('span', spotterLabel ? '' : 'open', spotterLabel || 'offen');
+    if(spotterColor) spn.style.color = spotterColor;
+    sp.appendChild(spn);
+    whoTxt.append(dn, sp);
+    who.append(bar, whoTxt);
+    who.addEventListener('click', () => {
+      const nowOpen = !ph.classList.contains('open');
+      if(nowOpen) seOpenStints.add(stint.id); else seOpenStints.delete(stint.id);
+      ph.classList.toggle('open', nowOpen);
+      who.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+    });
+    top.appendChild(who);
+    const right = issEl('span', 'se-ph-r');
+    right.appendChild(issEl('span', 'se-ph-from', formatSlotTime(stintStart.toISOString())));
+    const lapsLine = issEl('span', 'se-ph-laps', `${displayLaps ?? '–'} R.`);
+    if(stint.laps_by_app) lapsLine.appendChild(issEl('span', 'se-tick', '✓'));
+    const miniDots = issEl('span', 'se-ph-dots');
+    miniDots.setAttribute('aria-hidden', 'true');
+    TIRE_CORNERS.forEach(([key]) => {
+      const d = issEl('i');
+      d.style.background = TIRE_COMPOUND_COLORS[stint[key]] || 'transparent';
+      if(!stint[key]) d.style.boxShadow = 'inset 0 0 0 1px var(--muted)';
+      miniDots.appendChild(d);
+    });
+    lapsLine.appendChild(miniDots);
+    right.appendChild(lapsLine);
+    if(tagText) right.appendChild(issEl('span', 'se-tag ' + tagCls, running ? tagText.replace('Läuft, ', '') : tagText));
+    top.appendChild(right);
+    top.appendChild(renderStintIssueButton(team, stint, number, issState));
+    ph.appendChild(top);
+    {
+      const body = issEl('div', 'se-ph-body');
+      body.appendChild(issEl('div', 'se-ph-time', timeText));
+      if(iAmIn){
+        const sec = (label, content) => {
+          const s = issEl('div', 'se-ph-sec');
+          s.append(issEl('span', 'se-ph-k', label), content);
+          return s;
+        };
+        body.appendChild(sec('Fahrer', personChips(stint.user_id, stint.driver_name, v => setDriver(stint, v))));
+        body.appendChild(sec('Spotter', personChips(stint.spotter_id, stint.spotter_name, v => setSpotter(stint, v))));
+        const sizes = issEl('div', 'se-ph-two');
+        sizes.appendChild(sec('Minuten', stepper('Minuten', stint.duration_minutes, 1, sizeLocked,
+          v => applyActualLaps(stint, lapTime > 0 ? Math.ceil((v * 60) / lapTime) : (stint.laps ?? 0)))));
+        sizes.appendChild(sec('Runden', stepper('Runden', displayLaps, 0, sizeLocked, v => applyActualLaps(stint, v))));
+        body.appendChild(sizes);
       }
-    }else{
-      const driverText = document.createElement('span');
-      driverText.className = 'stint-driver-text';
-      // Laps are already shown once, right before the tire selection
-      // (see .stint-laps above) - no need to repeat them here too.
-      const nameSpan = (label, userId, name, fallback) => {
-        const el = document.createElement('span');
-        el.textContent = label || fallback;
-        const c = label ? colorOf(userId, label) : null;
-        el.style.color = c || (label ? '' : 'var(--muted)');
-        return el;
-      };
-      driverText.appendChild(nameSpan(driverLabel, stint.user_id, stint.driver_name, 'Fahrer offen'));
-      driverText.appendChild(document.createTextNode(' · '));
-      driverText.appendChild(nameSpan(spotterLabel, stint.spotter_id, stint.spotter_name, 'Spotter offen'));
-      groupPeople.appendChild(driverText);
+      body.appendChild((() => {
+        const s = issEl('div', 'se-ph-sec');
+        s.append(issEl('span', 'se-ph-k', 'Reifen'), renderTireControl(stint, team, canEdit, live, budget));
+        return s;
+      })());
+      if(canEdit){
+        const del = issEl('button', 'se-ph-del', 'Stint löschen');
+        del.type = 'button';
+        del.addEventListener('click', async () => {
+          if(!(await pitwallConfirm(`Stint ${number} löschen?`, { danger: true, confirmText: 'Löschen' }))) return;
+          deleteStint(stint.id);
+        });
+        body.appendChild(del);
+      }
+      ph.appendChild(body);
     }
-
-    if(refuel && stint.id === refuel.stintId) row.classList.add('refuel-last');
-    const isMyStint = currentProfile && (stint.user_id === currentProfile.id || stint.spotter_id === currentProfile.id);
-    if(!myStintsOnly || isMyStint) wrap.appendChild(row);
+    row.appendChild(ph);
+    list.appendChild(row);
   });
   if(refuel){
     const parts = refuelStripEl(team);
@@ -8044,6 +8376,8 @@ function renderStintPlan(team, ev){
 }
 
 let draggedStintId = null;
+// Phone editor: stint cards open for editing (kept across live reloads).
+const seOpenStints = new Set();
 let dropIndicatorEl = null;
 function getDropIndicator(){
   if(!dropIndicatorEl){
@@ -8724,7 +9058,7 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
   const list = document.createElement('div');
   list.className = 'sl';
   list.dataset.teamId = team.id;
-  list.innerHTML = '<div class="sl-row sl-head"><span>Stint</span><span>Zeit</span><span><span class="sr-only">Vorfälle und Kommentare</span></span><span>Runden</span><span>Reifen</span><span>Fahrer</span><span>Spotter</span></div>';
+  list.innerHTML = '<div class="sl-row sl-head"><span class="sl-h-time">Stint und Zeit</span><span><span class="sr-only">Vorfälle und Kommentare</span></span><span>Fahrer und Spotter</span><span>Runden</span><span>Reifen</span><span>Rest danach</span></div>';
   const pitStats = teamPitStats(team);
   const dnfInfo = teamDnfInfo(team, startMs, raceMinutes);
   const refuelGame = shareMeta && shareMeta.game;
@@ -8732,6 +9066,8 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
   let dstFirst = null;
   const dstStints = [];
   let fuelBadge = null;
+  const liveRow = teamLiveRow(team);
+  const change = (team.team_plan_changes || []).find(c => !c.undone_at) || null;
   stints.forEach((s, i) => {
     const { from, to } = timeline[i];
     const driver = stintDriverName(s);
@@ -8749,7 +9085,8 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     const running = !team.dnf && startMs != null && !dropped && startMs + from * 60000 <= nowMs && nowMs < startMs + to * 60000;
     const done = startMs != null && startMs + to * 60000 <= nowMs;
     const dnfStint = !!dnfInfo && dnfInfo.stintIdx === i;
-    row.className = 'sl-row' + (driverColor ? ' colored' : '') + (dropped ? ' dropped' : '') + (added ? ' added' : '') + (running ? ' running' : '') + (dnfStint ? ' dnf' : '');
+    const changed = !done && !running && stintChangedBy(change, s);
+    row.className = 'sl-row' + (driverColor ? ' colored' : '') + (dropped ? ' dropped' : '') + (added ? ' added' : '') + (running ? ' running' : '') + (done ? ' done' : '') + (dnfStint ? ' dnf' : '');
     row.dataset.mine = isMine(s) ? '1' : '0';
     if(mineOnly && !isMine(s)) row.hidden = true;
     // Phone: tapping the card shows its details (kept across live reloads).
@@ -8771,38 +9108,71 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     });
     const num = document.createElement('span');
     num.className = 'sl-num';
-    num.innerHTML = `<span class="sl-hash">#</span>${i + 1}`;
+    num.textContent = String(i + 1);
+
+    // Stint und Zeit: the time, below it what's going on with the stint.
     const timeEl = document.createElement('span');
     timeEl.className = 'sl-time';
     timeEl.innerHTML = '<span class="sl-k">Zeit</span>';
-    timeEl.appendChild(document.createTextNode(time));
-    if(dnfStint){
-      const tag = document.createElement('span');
-      tag.className = 'sl-dnf';
-      tag.textContent = 'DNF';
-      tag.title = `Ausgeschieden ${dnfInfo.label}`;
-      timeEl.appendChild(tag);
-    }
-    if(s.remaining_minutes != null) timeEl.title = `Ist: noch ${formatDuration(s.remaining_minutes) || '0min'} Rennzeit nach diesem Stint`;
+    timeEl.appendChild(issEl('span', 'sl-tt', time));
+    const sub = issEl('span', 'sl-sub');
+    const leftMin = running ? Math.max(1, Math.ceil((startMs + to * 60000 - nowMs) / 60000)) : 0;
+    if(running) sub.appendChild(issEl('span', 'sl-run', `Läuft, noch ${leftMin} min`));
     const pitBadge = stintPitBadge(team, s, i, pitStats);
-    if(pitBadge){
-      const lineBreak = document.createElement('span');
-      lineBreak.className = 'tl-break';
-      timeEl.append(lineBreak, pitBadge);
+    if(pitBadge) sub.appendChild(pitBadge);
+    if(changed){
+      const chg = issEl('span', 'sl-chg', 'geändert');
+      chg.title = `Neu berechnet ${formatClock(new Date(change.created_at).getTime())}`;
+      sub.appendChild(chg);
     }
-    if(driverColor){ num.style.color = driverColor; timeEl.style.color = driverColor; }
-    const nameEl = (label, name, color) => {
-      const el = document.createElement('span');
-      el.className = 'sl-name sl-' + (label === 'Fahrer' ? 'driver' : 'spotter') + (!name ? ' open' : color ? ' colored' : '');
-      el.innerHTML = `<span class="sl-k">${label}</span>`;
-      el.appendChild(document.createTextNode(name || 'offen'));
-      if(color) el.style.color = color;
-      return el;
-    };
+    if(dnfStint){
+      const tag = issEl('span', 'sl-dnf', 'DNF');
+      tag.title = `Ausgeschieden ${dnfInfo.label}`;
+      sub.appendChild(tag);
+    }
+    const dst = startMs != null ? dstShiftInfo(startMs + from * 60000, startMs + to * 60000) : null;
+    if(dst){
+      sub.appendChild(dstNoteEl(dst));
+      if(!dstFirst) dstFirst = dst;
+      dstStints.push(i + 1);
+    }
+    if(sub.childNodes.length) timeEl.appendChild(sub);
+    if(s.remaining_minutes != null) timeEl.title = `Ist: noch ${formatDuration(s.remaining_minutes) || '0min'} Rennzeit nach diesem Stint`;
+
+    // Fahrer und Spotter: driver large with his colour strip, spotter below.
+    const who = issEl('span', 'sl-who');
+    const bar = issEl('span', 'sl-bar');
+    if(driverColor) bar.style.background = driverColor;
+    const whoTxt = issEl('span', 'sl-who-txt');
+    const dn = issEl('span', 'sl-dn');
+    const dname = issEl('span', 'sl-name sl-driver' + (!driver ? ' open' : ''), driver || 'Fahrer offen');
+    if(driverColor) dname.style.color = driverColor;
+    dn.appendChild(dname);
+    // Phone only: start time and one badge next to the driver.
+    if(startMs != null) dn.appendChild(issEl('span', 'sl-from', formatClock(startMs + from * 60000)));
+    const badges = issEl('span', 'sl-badges');
+    if(running) badges.appendChild(issEl('span', 'sl-badge run', `noch ${leftMin} min`));
+    else if(changed) badges.appendChild(issEl('span', 'sl-badge', 'geändert'));
+    dn.appendChild(badges);
+    const sp = issEl('span', 'sl-name sl-spotter');
+    sp.appendChild(document.createTextNode('Spotter '));
+    const spName = issEl('span', spotter ? 'sl-spn' : 'sl-spn open', spotter || 'offen');
+    if(spotterColor) spName.style.color = spotterColor;
+    sp.appendChild(spName);
+    whoTxt.append(dn, sp);
+    who.append(bar, whoTxt);
+
     const lapsEl = document.createElement('span');
     lapsEl.className = 'sl-laps';
     lapsEl.innerHTML = '<span class="sl-k">Runden</span>';
-    lapsEl.appendChild(document.createTextNode(laps[i] != null ? String(laps[i]) : '–'));
+    let lapsText = laps[i] != null ? String(laps[i]) : '–';
+    // While it runs: the lap of this stint the car is in, from the app.
+    if(running && liveRow && Number(liveRow.laps) > 0 && laps[i] != null){
+      const before = laps.slice(0, i).reduce((a, b) => a + (b || 0), 0);
+      const cur = Math.max(0, Math.min(laps[i], Number(liveRow.laps) - before));
+      lapsText = `${cur} / ${laps[i]}`;
+    }
+    lapsEl.appendChild(document.createTextNode(lapsText));
     // Same compound dots as the editor's tire control, VL VR HL HR.
     const tireEl = document.createElement('span');
     tireEl.className = 'sl-tires';
@@ -8819,7 +9189,8 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
       dots.appendChild(d);
     });
     tireEl.appendChild(dots);
-    tireEl.appendChild(document.createTextNode(tireChangeSummary(shownTires)));
+    const tireText = tireChangeSummary(shownTires);
+    tireEl.appendChild(issEl('span', TIRE_CORNERS.some(([k]) => shownTires[k]) ? 'sl-tiret' : 'sl-tiret none', tireText));
     // One button per stint for deviations, incidents and comments - on the
     // PC in its own column after the time, on the phone at the card's end.
     const issState = { done, running };
@@ -8829,31 +9200,28 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     const cmtWrap = document.createElement('span');
     cmtWrap.className = 'sl-cmt';
     cmtWrap.appendChild(renderStintIssueButton(team, s, i + 1, issState));
-    const dst = startMs != null ? dstShiftInfo(startMs + from * 60000, startMs + to * 60000) : null;
-    if(dst){
-      timeEl.appendChild(dstNoteEl(dst));
-      if(!dstFirst) dstFirst = dst;
-      dstStints.push(i + 1);
-    }
     const restEl = document.createElement('span');
     restEl.className = 'sl-rest';
     restEl.innerHTML = '<span class="sl-k">Rest danach</span>';
-    restEl.appendChild(document.createTextNode(raceMinutes ? (formatDuration(Math.max(0, raceMinutes - to)) || '0min') : '–'));
+    const isLast = i === stints.length - 1;
+    restEl.appendChild(document.createTextNode(!raceMinutes ? '–' : isLast && to >= raceMinutes - 1 ? 'Ziel' : formatRestHours(raceMinutes - to)));
     const more = document.createElement('span');
     more.className = 'sl-more';
     more.append(timeEl, issCell, lapsEl, tireEl, restEl);
-    const bar = document.createElement('span');
-    bar.className = 'sl-bar';
-    if(driverColor) bar.style.background = driverColor;
-    const badges = document.createElement('span');
-    badges.className = 'sl-badges';
-    if(running) badges.innerHTML = '<span class="sl-live">Läuft</span>';
-    row.append(num, more, bar, nameEl('Fahrer', driver, driverColor), nameEl('Spotter', spotter, spotterColor), badges, cmtWrap);
+    // Phone details: the box time gets its own field there.
+    const boxBadge = stintPitBadge(team, s, i, pitStats);
+    if(boxBadge){
+      const boxEl = issEl('span', 'sl-boxd');
+      boxEl.appendChild(issEl('span', 'sl-k', 'Box davor'));
+      boxEl.appendChild(boxBadge);
+      more.appendChild(boxEl);
+    }
+    row.append(num, who, more, cmtWrap);
     if(refuel && i === refuel.idx){
       row.classList.add('refuel-last');
       fuelBadge = document.createElement('span');
       fuelBadge.className = 'sl-fuel';
-      badges.appendChild(fuelBadge);
+      if(!badges.childNodes.length) badges.appendChild(fuelBadge);
     }
     list.appendChild(row);
   });
@@ -9955,6 +10323,7 @@ function rerenderTeamEvents(){
   const focusState = captureLiveFocus();
   try{ renderTeamEventsView(); }finally{ restoreLiveFocus(focusState); }
   refreshIssueMenu();
+  refreshTirePop();
   syncTeamLiveChannels();
 }
 function renderTeamEventsView(){
