@@ -1121,13 +1121,13 @@ a.te-app-link{text-decoration:none;display:inline-flex;align-items:center;}
 .iss-bub{display:inline-flex;align-items:center;gap:3px;margin-left:3px;padding-left:6px;border-left:1px solid currentColor;color:var(--text);}
 .iss-bub svg{width:12px;height:12px;}
 .sl-iss{align-self:center;}
-.iss-pop{position:absolute;z-index:60;width:380px;box-sizing:border-box;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,0.5);font-size:13px;color:var(--text);}
+.iss-pop{position:absolute;z-index:60;width:380px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,0.5);font-size:13px;color:var(--text);}
 .iss-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
 .iss-head > b{flex:1;min-width:0;}
 .iss-x{background:none;border:0;color:var(--muted);cursor:pointer;width:28px;height:28px;font-size:14px;flex-shrink:0;}
 .iss-x:hover{color:var(--text);}
 .iss-laps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;max-height:168px;overflow-y:auto;scrollbar-width:none;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:12px;}
-.iss-laps::-webkit-scrollbar{display:none;}
+.iss-laps::-webkit-scrollbar,.iss-pop::-webkit-scrollbar{display:none;}
 .iss-lap{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;gap:6px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
 .iss-lap .n{color:var(--muted);text-align:right;}
 .iss-lap .v{color:var(--muted);text-align:right;}
@@ -7254,7 +7254,15 @@ function positionIssueMenu(btn){
   const r = btn.getBoundingClientRect();
   const vw = document.documentElement.clientWidth;
   const left = vw <= 640 ? 8 : Math.max(8, Math.min(r.left, vw - el.offsetWidth - 8));
-  el.style.top = `${r.bottom + window.scrollY + 6}px`;
+  // Stays inside the visible window and scrolls itself (not the page):
+  // below the button, or above it when there is more room there.
+  const vh = window.innerHeight;
+  const below = vh - r.bottom - 14, above = r.top - 14;
+  const up = below < 260 && above > below;
+  const room = Math.max(160, up ? above : below);
+  el.style.maxHeight = `${room}px`;
+  const h = Math.min(el.scrollHeight, room);
+  el.style.top = `${(up ? r.top - 6 - h : r.bottom + 6) + window.scrollY}px`;
   el.style.left = `${left + window.scrollX}px`;
 }
 function findViewTeam(teamId){
@@ -7336,6 +7344,7 @@ function renderIssueMenu(){
   const colorOf = teamColorMap(team);
   const meId = currentProfile && currentProfile.id;
   const driver = stintDriverName(s);
+  const keepScroll = el.scrollTop; // live redraws must not jump the list back to the top
   el.innerHTML = '';
   el.setAttribute('aria-label', `Stint ${number}`);
 
@@ -7465,7 +7474,7 @@ function renderIssueMenu(){
     const actions = issEl('div', 'iss-row end');
     const cancel = issEl('button', 'iss-act', 'Abbrechen');
     cancel.type = 'button';
-    cancel.addEventListener('click', () => { issMenu.form = false; issMenu.kind = null; renderIssueMenu(); });
+    cancel.addEventListener('click', () => { issMenu.form = false; issMenu.kind = null; renderIssueMenu(); const anchor = issueMenuAnchor(); if(anchor) positionIssueMenu(anchor); });
     const save = issEl('button', 'iss-act redf', 'Melden');
     save.type = 'button';
     save.addEventListener('click', async () => {
@@ -7502,6 +7511,7 @@ function renderIssueMenu(){
     row.appendChild(add);
     el.appendChild(row);
   }
+  el.scrollTop = keepScroll;
 }
 
 // ---- Who's live: presence on the team's private channel team-live:<id>
