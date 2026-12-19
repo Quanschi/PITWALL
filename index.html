@@ -177,12 +177,6 @@ body{
 .tab-icon{width:18px; height:18px; flex-shrink:0;}
 .main-content{flex:1; min-width:0;}
 .sidebar-foot{margin-top:auto; padding-top:14px; border-top:1px solid var(--line);}
-.sidebar-status{
-  width:100%; display:flex; align-items:center; gap:10px; padding:10px 12px;
-  color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:10.5px;
-  letter-spacing:0.5px; text-transform:uppercase;
-}
-.sidebar-status-dot{width:8px; height:8px; border-radius:50%; background:var(--green); flex-shrink:0; box-shadow:0 0 8px var(--green); animation:pulse-dot 2s infinite;}
 @keyframes pulse-dot{0%,100%{opacity:1;} 50%{opacity:0.3;}}
 
 /* ---- Collapsed sidebar ---- */
@@ -193,7 +187,14 @@ body{
 .sidebar.collapsed .sidebar-brand{justify-content:center;}
 .sidebar.collapsed .sidebar-toggle{margin-left:0; transform:rotate(180deg);}
 .sidebar.collapsed .sidebar-nav .tab{justify-content:center; padding:12px 0;}
-.sidebar.collapsed .sidebar-status{justify-content:center;}
+.sidebar-app{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--text);background:linear-gradient(135deg,rgba(255,176,32,0.16),rgba(255,176,32,0.04));border:1px solid rgba(255,176,32,0.45);transition:border-color .15s,background .15s;}
+.sidebar-app:hover,.sidebar-app:focus-visible{border-color:var(--amber);background:linear-gradient(135deg,rgba(255,176,32,0.26),rgba(255,176,32,0.08));outline:none;}
+.sidebar-app-icon{width:34px;height:34px;border-radius:9px;background:var(--amber);color:#111317;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sidebar-app-icon svg{width:19px;height:19px;}
+.sidebar-app-text{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.sidebar-app-text b{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.5px;line-height:1;}
+.sidebar-app-text small{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);}
+.sidebar.collapsed .sidebar-app{justify-content:center;padding:8px 0;}
 
 .bottom-nav-mobile{display:none;}
 @media(max-width:900px){
@@ -1110,7 +1111,6 @@ input:disabled, select:disabled{opacity:0.5;cursor:not-allowed;}
 button.te-car-number{cursor:pointer;}
 button.te-car-number:hover{border-color:var(--muted);}
 .te-car-number.empty{color:var(--muted);font-weight:500;border-style:dashed;background:none;}
-a.te-app-link{text-decoration:none;display:inline-flex;align-items:center;}
 
 .iss-btn{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 7px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--muted);font:700 11.5px 'Inter',sans-serif;line-height:1;cursor:pointer;flex-shrink:0;}
 .iss-btn svg{width:13px;height:13px;flex-shrink:0;}
@@ -2358,9 +2358,10 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
     </div>
   </nav>
   <div class="sidebar-foot">
-    <div class="sidebar-status">
-      <span class="sidebar-status-dot"></span><span class="tab-label">Live-Daten aktiv</span>
-    </div>
+    <a class="sidebar-app" href="https://github.com/Quanschi/PITWALL-Spotter/releases/latest" target="_blank" rel="noopener" aria-label="Pitwall Spotter für Windows herunterladen (neuer Tab)">
+      <span class="sidebar-app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M12 7v6M9.5 10.5 12 13l2.5-2.5"/></svg></span>
+      <span class="tab-label sidebar-app-text"><b>Spotter-App</b><small>Windows · Download</small></span>
+    </a>
   </div>
 </aside>
 <div class="main-content">
@@ -7086,7 +7087,6 @@ const ISS_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const ISS_BUB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
 const UNDO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>';
 const PIT_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6.5M6.5 2h3"/></svg>';
-const SPOTTER_DOWNLOAD_URL = 'https://github.com/Quanschi/PITWALL-Spotter/releases/latest';
 
 function teamLiveRow(team){
   const l = team && team.team_live;
@@ -7259,7 +7259,8 @@ function positionIssueMenu(btn){
   const vh = window.innerHeight;
   const below = vh - r.bottom - 14, above = r.top - 14;
   const up = below < 260 && above > below;
-  const room = Math.max(160, up ? above : below);
+  // Fixed field: at most 440 px tall, longer lists scroll inside it.
+  const room = Math.min(440, Math.max(160, up ? above : below));
   el.style.maxHeight = `${room}px`;
   const h = Math.min(el.scrollHeight, room);
   el.style.top = `${(up ? r.top - 6 - h : r.bottom + 6) + window.scrollY}px`;
@@ -9585,15 +9586,6 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
       // (the only way to get someone onto a team while the event is still
       // an unpublished draft, since nobody else can even see it to join).
       // Both go through the same modal so several can be queued up at once.
-      if(iAmIn){
-        const appLink = document.createElement('a');
-        appLink.className = 'te-team-btn te-app-link';
-        appLink.href = SPOTTER_DOWNLOAD_URL;
-        appLink.target = '_blank';
-        appLink.rel = 'noopener';
-        appLink.textContent = 'Spotter-App ↓';
-        actionsGroup.appendChild(appLink);
-      }
       if(iAmIn && !t.dnf && can('teams_add_members')){
         const addDriversBtn = document.createElement('button');
         addDriversBtn.type = 'button';
