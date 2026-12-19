@@ -1532,7 +1532,7 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .stint-plan .stint-row.completed .se-pc > *, .stint-plan .stint-row.completed .se-ph-top > :not(.iss-btn){opacity:0.6;}
 .stint-plan .stint-row.completed .stint-time{text-decoration:none;}
 .stint-plan .stint-row.zero-laps{opacity:0.45;}
-.se-pc .stint-number{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); min-width:0;}
+.se-pc .stint-number{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); min-width:0; width:auto; margin-right:0;}
 .se-time{display:flex; flex-direction:column; gap:2px; min-width:0;}
 .se-pc .stint-time{min-width:0; font-size:13.5px; color:var(--text);}
 .stint-row.active .se-pc .stint-time{color:var(--text); font-weight:700;}
@@ -1689,6 +1689,46 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   .sc-res .stint-calc-apply{height:44px;}
   .tp-pop{width:calc(100vw - 16px); padding:12px; gap:10px;}
   .tp-c{padding:0 8px; font-size:12.5px;}
+}
+/* Wenig Platz (z. B. schmales Fenster): Planer wie auf dem Handy als Karten, nichts ragt heraus. */
+@container (max-width:880px){
+  .se-head, .se-pc{display:none !important;}
+  .se-list{gap:6px;}
+  .stint-plan .stint-row{border:1px solid var(--line); border-radius:12px; background:var(--panel); overflow:hidden;}
+  .stint-plan .stint-row.active{background:rgba(34,197,94,0.10); border-color:rgba(34,197,94,0.45);}
+  .stint-plan .stint-row.refuel-last{background:var(--panel); border-color:rgba(255,176,32,0.45);}
+  .se-ph{display:block;}
+  .se-ph-top{display:grid; grid-template-columns:22px minmax(0,1fr) auto auto; gap:10px; align-items:center; padding:8px;}
+  .se-ph-num{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--muted); text-align:right;}
+  .se-ph-who{display:flex; gap:10px; min-width:0; min-height:44px; align-items:stretch; background:none; border:0; padding:0; color:inherit; text-align:left; font:inherit; cursor:pointer;}
+  .se-ph-bar{width:3px; border-radius:2px; flex:none; background:var(--line);}
+  .se-ph-txt{display:flex; flex-direction:column; justify-content:center; min-width:0;}
+  .se-ph-d{font-weight:600; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .se-ph-d.open{color:var(--muted); font-weight:400; font-style:italic;}
+  .se-ph-s{font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .se-ph-s .open{font-style:italic;}
+  .se-ph-r{display:flex; flex-direction:column; align-items:flex-end; gap:3px; text-align:right;}
+  .se-ph-from{font-family:'JetBrains Mono',monospace; font-size:13px;}
+  .se-ph-laps{display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); white-space:nowrap;}
+  .se-ph-dots{display:inline-grid; grid-template-columns:repeat(2,5px); gap:1.5px;}
+  .se-ph-dots i{width:5px; height:5px; border-radius:50%; display:block;}
+  .se-ph-top .iss-btn{min-width:56px; height:44px; padding:0 12px; border-radius:10px; justify-content:center; font-size:12px;}
+  .se-ph-body{display:none; flex-direction:column; gap:14px; padding:14px; border-top:1px solid var(--line);}
+  .se-ph.open .se-ph-body{display:flex;}
+  .se-ph-time{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--muted);}
+  .se-ph-sec{display:flex; flex-direction:column; gap:6px; min-width:0;}
+  .se-ph-k{font-size:13px; color:var(--muted);}
+  .se-chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .se-chip{height:40px; padding:0 14px; border-radius:20px; background:none; border:1px solid var(--line); color:var(--text); font:600 14px 'Inter',sans-serif; cursor:pointer;}
+  .se-chip.on{background:rgba(167,139,250,0.14); border-color:var(--violet);}
+  .se-chip.none{color:var(--muted) !important; font-weight:500;}
+  .se-ph-two{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;}
+  .se-step{display:flex; align-items:center; height:44px; border:1px solid var(--line); border-radius:10px; background:var(--carbon); overflow:hidden;}
+  .se-step button{width:44px; height:100%; background:none; border:0; color:var(--muted); font-size:20px; cursor:pointer;}
+  .se-step button:disabled{opacity:0.4; cursor:not-allowed;}
+  .se-step-v{flex:1; text-align:center; font-family:'JetBrains Mono',monospace; font-size:16px;}
+  .se-ph-sec .se-tire{height:44px; border-radius:10px; font-size:14px;}
+  .se-ph-del{height:44px; border-radius:10px; background:none; border:1px solid rgba(232,92,74,0.5); color:var(--red); font:500 14px 'Inter',sans-serif; cursor:pointer;}
 }
 
 /* ---- Account area (header, top-right) ---- */
@@ -6896,6 +6936,11 @@ function positionTirePop(btn){
   const left = vw <= 640 ? 8 : Math.max(8, Math.min(r.left, vw - el.offsetWidth - 8));
   el.style.top = `${r.bottom + window.scrollY + 6}px`;
   el.style.left = `${left + window.scrollX}px`;
+  // Nicht unter die Handy-Navigation oder den Fensterrand ragen: Seite so weit schieben, dass das Menü ganz sichtbar ist.
+  const nav = document.getElementById('bottom-nav-mobile');
+  const limit = (nav && nav.offsetParent ? nav.getBoundingClientRect().top : window.innerHeight) - 8;
+  const over = el.getBoundingClientRect().bottom - limit;
+  if(over > 0) window.scrollBy(0, Math.min(over, Math.max(0, r.top - 8)));
 }
 function refreshTirePop(){
   if(!tirePop) return;
