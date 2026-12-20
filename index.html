@@ -6035,8 +6035,11 @@ async function joinTeam(teamId, note){
     claimed = !claimError && claimRows && claimRows.length > 0;
     if(claimed){
       const name = ilikeLiteral(currentProfile.username);
-      await pitwallClient.from('team_stints').update({ user_id: session.user.id, driver_name: null }).eq('team_id', teamId).ilike('driver_name', name);
-      await pitwallClient.from('team_stints').update({ spotter_id: session.user.id, spotter_name: null }).eq('team_id', teamId).ilike('spotter_name', name);
+      const [d, sp] = await Promise.all([
+        pitwallClient.from('team_stints').update({ user_id: session.user.id, driver_name: null }).eq('team_id', teamId).ilike('driver_name', name),
+        pitwallClient.from('team_stints').update({ spotter_id: session.user.id, spotter_name: null }).eq('team_id', teamId).ilike('spotter_name', name),
+      ]);
+      [d, sp].forEach(r => { if(r.error) console.error('Claim stints failed:', r.error.message); });
     }
   }
   if(!claimed){
@@ -7823,6 +7826,7 @@ function renderPlanChange(team){
   el.appendChild(text);
   return el;
 }
+const STINT_MEASURED_COLUMNS = ['pit_seconds', 'tires_actual', 'laps_by_app'];
 const STINT_RESTORE_COLUMNS = ['position', 'user_id', 'spotter_id', 'duration_minutes', 'laps', 'laps_increased', 'driver_name', 'spotter_name', 'edited', 'tire_fl', 'tire_fr', 'tire_rl', 'tire_rr', 'tires_from_quali', 'remaining_minutes', 'ist_added', 'pit_seconds', 'tires_actual', 'laps_by_app'];
 async function undoPlanChange(team, change){
   const fail = async msg => { await pitwallAlert('Rückgängig hat nicht geklappt: ' + msg); loadTeamEvents(); };
@@ -7834,7 +7838,7 @@ async function undoPlanChange(team, change){
   const keep = new Set(before.map(s => s.id));
   // Stints the change added (in the changed range, created with or after
   // it) go again - nothing before from_position is ever touched.
-  const { data: current, error: curError } = await pitwallClient.from('team_stints').select('id,position,created_at').eq('team_id', team.id);
+  const { data: current, error: curError } = await pitwallClient.from('team_stints').select('id,position,created_at,laps_by_app').eq('team_id', team.id);
   if(curError) return fail(curError.message);
   const changedAt = new Date(full.created_at).getTime() - 5000;
   const added = full.from_position == null ? [] : (current || [])
@@ -7844,11 +7848,15 @@ async function undoPlanChange(team, change){
     const { error: delError } = await pitwallClient.from('team_stints').delete().in('id', added);
     if(delError) return fail(delError.message);
   }
-  const existing = new Set((current || []).map(s => s.id));
+  const existing = new Map((current || []).map(s => [s.id, s]));
   for(const s of before){
     const row = {};
-    STINT_RESTORE_COLUMNS.forEach(k => { if(k in s) row[k] = s[k]; });
-    const res = existing.has(s.id)
+    // What the Spotter app measured since (pit time, real tires, driven
+    // laps and minutes) stays - undo only brings the plan back.
+    const now = existing.get(s.id);
+    const skip = now ? (now.laps_by_app ? STINT_MEASURED_COLUMNS.concat(['laps', 'duration_minutes']) : STINT_MEASURED_COLUMNS) : [];
+    STINT_RESTORE_COLUMNS.forEach(k => { if(k in s && !skip.includes(k)) row[k] = s[k]; });
+    const res = now
       ? await pitwallClient.from('team_stints').update(row).eq('id', s.id)
       : await pitwallClient.from('team_stints').insert({ ...row, id: s.id, team_id: team.id });
     if(res.error) return fail(res.error.message);
@@ -8736,7 +8744,8 @@ async function leaveTeam(teamId){
       if(error) console.error('Hand over leader on leave failed:', error.message);
     }
   }
-  await pitwallClient.from('team_event_members').delete().eq('team_id', teamId).eq('user_id', session.user.id);
+  const { error: leaveError } = await pitwallClient.from('team_event_members').delete().eq('team_id', teamId).eq('user_id', session.user.id);
+  if(leaveError) await pitwallAlert('Austreten hat nicht geklappt: ' + leaveError.message);
   loadTeamEvents();
 }
 
@@ -8769,7 +8778,8 @@ async function createTeamAtSlot(eventId, slotIso, car, note, name){
     .select()
     .single();
   if(error || !team) return 'Team konnte nicht erstellt werden' + (error ? `: ${error.message}` : '.');
-  await pitwallClient.from('team_event_members').insert({ team_id: team.id, user_id: session.user.id, note: note || null });
+  const { error: memberError } = await pitwallClient.from('team_event_members').insert({ team_id: team.id, user_id: session.user.id, note: note || null });
+  if(memberError) console.error('Add creator to team failed:', memberError.message);
   teNewTeamOpen = null;
   loadTeamEvents();
 }
@@ -9280,8 +9290,6 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
   const myDriverCount = stints.filter(s => meId && s.user_id === meId).length;
   const mySpotterCount = stints.filter(s => meId && s.spotter_id === meId).length;
   const mineOnly = !!teMyStintsOnly[team.id] && (myDriverCount + mySpotterCount) > 0;
-  // Comments are team-internal - only members get the bubbles.
-  const iAmIn = !!meId && (team.team_event_members || []).some(m => m.user_id === meId);
 
   const wrap = document.createElement('div');
   wrap.className = 'sl-wrap';

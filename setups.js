@@ -791,7 +791,6 @@ function swRender(){
     if(!groups.has(r.car_key)) groups.set(r.car_key, []);
     groups.get(r.car_key).push(r);
   });
-  const granted = swFolderState === 'granted';
   Array.from(groups.entries()).sort((a, b) => a[1][0].car_name.localeCompare(b[1][0].car_name, 'de')).forEach(([carKey, items]) => {
     const head = swEl('div', { class: 'sw-group-head' },
       swEl('h3', {}, items[0].car_name, swEl('span', { class: 'sw-group-count', text: `${items.length} ${items.length === 1 ? 'Setup' : 'Setups'}` })),
