@@ -1088,6 +1088,7 @@ input:disabled, select:disabled{opacity:0.5;cursor:not-allowed;}
 .tl-p i{margin-left:4px;}
 .tl-p i.off{background:var(--red);}
 .tl-p b{color:var(--text);font-weight:600;}
+.tl-ver{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);margin-left:2px;}
 .tl-pit{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--muted);}
 .tl-pit b{font-family:'JetBrains Mono',monospace;color:var(--text);}
 .tl-boxby{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;}
@@ -7731,12 +7732,12 @@ function fillLiveBar(bar, team, startMs, raceMinutes){
     // The driver's app may still show up as spotter (older app that could
     // not find its car) - the person is there all the same.
     const driverHere = !drivers.length && name ? st.presence.find(p => p.name && sameName(p.name, name)) : null;
-    if(name) people.driver = { name, on: drivers.length > 0 || driverPinged || !!driverHere };
+    if(name) people.driver = { name, on: drivers.length > 0 || driverPinged || !!driverHere, app: drivers[0] || driverHere || null };
     const seen = new Set();
     st.presence.filter(p => p.role === 'spotter' && p.name && p !== driverHere).forEach(p => {
       if(seen.has(p.name)) return;
       seen.add(p.name);
-      people.spotters.push({ name: p.name, on: true });
+      people.spotters.push({ name: p.name, on: true, app: p });
     });
     const planned = running && stintSpotterName(running);
     if(planned && !seen.has(planned)) people.spotters.push({ name: planned, on: false });
@@ -7747,6 +7748,9 @@ function fillLiveBar(bar, team, startMs, raceMinutes){
   const liveEl = issEl('span', 'tl-live', 'LIVE');
   liveEl.prepend(document.createElement('i'));
   bar.appendChild(liveEl);
+  // Spotter-App-Version: älter als die neueste im Team = gelb (ohne Angabe = vor 0.7.14, meldet noch keine Version).
+  const verNum = v => String(v || '0').split('.').map(Number).reduce((a, x, i) => a + (x || 0) * [1e6, 1e3, 1][i], 0);
+  const newest = st ? Math.max(0, ...st.presence.map(x => x.version ? verNum(x.version) : 0)) : 0;
   const person = (label, list) => {
     if(!list.length) return;
     const p = issEl('span', 'tl-p');
@@ -7755,6 +7759,11 @@ function fillLiveBar(bar, team, startMs, raceMinutes){
       const dot = document.createElement('i');
       if(!x.on) dot.className = 'off';
       p.append(dot, issEl('b', null, x.name));
+      if(x.app && newest && (!x.app.version || verNum(x.app.version) < newest)){
+        const v = issEl('span', 'tl-ver', x.app.version || 'alt');
+        v.title = 'Spotter-App ' + (x.app.version || 'vor 0.7.14') + ' – neuere Version verfügbar';
+        p.appendChild(v);
+      }
     });
     bar.appendChild(p);
   };
