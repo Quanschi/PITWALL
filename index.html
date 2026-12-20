@@ -4756,6 +4756,13 @@ function runLiveRefresh(){
 }
 // A waiting update follows quickly once the typing/clicking stops.
 setInterval(() => { if(livePending && !isBusyInTeamEvents()) runLiveRefresh(); }, 700);
+// Live / running stint / race over depend on the clock, not only on new
+// data: redraw once a minute from what's loaded (no network), so a race
+// ends on time even when nothing is written any more.
+setInterval(() => {
+  if(!teLastView || document.visibilityState !== 'visible' || isBusyInTeamEvents()) return;
+  if(document.getElementById('panel-teamevents').classList.contains('active')) rerenderTeamEvents();
+}, 60000);
 function scheduleLiveRefresh(payload){
   clearTimeout(liveTimer);
   liveTimer = setTimeout(runLiveRefresh, 600);
@@ -5431,14 +5438,17 @@ function preRaceMinutes(ev){
   return (Number(ev && ev.practice_minutes) || 0) + (Number(ev && ev.qualifying_minutes) || 0);
 }
 // Race start: the real green flag the Spotter app reported, else the plan
-// (slot time + Training + Quali).
+// (slot time + Training + Quali). A reported start only counts if it fits
+// the slot (slot - 30 min .. plan + 3 h) - same rule as the DB trigger
+// guard_team_live_race_start, so a bad report can't keep a race "live".
 function raceStartFor(team, ev, slotMs){
   const l = team && team.team_live;
   const row = Array.isArray(l) ? l[0] : l;
-  const real = row && row.race_started_at ? new Date(row.race_started_at).getTime() : NaN;
-  if(Number.isFinite(real)) return real;
   const base = slotMs != null ? slotMs : new Date(team.slot_time).getTime();
-  return base + (ev ? preRaceMinutes(ev) : (team._preMinutes || 0)) * 60000;
+  const planned = base + (ev ? preRaceMinutes(ev) : (team._preMinutes || 0)) * 60000;
+  const real = row && row.race_started_at ? new Date(row.race_started_at).getTime() : NaN;
+  if(Number.isFinite(real) && (!Number.isFinite(base) || (real >= base - 30 * 60000 && real <= planned + 3 * 3600000))) return real;
+  return planned;
 }
 function teamRaceStartMs(team){
   return raceStartFor(team, null);
@@ -8858,7 +8868,7 @@ function renderNewTeamForm(eventId, slotIso, carData, game){
   cancelBtn.type = 'button';
   cancelBtn.className = 'te-new-team-btn';
   cancelBtn.textContent = 'Abbrechen';
-  cancelBtn.addEventListener('click', () => { teNewTeamOpen = null; loadTeamEvents(); });
+  cancelBtn.addEventListener('click', () => { teNewTeamOpen = null; redrawTeamEvents(); });
 
   wrap.appendChild(nameInput);
   wrap.appendChild(classSel);
@@ -9811,7 +9821,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
         : (readOnly ? 'Stintplan ansehen ▾' : 'Stintplan bearbeiten ▾');
       stintToggle.addEventListener('click', () => {
         teOpenStintPlan[t.id] = !teOpenStintPlan[t.id];
-        loadTeamEvents();
+        redrawTeamEvents();
       });
       row.appendChild(stintToggle);
       if(isStintOpen) row.appendChild(renderStintPlan(t, ev));
@@ -9838,7 +9848,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
     newTeamBtn.type = 'button';
     newTeamBtn.className = 'te-new-team-btn';
     newTeamBtn.textContent = '+ Neues Team';
-    newTeamBtn.addEventListener('click', () => { teNewTeamOpen = key; loadTeamEvents(); });
+    newTeamBtn.addEventListener('click', () => { teNewTeamOpen = key; redrawTeamEvents(); });
     detail.appendChild(newTeamBtn);
   }
 
@@ -10463,7 +10473,7 @@ function renderEventCard(ev, teams, carData, opts){
       teOpenSlot[ev.id] = teOpenSlot[ev.id] === slotIso ? null : slotIso;
       teSelectedDay[ev.id] = selectedDay;
       teNewTeamOpen = null;
-      loadTeamEvents();
+      redrawTeamEvents();
     });
     slotsRow.appendChild(btn);
   });
@@ -10526,57 +10536,84 @@ function selectTeams(filter){
 // master-detail view re-renders instantly instead of refetching.
 let teLastView = null;
 
-let teLoadSeq = 0;
-async function loadTeamEvents(){
-  // Several loads can overlap (your own change + a live update): only the
-  // newest one may draw, so a slower older answer never shows stale data.
-  const seq = ++teLoadSeq;
+// One load at a time. A change that comes in while a load is running asks
+// for exactly one more pass right after it, so the newest state always gets
+// drawn - before, a newer load threw the older one away, and with live
+// updates arriving faster than a load took nothing was ever drawn.
+let teLoadRunning = null;
+let teLoadAgain = false;
+function loadTeamEvents(){
+  if(teLoadRunning){ teLoadAgain = true; return teLoadRunning; }
+  teLoadRunning = (async () => {
+    try{
+      do{
+        teLoadAgain = false;
+        await loadTeamEventsOnce();
+      }while(teLoadAgain);
+    }finally{
+      teLoadRunning = null;
+    }
+  })();
+  return teLoadRunning;
+}
+// Redraw from what's already loaded - for choices that only change what is
+// shown (slot, stint plan open/closed), so they never wait on the network.
+function redrawTeamEvents(){
+  if(!teLastView){ loadTeamEvents(); return; }
+  rerenderTeamEvents();
+  if(teEditorEventId) refreshEventEditorPreview();
+}
+async function loadTeamEventsOnce(){
   let view = null;
   refreshNextStartHero('te-next-start', 'hide');
-  // Pulls every special-event schedule race up front (not just whichever
-  // ones the Schedule tab's own filter happens to have fetched already) so
-  // any that need a team are auto-created here too, not only when someone
-  // happens to click the Special Event pill in Schedule.
-  await fetchScheduleCards('special', 'all').catch(() => {});
+  // Auto-creates team events for special races (Discord sync can take
+  // seconds). Runs on the side: a new event comes back as a live update.
+  fetchScheduleCards('special', 'all').catch(() => {});
 
-  const { data: allEvents, error } = await pitwallClient
-    .from('team_events')
-    .select('id,name,event_date,slot_times,source,game,created_by,closed,published,duration_minutes,car_classes,sr_requirement,track,tyre_sets,practice_minutes,qualifying_minutes')
-    .order('event_date', { ascending: true });
+  try{
+    const { data: allEvents, error } = await pitwallClient
+      .from('team_events')
+      .select('id,name,event_date,slot_times,source,game,created_by,closed,published,duration_minutes,car_classes,sr_requirement,track,tyre_sets,practice_minutes,qualifying_minutes')
+      .order('event_date', { ascending: true });
 
-  const showClosed = document.getElementById('te-show-closed').checked;
-  if(error){
-    view = { message: `Fehler beim Laden: ${error.message}` };
-  }else if(!allEvents || allEvents.length === 0){
-    view = { message: 'Noch keine Team Events — leg eins an oder warte auf ein Special Event von LMU (kommt automatisch aus Discord).' };
-  }else{
-    const events = allEvents.filter(ev => {
-      if((ev.game || 'lmu') !== teGameFilter) return false;
-      // Over = race finished (start + Training/Quali + duration), not "the
-      // calendar day passed" - a race running past midnight stays open.
-      const isDone = isEventOver(ev);
-      return showClosed ? isDone : !isDone;
-    });
-    if(events.length === 0){
-      const gameLabel = teGameFilter === 'acc' ? 'ACC' : 'LMU';
-      view = { message: `Keine ${showClosed ? 'abgeschlossenen' : 'offenen'} ${gameLabel}-Team-Events.` };
+    const showClosed = document.getElementById('te-show-closed').checked;
+    if(error){
+      view = { message: `Fehler beim Laden: ${error.message}` };
+    }else if(!allEvents || allEvents.length === 0){
+      view = { message: 'Noch keine Team Events — leg eins an oder warte auf ein Special Event von LMU (kommt automatisch aus Discord).' };
     }else{
-      const { data: teams, error: teamsError } = await selectTeams(q => q.in('event_id', events.map(e => e.id)));
-
-      if(teamsError){
-        view = { message: `Fehler beim Laden der Teams: ${teamsError.message}` };
+      const events = allEvents.filter(ev => {
+        if((ev.game || 'lmu') !== teGameFilter) return false;
+        // Over = race finished (start + Training/Quali + duration), not "the
+        // calendar day passed" - a race running past midnight stays open.
+        const isDone = isEventOver(ev);
+        return showClosed ? isDone : !isDone;
+      });
+      if(events.length === 0){
+        const gameLabel = teGameFilter === 'acc' ? 'ACC' : 'LMU';
+        view = { message: `Keine ${showClosed ? 'abgeschlossenen' : 'offenen'} ${gameLabel}-Team-Events.` };
       }else{
-        const carData = await loadCarsByClass();
-        carData.allProfiles = await loadAllProfiles();
-        // The stint planner looks up 103% times synchronously while rendering.
-        await getReferenceRows(teGameFilter).catch(() => {});
-        const teamsByEvent = {};
-        (teams || []).forEach(t => { (teamsByEvent[t.event_id] = teamsByEvent[t.event_id] || []).push(t); });
-        view = { events, teamsByEvent, carData, showClosed };
+        const { data: teams, error: teamsError } = await selectTeams(q => q.in('event_id', events.map(e => e.id)));
+
+        if(teamsError){
+          view = { message: `Fehler beim Laden der Teams: ${teamsError.message}` };
+        }else{
+          const carData = await loadCarsByClass();
+          carData.allProfiles = await loadAllProfiles();
+          // The stint planner looks up 103% times synchronously while rendering.
+          await getReferenceRows(teGameFilter).catch(() => {});
+          const teamsByEvent = {};
+          (teams || []).forEach(t => { (teamsByEvent[t.event_id] = teamsByEvent[t.event_id] || []).push(t); });
+          view = { events, teamsByEvent, carData, showClosed };
+        }
       }
     }
+  }catch(err){
+    console.error('Load team events failed:', err);
+    // Offline for a moment: keep showing what we had instead of an error.
+    if(teLastView) return;
+    view = { message: `Fehler beim Laden: ${err.message || err}` };
   }
-  if(seq !== teLoadSeq) return;
   teLastView = view;
   rerenderTeamEvents();
 
