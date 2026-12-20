@@ -6354,6 +6354,22 @@ function computeStintPlan({ raceDurationMinutes, lapTimeSeconds, maxLapsPerStint
   return { totalLaps, numStints, stints };
 }
 
+// Zeitverlust pro Boxenstopp in Sekunden (Einfahrrunde + Ausfahrrunde minus zwei normale Runden),
+// gemessen aus den Runden der Spotter-App. Ohne gemessenen Stopp: die Standzeit, sonst 0.
+function pitLossSeconds(team, lapTime){
+  if(!(lapTime > 0)) return 0;
+  const laps = new Map((team.team_laps || []).filter(l => Number(l.lap_time) > 0).map(l => [l.lap, l]));
+  const loss = [];
+  laps.forEach((l, n) => {
+    const out = laps.get(n + 1), prev = laps.get(n - 1);
+    if(n > 1 && l.pit && out && out.pit && !(prev && prev.pit)) loss.push(Number(l.lap_time) + Number(out.lap_time) - 2 * lapTime);
+  });
+  const ok = loss.filter(x => x > 5 && x < 600);
+  if(ok.length) return Math.round(ok.reduce((a, b) => a + b, 0) / ok.length);
+  const stand = (team.team_stints || []).map(s => Number(s.pit_seconds)).filter(x => x > 0);
+  return stand.length ? Math.round(stand.reduce((a, b) => a + b, 0) / stand.length) : 0;
+}
+
 function trackPresetsForGame(game){
   return game === 'acc' ? ACC_TRACK_PRESETS : STINT_TRACK_PRESETS;
 }
@@ -8084,23 +8100,31 @@ function renderStintPlan(team, ev){
     const idx = all.findIndex(s => s.id === stint.id);
     if(idx === -1){ loadTeamEvents(); return; }
     const following = all.slice(idx + 1);
-    let lapsPlan = [];
-    if(remaining > 0){
-      if(maxLapsPerStint){
-        lapsPlan = computeStintPlan({ raceDurationMinutes: remaining, lapTimeSeconds: lapTime, maxLapsPerStint }).stints.map(x => x.laps);
-      }else{
-        // Without tank/consumption there's no stint length to go by - keep
-        // the number of stints and split the laps evenly.
-        const total = Math.ceil((remaining * 60) / lapTime);
-        const n = Math.max(1, following.length);
-        const base = Math.floor(total / n);
-        lapsPlan = Array.from({ length: n }, (_, k) => base + (k < total - base * n ? 1 : 0));
-      }
+    // Jeder folgende Stint beginnt mit einem Stopp: diese Zeit fehlt zum Fahren (gemessen aus den App-Runden).
+    // Die Minuten eines Stints enthalten den Stopp an seinem Ende, damit die Uhrzeiten der Stints stimmen.
+    const loss = pitLossSeconds(team, lapTime) / 60;
+    const planFor = stops => {
+      const mins = Math.max(0, remaining - stops * loss);
+      if(!(mins > 0)) return [];
+      if(maxLapsPerStint) return computeStintPlan({ raceDurationMinutes: mins, lapTimeSeconds: lapTime, maxLapsPerStint }).stints.map(x => x.laps);
+      // Without tank/consumption there's no stint length to go by - keep
+      // the number of stints and split the laps evenly.
+      const total = Math.ceil((mins * 60) / lapTime);
+      const n = Math.max(1, following.length);
+      const base = Math.floor(total / n);
+      return Array.from({ length: n }, (_, k) => base + (k < total - base * n ? 1 : 0));
+    };
+    // Zahl der Stopps hängt vom Plan ab und umgekehrt: rechnen, bis beides zusammenpasst.
+    let lapsPlan = planFor(following.length);
+    for(let i = 0; i < 5 && loss; i++){
+      const next = planFor(lapsPlan.length);
+      if(next.length === lapsPlan.length){ lapsPlan = next; break; }
+      lapsPlan = next;
     }
-    const minutes = lapsPlan.map(l => durationFor(l));
+    const minutes = lapsPlan.map((l, k) => Math.max(1, Math.round((l * lapTime) / 60 + (k < lapsPlan.length - 1 ? loss : 0))));
     if(minutes.length){
       const before = minutes.slice(0, -1).reduce((a, b) => a + b, 0);
-      minutes[minutes.length - 1] = Math.max(1, remaining - before);
+      minutes[minutes.length - 1] = Math.max(1, Math.round(remaining - before));
     }
 
     const patches = [];
