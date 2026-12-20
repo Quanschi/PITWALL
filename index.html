@@ -9429,7 +9429,8 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     // While it runs: the lap of this stint the car is in, from the app.
     if(running && liveRow && Number(liveRow.laps) > 0 && laps[i] != null){
       const before = laps.slice(0, i).reduce((a, b) => a + (b || 0), 0);
-      const cur = Math.max(0, Math.min(laps[i], Number(liveRow.laps) - before));
+      // Like the game: the lap being driven counts (16 done = lap 17 of the stint).
+      const cur = Math.max(1, Math.min(laps[i], Number(liveRow.laps) + 1 - before));
       lapsText = `${cur} / ${laps[i]}`;
     }
     lapsEl.appendChild(document.createTextNode(lapsText));
