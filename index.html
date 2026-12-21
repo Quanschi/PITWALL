@@ -757,21 +757,31 @@ input:disabled, select:disabled{opacity:0.5;cursor:not-allowed;}
 .te-member-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0;line-height:1;}
 .te-member-remove:hover{color:var(--red);}
 .te-team-btn{
-  font-family:'JetBrains Mono',monospace;
-  font-size:12px;
-  letter-spacing:0.3px;
-  text-transform:uppercase;
-  padding:7px 11px;
-  border-radius:6px;
-  border:1px solid var(--violet);
-  background:none;
-  color:var(--violet);
-  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:36px;
+  padding:0 14px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--panel-2);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  font-weight:600;
+  line-height:1;
   white-space:nowrap;
+  cursor:pointer;
+  transition:background .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
 }
-.te-team-btn.leave{border-color:var(--red);color:var(--red);}
-.te-team-btn:hover{background:rgba(167,139,250,0.1);}
-.te-team-btn.leave:hover{background:rgba(232,92,74,0.1);}
+.te-team-btn:hover{background:#2A2F38;border-color:var(--muted);}
+.te-team-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.te-team-btn.primary{border-color:var(--amber);background:var(--amber);color:var(--carbon);}
+.te-team-btn.primary:hover{background:var(--amber);border-color:var(--amber);filter:brightness(1.08);}
+.te-team-btn.leave{border-color:rgba(232,92,74,0.45);background:rgba(232,92,74,0.08);color:var(--red);}
+.te-team-btn.leave:hover{background:rgba(232,92,74,0.16);border-color:var(--red);}
+.te-team-btn.del{width:36px;padding:0;font-size:12px;}
 .te-stint-toggle{
   flex-basis:100%;
   text-align:left;
@@ -812,6 +822,7 @@ input:disabled, select:disabled{opacity:0.5;cursor:not-allowed;}
   margin:0 0 4px 0;
 }
 .stint-plan-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.stint-plan > .stint-plan-header{margin-bottom:10px;}
 .stint-mine-toggle{font-size:11.5px;}
 /* Every row has the same padding and radius, so a colour mark (running /
    added) only changes the background - fields stay aligned row to row. */
@@ -1265,7 +1276,8 @@ button.te-car-number:hover{border-color:var(--muted);}
 .ns-countdown[data-phase="dnf"] .ns-fact-k{color:var(--red);}
 .ns-countdown[data-phase="dnf"] .ns-fact-v{color:var(--red);}
 .dnf-badge{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;letter-spacing:0.6px;color:var(--red);border:1px solid var(--red);border-radius:10px;padding:1px 7px;}
-.stint-dnf-btn{border-color:var(--red) !important;color:var(--red) !important;}
+.stint-dnf-btn{border-color:rgba(232,92,74,0.45);background:rgba(232,92,74,0.08);color:var(--red);}
+.stint-dnf-btn:hover{background:rgba(232,92,74,0.16);border-color:var(--red);}
 .fc-group{border:1px solid var(--line); border-radius:10px; padding:14px 14px 0; margin-bottom:14px;}
 .fc-group-title{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.6px; text-transform:uppercase; color:var(--muted); margin-bottom:10px;}
 .fc-group .field:last-child{margin-bottom:14px;}
@@ -6547,8 +6559,8 @@ function tireBudget(team, ev){
   const newTotal = totalTires != null ? totalTires - qualiTires : null;
   return {
     totalTires, qualiTires, usedNew, usedQuali, newTotal,
-    newLeft: newTotal != null ? newTotal - usedNew : null,
-    qualiLeft: qualiTires - usedQuali,
+    newLeft: newTotal != null ? Math.max(0, newTotal - usedNew) : null,
+    qualiLeft: Math.max(0, qualiTires - usedQuali),
   };
 }
 function formatTireCount(n){ return n < 0 ? `−${Math.abs(n)}` : String(n); }
@@ -6562,7 +6574,7 @@ function renderTireBudgetLine(team, budget, canEdit){
     return line;
   }
   const newEl = document.createElement('span');
-  newEl.innerHTML = `Neue Reifen übrig: <b class="${budget.newLeft < 0 ? 'over' : ''}">${formatTireCount(budget.newLeft)}</b> von ${budget.newTotal}`;
+  newEl.innerHTML = `Neue Reifen übrig: <b class="${budget.newTotal != null && budget.usedNew > budget.newTotal ? 'over' : ''}">${formatTireCount(budget.newLeft)}</b> von ${budget.newTotal}`;
   line.appendChild(newEl);
 
   // Qualifying always takes exactly one set - a tick reserves it.
@@ -6578,7 +6590,7 @@ function renderTireBudgetLine(team, budget, canEdit){
 
   if(budget.qualiTires > 0){
     const qualiLeft = document.createElement('span');
-    qualiLeft.innerHTML = `Quali-Satz übrig: <b class="${budget.qualiLeft < 0 ? 'over' : ''}">${formatTireCount(budget.qualiLeft)}</b> von ${budget.qualiTires} Reifen`;
+    qualiLeft.innerHTML = `Quali-Satz übrig: <b class="${budget.usedQuali > budget.qualiTires ? 'over' : ''}">${formatTireCount(budget.qualiLeft)}</b> von ${budget.qualiTires} Reifen`;
     line.appendChild(qualiLeft);
   }
   return line;
@@ -8877,7 +8889,7 @@ function renderNewTeamForm(eventId, slotIso, carData, game){
 
   const confirmBtn = document.createElement('button');
   confirmBtn.type = 'button';
-  confirmBtn.className = 'te-team-btn';
+  confirmBtn.className = 'te-team-btn primary';
   confirmBtn.textContent = 'Team erstellen';
   const msg = document.createElement('div');
   msg.className = 'form-message te-new-team-msg';
@@ -9556,7 +9568,7 @@ function renderStintOverview(team, startMs, raceMinutes, shareMeta){
     const budget = tireBudget(team, { tyre_sets: shareMeta.tyreSets });
     if(budget.newTotal != null){
       const span = issEl('span');
-      span.append('Neue Reifen übrig ', issEl('b', budget.newLeft < 0 ? 'over' : null, `${formatTireCount(budget.newLeft)} von ${budget.newTotal}`));
+      span.append('Neue Reifen übrig ', issEl('b', budget.usedNew > budget.newTotal ? 'over' : null, `${formatTireCount(budget.newLeft)} von ${budget.newTotal}`));
       infoLine.appendChild(span);
     }
   }
@@ -9770,7 +9782,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
       if(iAmIn && !t.dnf && can('teams_add_members')){
         const addDriversBtn = document.createElement('button');
         addDriversBtn.type = 'button';
-        addDriversBtn.className = 'te-team-btn';
+        addDriversBtn.className = 'te-team-btn primary';
         addDriversBtn.textContent = '+ Fahrer';
         addDriversBtn.addEventListener('click', () => openAddDriversModal(t, members, carData.allProfiles));
         actionsGroup.appendChild(addDriversBtn);
@@ -9798,6 +9810,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
         actionBtn.classList.add('te-locked-btn');
       }else{
         actionBtn.textContent = iAmIn ? 'Verlassen' : 'Beitreten';
+        if(!iAmIn) actionBtn.classList.add('primary');
         actionBtn.addEventListener('click', () => iAmIn ? leaveTeam(t.id) : joinTeam(t.id, noteInput.value.trim()));
       }
       actionsGroup.appendChild(actionBtn);
@@ -9805,7 +9818,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
       if(currentProfile.id === t.created_by || currentProfile.id === ev.created_by){
         const delTeamBtn = document.createElement('button');
         delTeamBtn.type = 'button';
-        delTeamBtn.className = 'te-team-btn leave';
+        delTeamBtn.className = 'te-team-btn leave del';
         delTeamBtn.textContent = '✕';
         delTeamBtn.title = 'Team entfernen';
         delTeamBtn.addEventListener('click', async () => {
