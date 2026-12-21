@@ -7948,7 +7948,9 @@ function addDnfCover(host, team, info){
   host.appendChild(cover);
 }
 
-function renderStintPlan(team, ev){
+// shareMeta (optional): adds the "Als Bild teilen" button - the team card
+// passes it, since the editor replaces the overview that otherwise has it.
+function renderStintPlan(team, ev, shareMeta){
   const wrap = document.createElement('div');
   wrap.className = 'stint-plan';
 
@@ -7977,6 +7979,19 @@ function renderStintPlan(team, ev){
 
   const headerTools = document.createElement('div');
   headerTools.className = 'stint-plan-header';
+  if(shareMeta && stints.length && can('stints_share_image')){
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'sl-share-btn';
+    shareBtn.textContent = '⇪ Als Bild teilen';
+    shareBtn.title = 'Stintplan als Bild teilen (am PC: kopiert und gespeichert)';
+    shareBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const mine = stints.some(s => currentProfile && (s.user_id === currentProfile.id || s.spotter_id === currentProfile.id));
+      shareStintPlanImage(team, shareMeta.startMs, raceMinutes, { ...shareMeta, mineOnly: !!teMyStintsOnly[team.id] && mine }, shareBtn);
+    });
+    headerTools.appendChild(shareBtn);
+  }
   if(iAmIn){
     const myDriverCount = stints.filter(s => currentProfile && s.user_id === currentProfile.id).length;
     const mySpotterCount = stints.filter(s => currentProfile && s.spotter_id === currentProfile.id).length;
@@ -9709,8 +9724,15 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
       });
     }
     info.appendChild(membersEl);
+    // Your own team, when you may change something in the plan: the editor
+    // is always open and replaces the read-only list - no toggling between
+    // the two. Everyone else gets the list, plus (own team / finished
+    // event) a button to open the planner read-only.
+    const planEditable = iAmIn && !isTeamReadOnly(t) && (can('stints_edit') || can('stints_ist'));
+    const stintPlanOpen = planEditable || ((iAmIn || t._eventDone) && !!teOpenStintPlan[t.id]);
     // The read-only list steps aside while the full editor is open below.
-    const stintOverview = ((iAmIn || t._eventDone) && teOpenStintPlan[t.id]) ? null : renderStintOverview(t, raceStartFor(t, ev, new Date(slotIso).getTime()), ev.duration_minutes, { eventName: ev.name, teamLabel: teamDisplayName(t, number), game: ev.game, tyreSets: ev.tyre_sets });
+    const shareMeta = { eventName: ev.name, teamLabel: teamDisplayName(t, number), game: ev.game, tyreSets: ev.tyre_sets, startMs: raceStartFor(t, ev, new Date(slotIso).getTime()) };
+    const stintOverview = stintPlanOpen ? null : renderStintOverview(t, shareMeta.startMs, ev.duration_minutes, shareMeta);
     if(stintOverview) info.appendChild(stintOverview);
     row.appendChild(info);
 
@@ -9829,21 +9851,19 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
     // The overview above already shows the whole plan to everyone - the
     // planner itself is for editing, so only your own team gets it; a
     // finished event opens every team's plan to everyone, read-only.
-    if(iAmIn || t._eventDone){
+    if(planEditable){
+      row.appendChild(renderStintPlan(t, ev, shareMeta));
+    }else if(iAmIn || t._eventDone){
       const stintToggle = document.createElement('button');
       stintToggle.type = 'button';
       stintToggle.className = 'te-stint-toggle';
-      const isStintOpen = !!teOpenStintPlan[t.id];
-      const readOnly = isTeamReadOnly(t);
-      stintToggle.textContent = isStintOpen
-        ? (readOnly ? 'Stintplan schließen ▴' : 'Bearbeiten schließen ▴')
-        : (readOnly ? 'Stintplan ansehen ▾' : 'Stintplan bearbeiten ▾');
+      stintToggle.textContent = stintPlanOpen ? 'Stintplan schließen ▴' : 'Stintplan ansehen ▾';
       stintToggle.addEventListener('click', () => {
         teOpenStintPlan[t.id] = !teOpenStintPlan[t.id];
         redrawTeamEvents();
       });
       row.appendChild(stintToggle);
-      if(isStintOpen) row.appendChild(renderStintPlan(t, ev));
+      if(stintPlanOpen) row.appendChild(renderStintPlan(t, ev, shareMeta));
     }
     if(t.dnf) addDnfCover(row, t, teamDnfInfo(t, raceStartFor(t, ev), ev.duration_minutes));
     detail.appendChild(row);
