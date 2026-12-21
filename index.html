@@ -1524,6 +1524,60 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .te-team-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
 .te-team-actions .te-dnf-btn{margin-left:10px;}
 
+/* Setup linked to a team: a row in the team card (members only) and a
+   fact on the "Dein nächstes Event" card. */
+.tsl-fact{min-width:0;}
+.tsl-fact .tsl-row{display:flex;align-items:center;gap:12px;}
+.tsl-fact .ns-fact-v.car{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;}
+.tsl-chip{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;}
+.tsl-chip.race{color:var(--green);border-color:rgba(34,197,94,.4);}
+.tsl-chip.quali{color:var(--violet);border-color:rgba(167,139,250,.4);}
+.tsl-chip.wet{color:#60a5fa;border-color:rgba(96,165,250,.4);}
+.tsl-chip.alt{color:var(--amber);border-color:rgba(255,176,32,.45);}
+.tsl-icon{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
+.tsl-icon:hover{border-color:var(--amber);color:var(--amber);}
+.tsl-box{flex-basis:100%;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);overflow:hidden;}
+.tsl-tile{display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap;}
+.tsl-k{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);width:56px;flex:none;}
+.tsl-file{flex:none;width:40px;height:40px;border-radius:10px;background:rgba(255,176,32,.1);color:var(--amber);display:flex;align-items:center;justify-content:center;}
+.tsl-main{flex:1;min-width:180px;}
+.tsl-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:18px;color:var(--text);display:flex;align-items:center;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere;}
+.tsl-meta{font-size:12.5px;color:var(--muted);margin-top:2px;}
+.tsl-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.tsl-btn{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:600 13.5px Inter,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer;}
+.tsl-btn:hover{border-color:var(--amber);}
+.tsl-btn.main{background:var(--amber);border-color:var(--amber);color:#111317;}
+.tsl-btn.x{width:40px;padding:0;justify-content:center;color:var(--red);border-color:rgba(232,92,74,.5);}
+.tsl-btn.on{border-color:var(--amber);color:var(--amber);}
+.tsl-btn:disabled{opacity:.5;cursor:default;}
+.tsl-list{border-top:1px solid var(--line);padding:8px;}
+.tsl-search{position:relative;display:flex;align-items:center;margin-bottom:8px;}
+.tsl-search>svg{position:absolute;left:12px;width:16px;height:16px;color:var(--muted);pointer-events:none;}
+.tsl-search input{flex:1;min-width:0;height:40px;padding:0 96px 0 36px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:500 13.5px Inter,sans-serif;outline:none;}
+.tsl-search input:focus{border-color:var(--amber);}
+.tsl-search input::placeholder{color:var(--muted);}
+.tsl-count{position:absolute;right:12px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);pointer-events:none;white-space:nowrap;}
+.tsl-empty{padding:14px 10px;color:var(--muted);font-size:13.5px;text-align:center;}
+.tsl-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 10px;border-radius:10px;border:1px solid transparent;background:none;color:var(--text);text-align:left;cursor:pointer;font:inherit;}
+.tsl-opt:hover{background:rgba(255,255,255,.04);}
+.tsl-opt.sel{border-color:var(--amber);background:rgba(255,176,32,.06);}
+.tsl-radio{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);}
+.tsl-opt.sel .tsl-radio{border-color:var(--amber);box-shadow:inset 0 0 0 4px #111317;background:var(--amber);}
+.tsl-o-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.tsl-o-name{font-weight:600;font-size:14px;overflow-wrap:anywhere;}
+.tsl-none{color:var(--muted);}
+.tsl-msg{padding:0 14px 12px;color:var(--red);font-size:13px;}
+@media (max-width:640px){
+  .tsl-k{width:100%;}
+  .tsl-btns{width:100%;flex-wrap:nowrap;gap:8px;}
+  .tsl-btns .tsl-btn:not(.x){flex:1 1 0;min-width:0;justify-content:center;padding:0 10px;}
+  .tsl-btns .tsl-btn.x{flex:none;}
+  .tsl-btns .tsl-btn svg{display:none;}
+  .tsl-fact .ns-fact-v.car{max-width:200px;}
+  .tsl-search input{padding-right:12px;}
+  .tsl-count{display:none;}
+}
+
 /* ---- Mobile: Team Events tab - the event list stacks above the detail
    card, slots go two-across, and the team action buttons / new-team form
    fields take the full card width instead of squeezing onto one line. ---- */
@@ -9585,6 +9639,188 @@ function stripeStintRows(list){
     .forEach((r, k) => r.classList.toggle('zebra', k % 2 === 1));
 }
 
+// ---- Setup linked to a team ----
+// Every team member sees and downloads the linked setup (also without the
+// Setups tab) via the functions team_setup / team_setup_content; linking,
+// changing and removing needs tab_setups (enforced by a DB trigger too).
+const TSL_ICON_FILE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>';
+const TSL_ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>';
+const TSL_ICON_DL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+const tslInfoCache = new Map(); // team id -> { setupId, promise }
+const tslPickerOpen = {};       // team id -> true while the picker is open
+const tslPickerQuery = {};      // team id -> search text (survives redraws)
+let tslFocusTeam = null;        // focus the search right after opening
+let tslSetupList = null;        // all setups (without content) for the picker
+
+function tslTeamSetup(team){
+  if(!team.setup_id) return Promise.resolve(null);
+  const hit = tslInfoCache.get(team.id);
+  if(hit && hit.setupId === team.setup_id) return hit.promise;
+  const promise = pitwallClient.rpc('team_setup', { p_team: team.id })
+    .then(({ data, error }) => { if(error) throw error; return (data && data[0]) || null; })
+    .catch(e => { console.error('Load team setup failed:', e.message); tslInfoCache.delete(team.id); return null; });
+  tslInfoCache.set(team.id, { setupId: team.setup_id, promise });
+  return promise;
+}
+async function tslDownload(team){
+  const { data, error } = await pitwallClient.rpc('team_setup_content', { p_team: team.id });
+  const row = data && data[0];
+  if(error || !row){
+    console.error('Download team setup failed:', error && error.message);
+    await pitwallConfirm('Setup konnte nicht geladen werden.', { confirmText: 'OK', cancelText: 'Schließen' });
+    return;
+  }
+  swDownloadBlob(new Blob([row.content], { type: 'application/octet-stream' }), swSafeFileName(row.file_name));
+}
+function tslChips(s){
+  const p = escapeText(s.purpose || '');
+  return `<span class="tsl-chip ${p}">${escapeText(SW_PURPOSES[s.purpose] || s.purpose || '')}</span>` + (s.outdated ? '<span class="tsl-chip alt">alte Version</span>' : '');
+}
+function tslMeta(s){
+  if(!s.car_name) return '';
+  const nb = t => escapeText(t).replace(/ /g, '&nbsp;');
+  return [escapeText(s.car_name || ''), 'Auto&nbsp;' + nb(s.car_version && s.car_version !== '0' ? s.car_version : '?'), 'LMU&nbsp;' + nb(s.game_version || '?'), nb(swTrackLabel(s.track))].join(' · ');
+}
+// "Dein nächstes Event": the linked setup next to the car.
+function tslHeroFact(team){
+  if(!team.setup_id) return null;
+  const f = document.createElement('div');
+  f.className = 'ns-fact tsl-fact';
+  f.hidden = true;
+  tslTeamSetup(team).then(s => {
+    if(!s) return;
+    f.innerHTML = `<span class="ns-fact-k">Setup</span><div class="tsl-row"><span class="ns-fact-v car" title="${escapeText(s.file_name)}">${escapeText(s.name)}</span>${tslChips(s)}<button type="button" class="tsl-icon" aria-label="Setup herunterladen" title="Setup herunterladen">${TSL_ICON_DL}</button></div>`;
+    f.querySelector('button').addEventListener('click', () => tslDownload(team));
+    f.hidden = false;
+  });
+  return f;
+}
+async function tslLoadSetupList(){
+  const { data, error } = await pitwallClient.from('lmu_setups')
+    .select('id,user_id,name,file_name,track,car_key,car_name,car_class,car_version,game_version,purpose,profiles(username)')
+    .order('created_at', { ascending: false });
+  if(error) throw error;
+  let cars = {};
+  try{
+    const { data: vers } = await pitwallClient.from('lmu_versions').select('kind,key,version');
+    (vers || []).forEach(v => { if(v.kind === 'car') cars[v.key] = v.version; });
+  }catch(e){ /* versions are optional */ }
+  return (data || []).map(s => Object.assign(s, {
+    outdated: !!cars[s.car_key] && !!s.car_version && s.car_version !== '0' && swCompareVersions(s.car_version, cars[s.car_key]) < 0
+  }));
+}
+const tslNorm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function tslMatchScore(s, team, ev){
+  let score = 0;
+  const car = tslNorm(team.car), sc = tslNorm(s.car_name);
+  if(car && sc && (car === sc || car.includes(sc) || sc.includes(car))) score += 2;
+  const tr = tslNorm(ev && ev.track), st = tslNorm(swTrackLabel(s.track)), raw = tslNorm(s.track);
+  if(tr && st && (tr.includes(st) || st.includes(tr) || raw.includes(tr) || tr.includes(raw))) score += 1;
+  return score;
+}
+function tslSearchText(s){
+  return [s.name, s.file_name, s.track, swTrackLabel(s.track), s.car_name, s.car_class, SW_PURPOSES[s.purpose] || s.purpose,
+    'lmu ' + s.game_version, s.game_version, 'auto ' + s.car_version, s.car_version, s.profiles && s.profiles.username].join(' ').toLowerCase();
+}
+async function tslSaveLink(team, setupId){
+  const { error } = await pitwallClient.from('team_event_teams').update({ setup_id: setupId }).eq('id', team.id);
+  if(error){
+    console.error('Link team setup failed:', error.message);
+    await pitwallConfirm('Setup konnte nicht gespeichert werden: ' + error.message, { confirmText: 'OK', cancelText: 'Schließen' });
+    return;
+  }
+  team.setup_id = setupId;
+  tslInfoCache.delete(team.id);
+  delete tslPickerOpen[team.id];
+  tslPickerQuery[team.id] = '';
+  loadTeamEvents();
+  refreshNextStartHero('dash-next-start', 'message');
+}
+// Team card (members only): linked setup with download; with tab_setups
+// also change / remove / link, picked from a searchable list.
+function renderTeamSetupBox(team, ev, canLink){
+  if(!team.setup_id && !canLink) return null;
+  const box = document.createElement('div');
+  box.className = 'tsl-box';
+  const draw = (s) => {
+    const open = !!tslPickerOpen[team.id];
+    box.innerHTML = s
+      ? `<div class="tsl-tile"><span class="tsl-k">Setup</span><span class="tsl-file">${TSL_ICON_FILE}</span><div class="tsl-main"><div class="tsl-name">${escapeText(s.name)}${tslChips(s)}</div><div class="tsl-meta">${tslMeta(s)}</div></div>
+         <div class="tsl-btns"><button type="button" class="tsl-btn" data-a="dl">${TSL_ICON_DL}Herunterladen</button>${canLink ? `<button type="button" class="tsl-btn${open ? ' on' : ''}" data-a="wahl">Ändern</button><button type="button" class="tsl-btn x" data-a="weg" aria-label="Setup entfernen" title="Setup entfernen">✕</button>` : ''}</div></div>`
+      : `<div class="tsl-tile"><span class="tsl-k">Setup</span><span class="tsl-main tsl-none">Kein Setup verlinkt</span>${canLink ? `<div class="tsl-btns"><button type="button" class="tsl-btn${open ? ' on' : ' main'}" data-a="wahl">Setup verlinken</button></div>` : ''}</div>`;
+    if(open && canLink) box.appendChild(renderPicker(s));
+    box.onclick = async e => {
+      const b = e.target.closest('[data-a]');
+      if(!b) return;
+      if(b.dataset.a === 'dl') tslDownload(team);
+      else if(b.dataset.a === 'wahl'){
+        tslPickerOpen[team.id] = !tslPickerOpen[team.id];
+        tslPickerQuery[team.id] = '';
+        if(tslPickerOpen[team.id]){ tslSetupList = null; tslFocusTeam = team.id; } // fresh list incl. new uploads
+        draw(s);
+      }
+      else if(b.dataset.a === 'weg'){
+        if(await pitwallConfirm(`Setup „${s.name}“ vom Team entfernen?`, { confirmText: 'Entfernen', danger: true })) tslSaveLink(team, null);
+      }
+    };
+  };
+  function renderPicker(current){
+    const list = document.createElement('div');
+    list.className = 'tsl-list';
+    list.innerHTML = `<div class="tsl-search">${TSL_ICON_SEARCH}<input type="search" class="tsl-in" placeholder="Name, Strecke, Auto, Version …" aria-label="Setup suchen" autocomplete="off" spellcheck="false"><span class="tsl-count"></span></div><div class="tsl-opts"><div class="tsl-empty">Setups werden geladen …</div></div>`;
+    const inp = list.querySelector('.tsl-in'), opts = list.querySelector('.tsl-opts'), cnt = list.querySelector('.tsl-count');
+    const MAX = 60;
+    inp.value = tslPickerQuery[team.id] || '';
+    const paint = () => {
+      const all = tslSetupList || [];
+      const q = inp.value.trim().toLowerCase();
+      let hits;
+      if(q){
+        const words = q.split(/\s+/);
+        hits = all.filter(s => { const t = tslSearchText(s); return words.every(w => t.includes(w)); });
+      }else{
+        const scored = all.map(s => [tslMatchScore(s, team, ev), s]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+        hits = scored.length ? scored.map(x => x[1]) : all;
+      }
+      hits = hits.slice().sort((a, b) => tslMatchScore(b, team, ev) - tslMatchScore(a, team, ev));
+      const shown = hits.slice(0, MAX);
+      opts.innerHTML = (shown.map(s => `<button type="button" class="tsl-opt${current && current.id === s.id ? ' sel' : ''}" data-id="${escapeText(s.id)}"><span class="tsl-radio"></span><span class="tsl-o-main"><span class="tsl-o-name">${escapeText(s.name)}</span><span class="tsl-meta">${tslMeta(s)}</span></span>${tslChips(s)}</button>`).join('')
+        || '<div class="tsl-empty">Keine Setups gefunden</div>')
+        + (hits.length > MAX ? `<div class="tsl-empty">${hits.length - MAX} weitere – Suche genauer eingeben</div>` : '')
+        + `<button type="button" class="tsl-opt${current ? '' : ' sel'}" data-id=""><span class="tsl-radio"></span><span class="tsl-o-main tsl-none">Kein Setup</span></button>`;
+      cnt.textContent = q ? `${hits.length} von ${all.length}` : `${hits.length} Setups`;
+    };
+    inp.addEventListener('input', () => { tslPickerQuery[team.id] = inp.value; paint(); });
+    opts.addEventListener('click', e => {
+      const b = e.target.closest('[data-id]');
+      if(!b) return;
+      e.stopPropagation();
+      const id = b.dataset.id || null;
+      if(id === (current ? current.id : null)){ delete tslPickerOpen[team.id]; tslPickerQuery[team.id] = ''; draw(current); return; }
+      tslSaveLink(team, id);
+    });
+    (tslSetupList ? Promise.resolve() : tslLoadSetupList().then(l => { tslSetupList = l; }))
+      .then(paint)
+      .catch(e => { console.error('Load setups failed:', e.message); opts.innerHTML = '<div class="tsl-empty">Setups konnten nicht geladen werden.</div>'; });
+    inp.dataset.team = team.id;
+    // Keep typing when a realtime redraw replaces the card; on a PC also
+    // focus the search right after opening.
+    const old = document.activeElement;
+    const keep = old && old.classList && old.classList.contains('tsl-in') && old.dataset.team === team.id;
+    const first = tslFocusTeam === team.id && window.matchMedia('(min-width: 641px)').matches;
+    if(tslFocusTeam === team.id) tslFocusTeam = null;
+    if(keep || first) setTimeout(() => { inp.focus(); const n = inp.value.length; try{ inp.setSelectionRange(n, n); }catch(e){} }, 0);
+    return list;
+  }
+  if(team.setup_id){
+    draw({ name: '…', purpose: '', car_name: '', track: '' });
+    tslTeamSetup(team).then(s => draw(s));
+  }else{
+    draw(null);
+  }
+  return box;
+}
+
 function renderSlotDetail(ev, slotIso, teamsHere, carData){
   const detail = document.createElement('div');
   detail.className = 'te-slot-detail';
@@ -9755,6 +9991,11 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
     const actionsGroup = document.createElement('div');
     actionsGroup.className = 'te-team-actions';
     row.appendChild(actionsGroup);
+    // Linked setup: members only; linking needs the Setups tab right.
+    if(iAmIn){
+      const setupBox = renderTeamSetupBox(t, ev, can('tab_setups') && !t._eventDone && !t.dnf);
+      if(setupBox) row.appendChild(setupBox);
+    }
 
     // Finished event: no joining, leaving, adding, deleting or DNF anymore.
     if(currentProfile && !t._eventDone){
@@ -10575,7 +10816,7 @@ function formatDayTab(d){
 // Shared between the main list and the single-event draft editor so the
 // two select() calls can't silently drift apart the way they already have
 // once this session.
-const TEAM_EVENT_TEAMS_COLUMNS = 'id,event_id,slot_time,name,car,car_number,created_by,est_lap_time_seconds,tank_liters,consumption_per_lap,resource_type,max_stint_minutes,refuel_reserve_laps,stints_locked,dnf,dnf_at,lap_time_locked,quali_tyre_sets,durations_locked,recalc_locked,team_event_members(id,user_id,manual_name,note,leave_requested,profiles(username)),team_stints(id,position,user_id,spotter_id,duration_minutes,laps,laps_increased,driver_name,spotter_name,edited,tire_fl,tire_fr,tire_rl,tire_rr,tires_from_quali,remaining_minutes,ist_added,pit_seconds,tires_actual,laps_by_app,consumption_per_lap,team_stint_comments(id,user_id,body,created_at,updated_at,incident_id,profiles(username)),driver:profiles!user_id(username),spotter:profiles!spotter_id(username)),team_incidents(id,stint_id,created_by,occurred_at,lap,driver_name,kind,damage,body,source),team_plan_changes(id,created_by,created_at,reason,from_position,to_position,undone_at),team_live(*),team_laps(lap,lap_time,valid,pit,stint_position,ve,fuel)';
+const TEAM_EVENT_TEAMS_COLUMNS = 'id,event_id,slot_time,name,car,car_number,created_by,est_lap_time_seconds,tank_liters,consumption_per_lap,resource_type,max_stint_minutes,refuel_reserve_laps,stints_locked,dnf,dnf_at,setup_id,lap_time_locked,quali_tyre_sets,durations_locked,recalc_locked,team_event_members(id,user_id,manual_name,note,leave_requested,profiles(username)),team_stints(id,position,user_id,spotter_id,duration_minutes,laps,laps_increased,driver_name,spotter_name,edited,tire_fl,tire_fr,tire_rl,tire_rr,tires_from_quali,remaining_minutes,ist_added,pit_seconds,tires_actual,laps_by_app,consumption_per_lap,team_stint_comments(id,user_id,body,created_at,updated_at,incident_id,profiles(username)),driver:profiles!user_id(username),spotter:profiles!spotter_id(username)),team_incidents(id,stint_id,created_by,occurred_at,lap,driver_name,kind,damage,body,source),team_plan_changes(id,created_by,created_at,reason,from_position,to_position,undone_at),team_live(*),team_laps(lap,lap_time,valid,pit,stint_position,ve,fuel)';
 
 // Every team query wants the same columns and the same order (teams by
 // creation, stints by position) - `filter` adds the event condition.
@@ -11027,6 +11268,8 @@ function renderNextStartHero(info){
       </div>
       ${team.car ? `<div class="ns-fact"><span class="ns-fact-k">Auto</span><span class="ns-fact-v car">${escapeText(team.car)}</span></div>` : ''}
     </div>`;
+  const setupFact = tslHeroFact(team);
+  if(setupFact) main.querySelector('.ns-facts').appendChild(setupFact);
   top.appendChild(main);
 
   const plan = document.createElement('div');
