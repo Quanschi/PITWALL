@@ -6891,22 +6891,24 @@ async function recalcFromStint(team, ev, idx){
   });
   if(logError) console.error('Log plan change failed:', logError.message);
   let nextPosition = Math.max(...fresh.map(s => s.position)) + 1;
+  const jobs = [];
   for(let k = 0; k < Math.max(lapsPlan.length, following.length); k++){
     if(k < lapsPlan.length && k < following.length){
       const s = following[k];
       if(s.laps === lapsPlan[k] && s.duration_minutes === minutes[k]) continue;
-      const { error: e } = await pitwallClient.from('team_stints').update({ laps: lapsPlan[k], duration_minutes: minutes[k], ...(live ? { edited: true, laps_increased: lapsPlan[k] > (s.laps ?? 0) } : {}) }).eq('id', s.id);
-      if(e) console.error('Update stint failed:', e.message);
+      jobs.push(pitwallClient.from('team_stints').update({ laps: lapsPlan[k], duration_minutes: minutes[k], ...(live ? { edited: true, laps_increased: lapsPlan[k] > (s.laps ?? 0) } : {}) }).eq('id', s.id)
+        .then(({ error: e }) => { if(e) console.error('Update stint failed:', e.message); }));
     }else if(k < lapsPlan.length){
-      const { error: e } = await pitwallClient.from('team_stints').insert({ team_id: team.id, position: nextPosition++, laps: lapsPlan[k], duration_minutes: minutes[k], laps_increased: live });
-      if(e) console.error('Add stint failed:', e.message);
+      jobs.push(pitwallClient.from('team_stints').insert({ team_id: team.id, position: nextPosition++, laps: lapsPlan[k], duration_minutes: minutes[k], laps_increased: live })
+        .then(({ error: e }) => { if(e) console.error('Add stint failed:', e.message); }));
     }else{
       const s = following[k];
       if(s.laps === 0 && s.duration_minutes === 0) continue;
-      const { error: e } = await pitwallClient.from('team_stints').update({ laps: 0, duration_minutes: 0 }).eq('id', s.id);
-      if(e) console.error('Update stint failed:', e.message);
+      jobs.push(pitwallClient.from('team_stints').update({ laps: 0, duration_minutes: 0 }).eq('id', s.id)
+        .then(({ error: e }) => { if(e) console.error('Update stint failed:', e.message); }));
     }
   }
+  await Promise.all(jobs);
   loadTeamEvents();
 }
 
@@ -8084,17 +8086,20 @@ function renderStintPlan(team, ev){
     return { patches, newStints };
   }
 
+  // Alle Stints gleichzeitig schreiben statt nacheinander: gleich viele Anfragen, aber der ganze
+  // Plan steht nach einer Antwortzeit in der Datenbank (Overlay der Spotter-App zeigt ihn schneller).
   async function commitStintChanges(patches, newStints){
-    for(const p of patches){
+    const jobs = patches.map(p => {
       const { id, ...patch } = p;
       if(lapTime > 0 && patch.laps != null && patch.duration_minutes == null) patch.duration_minutes = durationFor(patch.laps);
-      const { error } = await pitwallClient.from('team_stints').update(live ? { ...patch, edited: true } : patch).eq('id', id);
-      if(error) console.error('Update stint failed:', error.message);
-    }
+      return pitwallClient.from('team_stints').update(live ? { ...patch, edited: true } : patch).eq('id', id)
+        .then(({ error }) => { if(error) console.error('Update stint failed:', error.message); });
+    });
     if(newStints.length){
-      const { error } = await pitwallClient.from('team_stints').insert(newStints);
-      if(error) console.error('Add overflow stint failed:', error.message);
+      jobs.push(pitwallClient.from('team_stints').insert(newStints)
+        .then(({ error }) => { if(error) console.error('Add overflow stint failed:', error.message); }));
     }
+    await Promise.all(jobs);
     loadTeamEvents();
   }
 
