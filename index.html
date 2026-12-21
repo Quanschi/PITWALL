@@ -5664,15 +5664,19 @@ function updateScheduleLinkVisibility(game){
 // to call after any change, anywhere, without disturbing whatever the user
 // currently has typed into the form on the left.
 async function refreshEventEditorPreview(){
-  if(!teEditorEventId) return;
-  const { data: ev, error } = await pitwallClient.from('team_events').select('*').eq('id', teEditorEventId).maybeSingle();
+  // Id festhalten: Wird der Editor während des Ladens geschlossen, ist teEditorEventId danach null.
+  const eventId = teEditorEventId;
+  if(!eventId) return;
+  const { data: ev, error } = await pitwallClient.from('team_events').select('*').eq('id', eventId).maybeSingle();
+  if(teEditorEventId !== eventId) return;
   if(error || !ev){
     if(error) console.error('Load draft event failed:', error.message);
     closeEventEditor();
     return;
   }
 
-  const { data: teams, error: teamsError } = await selectTeams(q => q.eq('event_id', teEditorEventId));
+  const { data: teams, error: teamsError } = await selectTeams(q => q.eq('event_id', eventId));
+  if(teEditorEventId !== eventId) return;
   if(teamsError) console.error('Load draft teams failed:', teamsError.message);
 
   const carData = await loadCarsByClass();
