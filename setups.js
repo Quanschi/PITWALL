@@ -819,7 +819,6 @@ function swVersionLine(row){
     old ? swEl('span', { text: '(aktuell ' + latest + ')' }) : null);
 }
 function swCard(row){
-  const kv = swKeyValues(row.parsed);
   const open = () => { swDetailId = row.id; swRender(); window.scrollTo({ top: 0 }); };
   const granted = swFolderState === 'granted';
   const sel = swSelected.has(row.id);
@@ -832,16 +831,11 @@ function swCard(row){
       swEl('div', { class: 'sw-card-tags' },
         swEl('span', { class: 'sw-chip sw-track-chip' }, swIcon('pin'), swTrackLabel(row.track)),
         swPurposeChip(row.purpose))),
-    swEl('div', { class: 'sw-kv' },
-      swEl('div', {}, swEl('span', { text: 'HECKFLÜGEL' }), swEl('b', { text: kv.wing })),
-      swEl('div', {}, swEl('span', { text: 'BREMSBALANCE' }), swEl('b', { text: kv.bb })),
-      swEl('div', {}, swEl('span', { text: 'TC · ABS' }), swEl('b', { text: kv.tcAbs }))),
     swVersionLine(row),
     swEl('div', { class: 'sw-card-actions' },
       swEl('button', { type: 'button', class: 'fc-btn primary small sw-btn-ico', onclick: () => granted ? swSaveToLmu([row]) : swDownloadOne(row) },
         swIcon('down'), granted ? 'In LMU speichern' : 'Herunterladen'),
-      swEl('button', { type: 'button', class: 'fc-btn ghost small', text: 'Ansehen', onclick: open }),
-      swEl('span', { class: 'sw-compound', text: kv.compound || '' })));
+      swEl('button', { type: 'button', class: 'fc-btn ghost small', text: 'Ansehen', onclick: open })));
   if(swSelectMode){
     // While selecting, the whole card (its buttons too) toggles the selection.
     const toggle = e => {
