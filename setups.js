@@ -64,6 +64,7 @@ function swClassLabel(token){
   if(t === 'hypercar' || t === 'lmh' || t === 'lmdh') return 'Hypercar';
   if(t.startsWith('lmp2')) return 'LMP2';
   if(t === 'lmp3') return 'LMP3';
+  if(t === 'ic' || t.startsWith('garage')) return 'IC';
   return token ? String(token).replace(/_/g, ' ') : 'Sonstige';
 }
 // Reads an .svm. Throws a readable German message if it is not one.

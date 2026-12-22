@@ -4995,7 +4995,7 @@ pitwallClient.auth.onAuthStateChange(async (event, session) => {
 // ---- Logbook form: track/layout and class/car are chosen from lmuportal's
 // own reference data (same source as the Schedule tab), not free text - so
 // entries stay consistent and match the game's actual roster. ----
-const CLASS_COLOR_OVERRIDES = { LMGT3: '#22c55e', GTE: '#eab308', LMP2: '#60a5fa', 'Garage 56': '#f97316' };
+const CLASS_COLOR_OVERRIDES = { LMGT3: '#22c55e', GTE: '#eab308', LMP2: '#60a5fa', 'Garage 56': '#f97316', IC: '#f97316' };
 
 let carsByClassPromise = null;
 function loadCarsByClass(){
@@ -5004,6 +5004,11 @@ function loadCarsByClass(){
       supabaseSelect('car_class', 'select=class_id,display_name,sort_order,badge_colour&order=sort_order.asc'),
       supabaseSelect('car', 'select=friendly,class_id&order=friendly.asc'),
     ]).then(([classes, cars]) => {
+      // IC (Innovative Car, the Garage 56 Camaro) is missing in lmuportal's lists so far.
+      if(classes.length && !classes.some(c => /^ic$|garage/i.test(`${c.class_id}`) || /^ic$|garage/i.test(`${c.display_name}`))){
+        classes = classes.concat({ class_id: 'ic', display_name: 'IC' });
+        cars = cars.concat({ class_id: 'ic', friendly: 'Chevrolet Camaro ZL1' });
+      }
       const carsByClass = {};
       cars.forEach(c => { (carsByClass[c.class_id] = carsByClass[c.class_id] || []).push(c.friendly); });
       const colorByClassName = {};
@@ -6382,6 +6387,8 @@ const STINT_CLASS_PRESETS = {
     resource: 'Fuel', tankLiters: 90, consumptionPerLap: 2.5, paceFactor: 1.12,
     secondaryResource: 'VE', secondaryConsumptionPercent: 4.0,
   },
+  // Garage 56 Camaro: no Virtual Energy. No known tank/consumption values yet, so they stay empty.
+  IC: { resource: 'Fuel', tankLiters: null, consumptionPerLap: null, paceFactor: 1.10 },
 };
 const STINT_TRACK_PRESETS = {
   'Le Mans': { refLapSeconds: 208.0 },
@@ -6547,7 +6554,7 @@ function detectClassPreset(team, ev){
     const accAliases = { GT3: 'GT3', GT4: 'GT4', GTC: 'GTC', CUP: 'GTC', TCX: 'TCX', M2: 'TCX' };
     return accAliases[raw] || null;
   }
-  const aliases = { LMH: 'Hypercar', HYPERCAR: 'Hypercar', LMP2: 'LMP2', LMP3: 'LMP3', GTE: 'GTE', LMGT3: 'LMGT3', GT3: 'LMGT3' };
+  const aliases = { LMH: 'Hypercar', HYPERCAR: 'Hypercar', LMP2: 'LMP2', LMP3: 'LMP3', GTE: 'GTE', LMGT3: 'LMGT3', GT3: 'LMGT3', IC: 'IC', 'GARAGE 56': 'IC' };
   return aliases[raw] || null;
 }
 
@@ -7111,6 +7118,7 @@ const TIRE_COMPOUNDS_BY_CLASS = {
   LMP3: ['Medium', 'Wet'],
   GTE: ['Medium', 'Wet'],
   LMGT3: ['Medium', 'Wet'],
+  IC: ['Medium', 'Wet'],
 };
 const TIRE_CORNERS = [['tire_fl', 'VL'], ['tire_fr', 'VR'], ['tire_rl', 'HL'], ['tire_rr', 'HR']];
 
@@ -7177,9 +7185,15 @@ const TIRE_CARS = {
     tires: { fl: [27.6, 70.7, 19.4, 55.8], fr: [153, 70.7, 19.4, 55.8], rl: [25.8, 287.8, 23, 57.7], rr: [151.2, 287.8, 23, 57.7] },
     body: 'M100 28.8 C133.6 28.8 156.5 32.6 167.1 44.1 C174.2 55.5 176 70.7 176 89.8 L176 130.4 C174.2 147.9 170.7 157.6 168.9 173.1 L168.9 252.8 C172.4 266.4 177.7 278.1 177.7 295.5 L177.7 355 C177.7 374 170.7 385.5 154.8 389.3 L45.2 389.3 C29.3 385.5 22.3 374 22.3 355 L22.3 295.5 C22.3 278.1 27.6 266.4 31.1 252.8 L31.1 173.1 C29.3 157.6 25.8 147.9 24 130.4 L24 89.8 C24 70.7 25.8 55.5 32.9 44.1 C43.5 32.6 66.4 28.8 100 28.8 Z M64.7 180.9 Q100 167.3 135.3 180.9 L130 212 Q100 204.2 70 212 Z M70 212 Q100 204.2 130 212 L128.3 287.8 Q100 293.6 71.7 287.8 Z',
     detail: 'M34.6 34.5 Q100 21.2 165.4 34.5 M52.3 46 C59.4 93.6 62.9 142 64.7 179 M147.7 46 C140.6 93.6 137.1 142 135.3 179 M70 112.9 L91.2 109 L91.2 130.4 L70 134.3 Z M130 112.9 L108.8 109 L108.8 130.4 L130 134.3 Z M32.9 57.4 C39.9 49.8 50.5 46 59.4 46 M167.1 57.4 C160.1 49.8 149.5 46 140.6 46 M31.1 198.4 L18.7 192.6 L18.7 206.2 L31.1 210 Z M168.9 198.4 L181.3 192.6 L181.3 206.2 L168.9 210 Z M71.7 287.8 Q100 293.6 128.3 287.8 L133.6 322.6 Q100 328.3 66.4 322.6 Z M78.8 330.2 L78.8 364.5 M121.2 330.2 L121.2 364.5 M31.1 229.5 L31.1 248.9 M168.9 229.5 L168.9 248.9 M59.4 389.3 L59.4 398.8 M140.6 389.3 L140.6 398.8 M34.6 213.9 L68.2 212 M165.4 213.9 L131.8 212 M75.3 32.6 L124.7 32.6 L121.2 42.2 L78.8 42.2 Z'
+  },
+  IC: {
+    wing: [33, 167, 383, 9, -4],
+    tires: { fl: [26.5, 72, 23, 54], fr: [150.5, 72, 23, 54], rl: [26.5, 285, 23, 54], rr: [150.5, 285, 23, 54] },
+    body: 'M100 20.7 C133 20.7 155 23 165.5 32.5 C173 43 175.5 62 175.5 84 L175.5 130 C174.8 146 172.5 158 172 176 L172 250 C173 268 176.2 282 176.2 300 L176.2 356 C176.2 380 173.5 394 162 397.5 L38 397.5 C26.5 394 23.8 380 23.8 356 L23.8 300 C23.8 282 27 268 28 250 L28 176 C27.5 158 25.2 146 24.5 130 L24.5 84 C24.5 62 27 43 34.5 32.5 C45 23 67 20.7 100 20.7 Z M59 166 Q100 150 141 166 L133.5 206 Q100 198 66.5 206 Z M66.5 206 Q100 198 133.5 206 L131.5 268 Q100 274 68.5 268 Z',
+    detail: 'M36 25.5 Q100 12.5 164 25.5 M68.5 268 Q100 274 131.5 268 L139 322 Q100 328 61 322 Z M72 208 L74 264 M128 208 L126 264 M61 326 L58 372 Q100 376 142 372 L139 326 M52 40 C57 84 59 128 59 163 M66 92 L86 88 L86 106 L66 110 Z M33 47 C41 40.5 52 37 63 36.5 L62 43 C52 43.5 43 47 35 53 Z M28 193 L15.5 187 L15.5 200 L28 204 Z M28 213 L62 209 M28 266 L66 262 M25 40 L17 45 L17 50 L25 47 M24.5 54 L17 59 L17 64 L24.5 61 M57 397.8 L57 407 M78 398.8 L78 408 M148 40 C143 84 141 128 141 163 M134 92 L114 88 L114 106 L134 110 Z M167 47 C159 40.5 148 37 137 36.5 L138 43 C148 43.5 157 47 165 53 Z M172 193 L184.5 187 L184.5 200 L172 204 Z M172 213 L138 209 M172 266 L134 262 M175 40 L183 45 L183 50 L175 47 M175.5 54 L183 59 L183 64 L175.5 61 M143 397.8 L143 407 M122 398.8 L122 408'
   }
 };
-const TIRE_CAR_OF_CLASS = { Hypercar: 'Hypercar', LMP2: 'LMP2', LMP3: 'LMP3', GTE: 'LMGTE', LMGT3: 'LMGT3' };
+const TIRE_CAR_OF_CLASS = { Hypercar: 'Hypercar', LMP2: 'LMP2', LMP3: 'LMP3', GTE: 'LMGTE', LMGT3: 'LMGT3', IC: 'IC' };
 const TIRE_POS_NAMES = { fl: 'Vorn links', fr: 'Vorn rechts', rl: 'Hinten links', rr: 'Hinten rechts' };
 
 let tirePop = null; // { el, team, stintId, sel, mode, live, budget }
@@ -11923,7 +11937,7 @@ let fcLibState = { owner: 'all', onlyGame: true, sort: 'new', group: 'car', quer
 const FC_RECENT_KEY = 'pitwall-fuel-recent';
 const FC_SHARE_DEFAULT_KEY = 'pitwall-fuel-share-default';
 // The class presets' keys -> lmuportal's class ids (for the car list).
-const FC_LMU_CLASS_IDS = { Hypercar: 'hypercar', LMP2: 'lmp2', LMP3: 'lmp3', GTE: 'gte', LMGT3: 'lmgt3' };
+const FC_LMU_CLASS_IDS = { Hypercar: 'hypercar', LMP2: 'lmp2', LMP3: 'lmp3', GTE: 'gte', LMGT3: 'lmgt3', IC: 'ic' };
 const FC_FIELD_LABELS = {
   game: 'Spiel', klasse: 'Klasse', car: 'Fahrzeug', track: 'Strecke', mode: 'Modus', resource: 'Energieart',
   laptime: 'Rundenzeit', durationH: 'Renndauer', durationM: 'Renndauer', lapcount: 'Runden',
