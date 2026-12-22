@@ -9665,7 +9665,7 @@ async function tslDownload(team){
     await pitwallConfirm('Setup konnte nicht geladen werden.', { confirmText: 'OK', cancelText: 'Schließen' });
     return;
   }
-  swDownloadBlob(new Blob([row.content], { type: 'application/octet-stream' }), swSafeFileName(row.file_name));
+  swDownloadBlob(new Blob([row.content], { type: 'application/octet-stream' }), swLmuFileName(row.file_name));
 }
 function tslChips(s){
   const p = escapeText(s.purpose || '');
