@@ -1,18 +1,19 @@
 // ---- Trophäen tab: the team's trophy cabinet in 3D. ----
 // One row per memory in public.team_trophies (RLS: "tab_dashboard" reads,
-// "trophies_edit" writes); pictures are shrunk in the browser and stored in
-// the private bucket "trophies". The 3D part is vendor/trophy3d.js (built from
-// vendor/trophy3d.src.js), loaded the first time the tab is shown.
+// "trophies_edit" writes); pictures and own 3D models are shrunk in the browser
+// and stored in the private bucket "trophies". The 3D part is vendor/trophy3d.js (built from
+// trophy3d/), loaded the first time the tab is shown.
 // Everything typed in by drivers is shown with textContent or drawn on a
 // canvas, never as HTML.
 // Needs from index.html: pitwallClient, currentProfile, can(), pitwallAlert;
 // from setups.js: swEl().
 
 const TRO_SLOTS = 15; // per cabinet, same as in the 3D part
-const TRO_FORMS = ['Pokal', 'Teller', 'Kristall', 'Helm', 'Auto', 'Reifen', 'Stoppuhr', 'Bild', 'Zitat'];
-const TRO_COLORS = [['Gold', '#F2B632'], ['Silber', '#D5DAE0'], ['Bronze', '#C27A43'], ['Schwarz', '#23262C'], ['Rot', '#CC2116'], ['Blau', '#2C6BD6'], ['Grün', '#1FA653'], ['Weiß', '#ECEBE6']];
-const TRO_PICTURE_FORM = 7;
-const TRO_COLUMNS = 'id,slot,form,color,title,note,result,track,happened_on,image,created_by_name,deleted_at,profiles(username)';
+const TRO_COLORS = [['Gold', '#F2B632', 1], ['Silber', '#D5DAE0', 1], ['Bronze', '#C27A43', 1], ['Schwarz', '#15171B', 0], ['Rot', '#E3241B', 0], ['Blau', '#2C6BD6', 0], ['Grün', '#1FA653', 0], ['Weiß', '#F4F2EC', 0]];
+const TRO_FINISHES = ['Lack', 'Metall', 'Matt', 'Carbon'];
+const TRO_COLUMNS = 'id,slot,form,color,color2,finish,pattern,number,size,yaw,model,image,image_on,title,note,result,track,happened_on,created_by_name,deleted_at,profiles(username)';
+const TRO_FILE_CACHE = 'pitwall-trophies'; // pictures and models, saves downloads
+const TRO_MODEL_MAX = 3 * 1024 * 1024;
 const TRO_ICONS = {
   close: 'M6 6l12 12M18 6L6 18', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7',
   edit: 'M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4',
@@ -38,7 +39,11 @@ let troToastTimer = null;
 let troPanelKey = '';
 let troFocusKey = '';
 let troMoving = false;
-const troImages = new Map(); // path -> blob URL, or a promise while loading
+const troFiles = new Map(); // path -> blob URL (picture) or ArrayBuffer (model), or a promise while loading
+const troThumbs = new Map(); // model -> preview picture
+let troThumbRun = 0;
+let troModelNo = 0;
+let troTab = 'look';      // form: 'look' | 'memory'
 
 const troCanEdit = () => can('trophies_edit');
 const troAt = slot => troItems.find(x => x.slot === slot);
@@ -64,21 +69,36 @@ async function troLoad(force){
 }
 async function troPurge(item){
   const { error } = await pitwallClient.from('team_trophies').delete().eq('id', item.id).not('deleted_at', 'is', null);
-  if(!error && item.image) troDropImage(item.image);
+  if(!error) [item.image, item.model].forEach(path => { if(path) troDropFile(path); });
 }
-function troDropImage(path){
-  pitwallClient.storage.from('trophies').remove([path]).then(({ error }) => { if(error) console.error('Trophy image not removed:', error.message); });
+function troDropFile(path){
+  troCache(c => c.delete(troCacheKey(path)));
+  pitwallClient.storage.from('trophies').remove([path]).then(({ error }) => { if(error) console.error('Trophy file not removed:', error.message); });
 }
-// Blob URL of a stored picture; undefined while it loads (renders again then).
-function troImage(path){
+const troCacheKey = path => new URL(`trophy-files/${path}`, location.href).href;
+// The browser cache is only a shortcut: without it the file is downloaded.
+async function troCache(use){
+  try{ return await use(await caches.open(TRO_FILE_CACHE)); }catch(err){ return undefined; }
+}
+window.troForget = () => { if(window.caches) caches.delete(TRO_FILE_CACHE).catch(() => {}); };
+// Stored picture (blob URL) or model (ArrayBuffer); undefined while it loads
+// (renders again then).
+function troFile(path){
   if(!path) return undefined;
-  const known = troImages.get(path);
-  if(known) return typeof known === 'string' ? known : undefined;
-  troImages.set(path, pitwallClient.storage.from('trophies').download(path).then(({ data, error }) => {
-    if(error) throw error;
-    troImages.set(path, URL.createObjectURL(data));
+  const known = troFiles.get(path);
+  if(known) return known instanceof Promise ? undefined : known;
+  troFiles.set(path, (async () => {
+    const hit = await troCache(c => c.match(troCacheKey(path)));
+    let blob = hit && await hit.blob();
+    if(!blob){
+      const { data, error } = await pitwallClient.storage.from('trophies').download(path);
+      if(error) throw error;
+      blob = data;
+      await troCache(c => c.put(troCacheKey(path), new Response(blob)));
+    }
+    troFiles.set(path, path.endsWith('.glb') ? await blob.arrayBuffer() : URL.createObjectURL(blob));
     troRender();
-  }).catch(() => { troImages.delete(path); }));
+  })().catch(() => { troFiles.delete(path); }));
   return undefined;
 }
 // Longest side 800 px; Safari can't write WebP and gives JPEG instead.
@@ -113,20 +133,27 @@ function troFreeSlot(from){
 }
 const troSlotTaken = error => error && error.code === '23505';
 
+const troHasModel = d => !!d.form && (d.form !== 'eigen' || !!(d.model || d.glb));
+const troHasText = d => !!(d.title + d.note).trim();
+const troReady = d => troHasModel(d) && troHasText(d);
+
 async function troSave(){
   const d = troDraft;
-  if(!d || troSaving || !(d.title + d.note).trim()) return;
+  if(!d || troSaving || !troReady(d)) return;
   troSaving = true;
   troRenderPanel(true);
-  const row = { form: d.form, color: d.color, title: d.title.trim(), note: d.note.trim(), result: d.result.trim(), track: d.track.trim(), happened_on: d.happened_on || null, image: d.image || null };
-  let uploaded = null;
+  const row = { form: d.form, color: d.color, color2: d.color2, finish: d.finish, pattern: d.pattern, number: d.number.trim(), size: d.size, yaw: d.yaw, model: d.form === 'eigen' ? d.model || null : null, image_on: d.image_on, title: d.title.trim(), note: d.note.trim(), result: d.result.trim(), track: d.track.trim(), happened_on: d.happened_on || null, image: d.image || null };
+  const uploaded = [];
+  const upload = async (body, ext, contentType) => {
+    const path = `${crypto.randomUUID()}.${ext}`;
+    const { error } = await pitwallClient.storage.from('trophies').upload(path, body, { contentType });
+    if(error) throw error;
+    uploaded.push(path);
+    return path;
+  };
   try{
-    if(d.blob){
-      const path = `${crypto.randomUUID()}.${d.blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
-      const { error } = await pitwallClient.storage.from('trophies').upload(path, d.blob, { contentType: d.blob.type });
-      if(error) throw error;
-      uploaded = row.image = path;
-    }
+    if(d.blob) row.image = await upload(d.blob, d.blob.type === 'image/webp' ? 'webp' : 'jpg', d.blob.type);
+    if(row.form === 'eigen' && d.glb) row.model = await upload(new Blob([d.glb], { type: 'model/gltf-binary' }), 'glb', 'model/gltf-binary');
     const write = slot => (d.id
       ? pitwallClient.from('team_trophies').update(row).eq('id', d.id)
       : pitwallClient.from('team_trophies').insert({ ...row, slot })).select(TRO_COLUMNS).single();
@@ -138,12 +165,13 @@ async function troSave(){
     if(error) throw error;
     const before = troItems.find(x => x.id === data.id);
     troItems = troItems.filter(x => x.id !== data.id).concat(data);
-    if(uploaded) troImages.set(uploaded, d.preview);
-    if(before && before.image && before.image !== data.image) troDropImage(before.image);
+    if(d.blob) troFiles.set(data.image, d.preview);
+    if(data.model && d.glb) troFiles.set(data.model, d.glb);
+    if(before) ['image', 'model'].forEach(key => { if(before[key] && before[key] !== data[key]) troDropFile(before[key]); });
     troMode = 'view'; troSel = data.slot; troPage = Math.floor(data.slot / TRO_SLOTS); troDraft = null;
     window.scrollTo(0, 0); // phone: the form may be scrolled down
   }catch(err){
-    if(uploaded) troDropImage(uploaded);
+    uploaded.forEach(troDropFile);
     pitwallAlert('Speichern fehlgeschlagen: ' + (err.message || err));
   }finally{
     troSaving = false;
@@ -202,14 +230,14 @@ function troCreate(slot){
   if(!troCanEdit()) return;
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  troMode = 'edit'; troSel = slot;
-  troDraft = { slot, form: 0, color: 0, title: '', note: '', result: '', track: '', happened_on: today, image: null };
+  troMode = 'edit'; troSel = slot; troTab = 'look';
+  troDraft = { slot, form: '', color: '', color2: '', finish: 0, pattern: 0, number: '', size: 100, yaw: 0, model: null, image_on: false, title: '', note: '', result: '', track: '', happened_on: today, image: null };
   troRender();
 }
 function troEdit(){
   const item = troAt(troSel);
-  troDraft = { ...item };
-  troMode = 'edit';
+  troDraft = { ...item, painted: true };
+  troMode = 'edit'; troTab = 'look';
   troRender();
 }
 function troCancel(){ if(troDraft && !troDraft.id) troClose(); else troOpen(troSel); }
@@ -267,11 +295,14 @@ function troSync(){
   if(!troView) return;
   const here = slot => Math.floor(slot / TRO_SLOTS) === troPage;
   const rows = troItems.filter(x => here(x.slot) && !(troDraft && x.slot === troDraft.slot));
-  if(troDraft) rows.push(troDraft);
+  if(troDraft && troDraft.form) rows.push(troDraft);
   if(troPage !== troShownPage){ troShownPage = troPage; troView.set([]); }
   troView.set(rows.map(x => ({
-    s: x.slot % TRO_SLOTS, f: x.form, c: x.color, g: 1, t: x.title, x: x.result, o: x.track, d: x.happened_on || '', n: x.note,
-    b: x.form === TRO_PICTURE_FORM ? x.preview || troImage(x.image) : undefined,
+    s: x.slot % TRO_SLOTS, f: x.form, c: x.color, c2: x.color2, m: x.finish, p: x.pattern, k: x.number, g: x.size, r: x.yaw,
+    t: x.title, x: x.result, o: x.track, d: x.happened_on || '', n: x.note,
+    b: troOnModel(x) ? x.preview || troFile(x.image) : undefined,
+    glb: x.form === 'eigen' ? x.glb || troFile(x.model) : undefined,
+    gid: x.form === 'eigen' ? x.glbId || (troFile(x.model) && x.model) || '' : '',
   })));
   const panel = document.querySelector('.tro-panel');
   const inset = panel && getComputedStyle(panel).position === 'absolute' ? panel.offsetWidth + 16 : 0;
@@ -280,6 +311,111 @@ function troSync(){
   if(key !== troFocusKey){ troFocusKey = key; troView.focus(focus, [inset, 0]); }
   const moving = troMode === 'move';
   if(moving !== troMoving){ troMoving = moving; troView.move(moving); }
+}
+
+// ---- Choosing a model ----
+const troModelInfo = key => {
+  const c = window.PitwallTrophy && PitwallTrophy.CATALOG.find(x => x[0] === key);
+  return c && { key, name: c[1], group: c[2], words: c[3], options: c[4], look: c[5] };
+};
+const troPictureModel = key => key === 'aufsteller' || key === 'bild'; // made of the picture
+const troOnModel = x => troPictureModel(x.form) || x.image_on;
+// Previews are drawn one by one so the page stays responsive.
+async function troDrawThumbs(keys, done){
+  const run = ++troThumbRun;
+  const todo = keys.filter(k => !troThumbs.has(k));
+  if(!todo.length) return;
+  let thumbs = null;
+  try{
+    thumbs = PitwallTrophy.createThumbs(256);
+    for(const key of todo){
+      if(run !== troThumbRun) break;
+      const { look, options } = troModelInfo(key);
+      troThumbs.set(key, await thumbs.draw({ f: key, c: look[0], c2: look[1], m: look[2], p: look[3], k: options.includes('k') ? '24' : '', g: 100, r: key === 'eigen' ? 35 : 0, t: troPictureModel(key) ? 'Dein Bild' : '', x: '', o: '', d: '', n: 'Box, Box!' }));
+      done(key);
+      await new Promise(r => setTimeout(r));
+    }
+  }catch(err){ console.error('Trophy previews failed:', err.message || err); }
+  finally{ if(thumbs) thumbs.dispose(); }
+}
+function troGallery(){
+  const d = troDraft;
+  const wrap = document.querySelector('.tro-wrap');
+  if(!troView || wrap.querySelector('.tro-gal')) return;
+  const search = swEl('input', { type: 'search', placeholder: 'Modell suchen', 'aria-label': 'Modell suchen', autocomplete: 'off' });
+  const none = swEl('p', { class: 'tro-gal-none', text: 'Nichts gefunden', hidden: true });
+  const tiles = PitwallTrophy.CATALOG.map(([key]) => {
+    const info = troModelInfo(key);
+    const pic = troThumbs.has(key) ? swEl('img', { src: troThumbs.get(key), alt: '' }) : swEl('i');
+    const el = swEl('button', { type: 'button', 'aria-pressed': String(d.form === key), onclick: () => { close(); troChoose(info); } }, pic, swEl('span', { text: info.name }));
+    return { key, el, text: `${info.name} ${info.group} ${info.words}`.toLowerCase() };
+  });
+  search.addEventListener('input', () => {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    tiles.forEach(t => { t.el.hidden = !words.every(w => t.text.includes(w)); });
+    none.hidden = tiles.some(t => !t.el.hidden);
+  });
+  const box = swEl('div', { class: 'tro-gal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '3D-Modell wählen' },
+    swEl('div', { class: 'tro-gal-top' }, search, troIcon('close', 'Schließen', () => close())),
+    swEl('div', { class: 'tro-gal-grid' }, tiles.map(t => t.el), none));
+  const close = () => { troThumbRun++; box.remove(); document.querySelector('.tro-model')?.focus({ preventScroll: true }); };
+  box.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ e.stopPropagation(); close(); }
+    if(e.key === 'Enter' && e.target === search){ const first = tiles.find(t => !t.el.hidden); if(first) first.el.click(); }
+  });
+  wrap.append(box);
+  if(matchMedia('(hover:hover)').matches) search.focus(); // not on phones: the keyboard would cover the models
+  troDrawThumbs(tiles.map(t => t.key), key => {
+    const img = swEl('img', { src: troThumbs.get(key), alt: '' });
+    tiles.find(t => t.key === key).el.querySelector('i')?.replaceWith(img);
+  });
+}
+function troChoose(info){
+  const d = troDraft;
+  if(!d) return;
+  if(!d.painted) [d.color, d.color2, d.finish, d.pattern] = info.look; // own colours stay
+  if(!d.color2) d.color2 = info.look[1];
+  d.form = info.key;
+  troRenderPanel(true);
+  troSync();
+  if(info.key === 'eigen' && !d.model && !d.glb) troPickModel();
+  if(troPictureModel(info.key) && !d.image && !d.preview) troPickPicture();
+}
+function troPickFile(accept, use){
+  const input = swEl('input', { type: 'file', accept, hidden: true });
+  const d = troDraft;
+  input.addEventListener('change', async () => {
+    const f = input.files[0];
+    input.remove();
+    if(!f) return;
+    await use(f, d);
+    if(troDraft === d){ troRenderPanel(true); troSync(); }
+  });
+  input.addEventListener('cancel', () => input.remove());
+  document.body.append(input);
+  input.click();
+}
+function troPickPicture(onModel){
+  troPickFile('image/*', async (f, d) => {
+    try{
+      const blob = await troShrink(f);
+      d.blob = blob;
+      d.preview = URL.createObjectURL(blob);
+      if(onModel) d.image_on = true;
+    }catch(err){ pitwallAlert('Das Bild konnte nicht gelesen werden.'); }
+  });
+}
+function troPickModel(){
+  troPickFile('.glb,.stl', async (f, d) => {
+    if(!/\.(glb|stl)$/i.test(f.name)){ pitwallAlert('Bitte eine GLB- oder STL-Datei wählen.'); return; }
+    if(f.size > 80 * 1024 * 1024){ pitwallAlert('Die Datei ist zu groß (höchstens 80 MB).'); return; }
+    try{
+      const glb = await PitwallTrophy.prepareModel(await f.arrayBuffer(), f.name);
+      if(glb.byteLength > TRO_MODEL_MAX){ pitwallAlert('Das Modell ist auch verkleinert noch zu groß.'); return; }
+      d.glb = glb;
+      d.glbId = `neu${++troModelNo}`;
+    }catch(err){ console.error('Trophy model failed:', err.message || err); pitwallAlert('Das 3D-Modell konnte nicht gelesen werden.'); }
+  });
 }
 
 // ---- Rendering ----
@@ -334,7 +470,7 @@ function troRenderStage(){
 }
 function troRenderPanel(force){
   const item = troMode === 'view' ? troAt(troSel) : null;
-  const pic = item && item.image ? troImage(item.image) : undefined;
+  const pic = item && item.image ? troFile(item.image) : undefined;
   // The form keeps its fields (and the cursor) while only other parts change.
   const key = troMode === 'edit' ? `edit|${troSel}` : item ? `view|${JSON.stringify(item)}|${pic || ''}|${troCanEdit()}` : '';
   if(!force && key === troPanelKey) return;
@@ -358,64 +494,92 @@ function troViewPanel(item, pic){
 }
 function troFormPanel(){
   const d = troDraft;
-  const save = swEl('button', { type: 'submit', class: 'fc-btn primary', style: 'flex:1', text: troSaving ? 'Speichert …' : 'Speichern' });
-  const check = () => { save.disabled = troSaving || !(d.title + d.note).trim(); };
-  check();
-  const choice = (key, values, make) => {
-    const buttons = values.map((v, i) => {
-      const b = make(v, i);
-      b.setAttribute('aria-pressed', String(d[key] === i));
-      b.addEventListener('click', () => {
-        d[key] = i;
-        buttons.forEach((o, n) => o.setAttribute('aria-pressed', String(n === i)));
-        troSync();
-      });
-      return b;
-    });
-    return buttons;
+  const info = troModelInfo(d.form);
+  const has = option => !!info && info.options.includes(option);
+  const save = swEl('button', { type: 'submit', class: 'fc-btn primary', style: 'flex:1', text: '' });
+  // First the look, then what happened: "Weiter" leads over while the text is missing.
+  const next = () => troTab === 'look' && !troHasText(d);
+  const check = () => {
+    save.textContent = troSaving ? 'Speichert …' : next() ? 'Weiter' : 'Speichern';
+    save.disabled = troSaving || (next() ? !troHasModel(d) : !troReady(d));
   };
+  check();
+  const labelled = (label, ...kids) => swEl('div', { class: 'tro-f' }, swEl('span', { class: 'tro-lab', text: label }), kids);
   const field = (label, key, props, tag = 'input') => {
     const el = swEl(tag, { ...props, value: d[key] || '' });
     el.addEventListener('input', () => { d[key] = el.value; check(); troSync(); });
     return swEl('label', { class: 'tro-f' }, swEl('span', { class: 'tro-lab', text: label }), el);
   };
-  const file = swEl('input', { type: 'file', accept: 'image/*', hidden: true });
-  const picBox = swEl('div');
-  const drawPic = () => {
-    const src = d.preview || troImage(d.image);
-    if(d.preview || d.image){
-      const del = troIcon('close', 'Bild entfernen', () => { d.image = null; d.blob = d.preview = undefined; drawPic(); troSync(); });
-      picBox.replaceChildren(swEl('div', { class: 'tro-foto' }, src ? swEl('img', { src, alt: 'Gewähltes Bild' }) : swEl('span', { text: 'Bild' }), del));
-    }else{
-      picBox.replaceChildren(swEl('button', { type: 'button', class: 'fc-btn ghost small', style: 'min-height:42px;width:100%', text: 'Auswählen', onclick: () => file.click() }));
-    }
+  const select = (label, key, names) => {
+    const el = swEl('select', null, names.map((n, i) => swEl('option', { value: String(i), text: n, selected: d[key] === i })));
+    el.addEventListener('change', () => { d[key] = Number(el.value); d.painted = true; troSync(); });
+    return swEl('label', { class: 'tro-f' }, swEl('span', { class: 'tro-lab', text: label }), el);
   };
-  file.addEventListener('change', async () => {
-    const f = file.files[0];
-    file.value = '';
-    if(!f) return;
-    try{
-      const blob = await troShrink(f);
-      if(troDraft !== d) return;
-      d.blob = blob;
-      d.preview = URL.createObjectURL(blob);
-    }catch(err){ pitwallAlert('Das Bild konnte nicht gelesen werden.'); return; }
-    drawPic();
-    troSync();
-  });
-  drawPic();
-  return swEl('form', { class: 'tro-panel', 'aria-label': 'Erinnerung bearbeiten', onsubmit: e => { e.preventDefault(); troSave(); } },
+  const slider = (label, key, min, max, step) => {
+    const el = swEl('input', { type: 'range', min, max, step });
+    el.value = d[key];
+    el.addEventListener('input', () => { d[key] = Number(el.value); troSync(); });
+    return swEl('label', { class: 'tro-f' }, swEl('span', { class: 'tro-lab', text: label }), el);
+  };
+  const colors = (label, key) => {
+    const own = swEl('input', { type: 'color', 'aria-label': `${label}: eigene`, title: 'Eigene Farbe', value: d[key] || '#888888' });
+    const ownBox = swEl('label', null, own);
+    const mark = () => {
+      const known = TRO_COLORS.findIndex(c => c[1].toLowerCase() === (d[key] || '').toLowerCase());
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === known)));
+      ownBox.classList.toggle('an', known < 0);
+    };
+    const set = hex => { d[key] = hex; d.painted = true; mark(); troSync(); };
+    const buttons = TRO_COLORS.map(([name, hex, metal]) => swEl('button', { type: 'button', 'aria-label': `${label}: ${name}`, title: name, style: `background:${hex}`, onclick: () => {
+      if(key === 'color' && (metal || d.finish === 1)){ d.finish = metal; const f = body.querySelector('[data-finish] select'); if(f) f.value = String(metal); }
+      set(hex);
+    } }));
+    own.addEventListener('input', () => set(own.value));
+    mark();
+    return labelled(label, swEl('div', { class: 'tro-cols', role: 'group', 'aria-label': label }, buttons, ownBox));
+  };
+  const picture = onModel => {
+    if(!d.preview && !d.image) return swEl('button', { type: 'button', class: 'fc-btn ghost small', style: 'min-height:42px;width:100%', text: 'Auswählen', onclick: () => troPickPicture(onModel) });
+    const src = d.preview || troFile(d.image);
+    return swEl('div', { class: 'tro-foto' }, src ? swEl('img', { src, alt: 'Gewähltes Bild' }) : swEl('span', { text: 'Bild' }),
+      swEl('button', { type: 'button', class: 'fc-btn ghost small', style: 'min-height:42px', text: 'Ändern', onclick: () => troPickPicture() }),
+      troIcon('close', 'Bild entfernen', () => { d.image = null; d.blob = d.preview = undefined; d.image_on = false; troRenderPanel(true); troSync(); }));
+  };
+  const look = () => {
+    if(!info) return [swEl('button', { type: 'button', class: 'tro-model leer', text: '3D-Modell wählen', onclick: troGallery })];
+    const thumb = troThumbs.get(d.form);
+    const finish = select('Oberfläche', 'finish', TRO_FINISHES);
+    finish.dataset.finish = '';
+    const onModel = swEl('input', { type: 'checkbox', checked: d.image_on });
+    onModel.addEventListener('change', () => { d.image_on = onModel.checked; troSync(); });
+    const picked = d.preview || d.image;
+    return [
+      swEl('button', { type: 'button', class: 'tro-model', onclick: troGallery }, thumb && swEl('img', { src: thumb, alt: '' }), swEl('span', { text: info.name }), swEl('span', { text: 'Ändern' })),
+      d.form === 'eigen' && swEl('button', { type: 'button', class: 'fc-btn ghost small', style: 'min-height:42px', text: d.glb || d.model ? 'Andere 3D-Datei (GLB, STL)' : '3D-Datei auswählen (GLB, STL)', onclick: troPickModel }),
+      has('b') && labelled('Bild auf dem Modell', picture(true), picked && !troPictureModel(d.form) && swEl('label', { class: 'tro-auf' }, onModel, 'Auf dem Modell zeigen')),
+      colors('Farbe', 'color'),
+      has('2') && colors('Zweite Farbe', 'color2'),
+      swEl('div', { class: 'tro-two' }, has('p') && select('Muster', 'pattern', PitwallTrophy.PATTERNS), finish),
+      swEl('div', { class: 'tro-two' }, slider('Größe', 'size', 70, 110, 1), slider('Drehung', 'yaw', 0, 355, 5)),
+      has('k') && field('Nummer', 'number', { type: 'text', maxlength: 3 }),
+    ];
+  };
+  const memory = () => [
+    field('Titel', 'title', { type: 'text', maxlength: 28 }),
+    field('Zitat oder Notiz', 'note', { class: 'tro-quote', maxlength: 180 }, 'textarea'),
+    labelled('Bild', picture(false)),
+    field('Ergebnis', 'result', { type: 'text', maxlength: 10 }),
+    swEl('div', { class: 'tro-two' },
+      field('Strecke', 'track', { type: 'text', maxlength: 18 }),
+      field('Datum', 'happened_on', { type: 'date' })),
+  ];
+  const body = swEl('div', { class: 'tro-body', role: 'tabpanel' });
+  body.append(...(troTab === 'look' ? look() : memory()).filter(Boolean));
+  const tab = (key, text) => swEl('button', { type: 'button', role: 'tab', 'aria-selected': String(troTab === key), text, onclick: () => { troTab = key; troRenderPanel(true); } });
+  return swEl('form', { class: 'tro-panel', 'aria-label': 'Erinnerung bearbeiten', onsubmit: e => { e.preventDefault(); if(next()){ troTab = 'memory'; troRenderPanel(true); } else troSave(); } },
     swEl('div', { class: 'tro-form' },
-      swEl('div', { class: 'tro-forms', role: 'group', 'aria-label': 'Form' }, choice('form', TRO_FORMS, label => swEl('button', { type: 'button', text: label }))),
-      swEl('div', { class: 'tro-cols', role: 'group', 'aria-label': 'Farbe' }, choice('color', TRO_COLORS, ([label, hex]) => swEl('button', { type: 'button', 'aria-label': label, title: label, style: `background:${hex}` }))),
-      field('Titel', 'title', { type: 'text', maxlength: 28 }),
-      field('Zitat oder Notiz', 'note', { class: 'tro-quote', maxlength: 180 }, 'textarea'),
-      swEl('div', { class: 'tro-two' },
-        swEl('div', { class: 'tro-f' }, swEl('span', { class: 'tro-lab', text: 'Bild' }), file, picBox),
-        field('Ergebnis', 'result', { type: 'text', maxlength: 10 })),
-      swEl('div', { class: 'tro-two' },
-        field('Strecke', 'track', { type: 'text', maxlength: 18 }),
-        field('Datum', 'happened_on', { type: 'date' })),
+      swEl('div', { class: 'tro-tabs', role: 'tablist' }, tab('look', 'Aussehen'), tab('memory', 'Erinnerung')),
+      body,
       swEl('div', { style: 'display:flex;gap:8px;margin-top:4px' },
         swEl('button', { type: 'button', class: 'fc-btn ghost', style: 'flex:1', text: 'Abbrechen', onclick: troCancel, disabled: troSaving }), save)));
 }

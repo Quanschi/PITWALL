@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Nur diese Quellen: eingeschleuster Code kann keine Daten an fremde Server schicken. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://ieufpcrfvwacayrlieos.supabase.co; connect-src 'self' https://ieufpcrfvwacayrlieos.supabase.co wss://ieufpcrfvwacayrlieos.supabase.co https://db.lmuportal.space https://docs.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://ieufpcrfvwacayrlieos.supabase.co; connect-src 'self' blob: https://ieufpcrfvwacayrlieos.supabase.co wss://ieufpcrfvwacayrlieos.supabase.co https://db.lmuportal.space https://docs.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111317">
 <meta name="description" content="Pitwall — LMU Rennplan Fahrer-Briefing">
@@ -1880,7 +1880,7 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 }
 /* ---- Trophäenschrank (trophies.js) ---- */
 .tro .fc-btn:disabled{opacity:.4;cursor:not-allowed}
-.tro button:focus-visible,.tro input:focus-visible,.tro textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tro button:focus-visible,.tro input:focus-visible,.tro textarea:focus-visible,.tro select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .tro-wrap{position:relative}
 .tro-stage{position:relative;height:var(--tro-h);overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#262a32 0%,#15181d 55%,#0c0e11 100%)}
 .tro-stage canvas{display:block;width:100%;height:100%;outline:none}
@@ -1901,14 +1901,39 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 .tro-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tro-f input,.tro-f textarea{width:100%;box-sizing:border-box;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--carbon);color:var(--text);padding:0 11px;font:500 14px 'Inter',sans-serif;color-scheme:dark}
 .tro-f textarea{padding:9px 11px;height:60px;resize:none}
-.tro-forms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.tro-forms button{min-height:38px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:600 12.5px 'Inter',sans-serif;cursor:pointer;padding:0 2px}
-.tro-forms button[aria-pressed=true]{border-color:var(--amber);background:rgba(255,176,32,.13);color:var(--amber)}
+.tro-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--carbon);border-radius:10px;padding:4px}
+.tro-tabs button{min-height:38px;border:0;border-radius:7px;background:transparent;color:#aab0ba;font:600 13.5px 'Inter',sans-serif;cursor:pointer}
+.tro-tabs button[aria-selected=true]{background:var(--panel-2);color:var(--text)}
+.tro-body{display:flex;flex-direction:column;gap:13px}
+.tro-model{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:600 15px 'Inter',sans-serif;cursor:pointer;padding:6px 14px 6px 8px;text-align:left}
+.tro-model:hover{border-color:var(--amber)}
+.tro-model.leer{justify-content:center;border-style:dashed;border-color:var(--amber);color:var(--amber);padding:6px 14px}
+.tro-model img{width:62px;height:62px}
+.tro-model span:last-child{margin-left:auto;color:var(--amber);font-size:13px}
+.tro-gal{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#0f1114}
+.tro-gal-top{display:flex;gap:10px;padding:16px 16px 10px;max-width:640px;width:100%;margin:0 auto;box-sizing:border-box}
+.tro-gal-top input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--carbon);color:var(--text);padding:0 14px;font:500 16px 'Inter',sans-serif}
+.tro-gal-grid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));align-content:start;gap:10px;padding:6px 16px 20px}
+.tro-gal-grid::-webkit-scrollbar{display:none}
+.tro-gal-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;border:1px solid transparent;border-radius:12px;background:rgba(255,255,255,.035);color:var(--text);font:600 13px/1.2 'Inter',sans-serif;cursor:pointer;padding:8px 6px 11px}
+.tro-gal-grid button:hover{background:rgba(255,255,255,.08)}
+.tro-gal-grid button[aria-pressed=true]{border-color:var(--amber)}
+.tro-gal-grid button[hidden]{display:none}
+.tro-gal-grid img,.tro-gal-grid i{display:block;width:100%;max-width:128px;aspect-ratio:1}
+.tro-gal-none{grid-column:1/-1;text-align:center;color:var(--muted);margin:40px 0}
 .tro-lab{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.5px;text-transform:uppercase;color:#9aa0aa}
 .tro-cols{display:flex;justify-content:space-between}
-.tro-cols button{width:32px;height:32px;border-radius:50%;border:2px solid #3b414c;cursor:pointer;padding:0;position:relative}
-.tro-cols button::after{content:'';position:absolute;inset:-6px -3px}
+.tro-cols button,.tro-cols label{width:27px;height:27px;box-sizing:border-box;border-radius:50%;border:2px solid #3b414c;cursor:pointer;padding:0;position:relative}
+.tro-cols label{background:conic-gradient(#e33,#fb0,#3c4,#2ad,#63e,#e33)}
+.tro-cols label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;min-height:0}
+.tro-cols label.an{box-shadow:0 0 0 2px #181b20,0 0 0 4px var(--amber)}
+.tro-cols label:focus-within{outline:2px solid var(--amber);outline-offset:4px}
+.tro-cols button::after{content:'';position:absolute;inset:-9px -4px}
 .tro-cols button[aria-pressed=true]{box-shadow:0 0 0 2px #181b20,0 0 0 4px var(--amber)}
+.tro-f select{width:100%;box-sizing:border-box;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--carbon);color:var(--text);padding:0 8px;font:500 14px 'Inter',sans-serif;color-scheme:dark}
+.tro-f input[type=range]{min-height:28px;padding:0;border:0;background:none;accent-color:var(--amber)}
+.tro-auf{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px;cursor:pointer}
+.tro-auf input{width:18px;height:18px;accent-color:var(--amber);margin:0}
 .tro-foto{display:flex;align-items:center;gap:10px}
 .tro-foto img{width:62px;height:42px;object-fit:cover;border-radius:6px}
 .tro-foto .fc-btn{flex:1}
@@ -1927,7 +1952,8 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 @media (max-width:760px){
 .tro-stage.open{height:262px}
 .tro-panel{position:static;width:auto;max-height:none;border-width:1px 0 0;border-radius:0;box-shadow:none;padding:16px}
-.tro-forms button{min-height:44px}.tro-cols button{width:34px;height:34px}
+.tro-tabs button{min-height:44px}.tro-cols button,.tro-cols label{width:32px;height:32px}
+.tro-gal{position:fixed;z-index:1200}.tro-gal-grid{grid-template-columns:repeat(3,1fr);gap:8px}.tro-gal-grid button{font-size:12px}
 .tro-toast{width:max-content}
 }
 
@@ -3420,6 +3446,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.getElementById('account-logout-btn').addEventListener('click', () => {
+  if(window.troForget) troForget();
   pitwallClient.auth.signOut().finally(() => { window.location.href = 'login.html'; });
 });
 
@@ -3435,6 +3462,7 @@ document.getElementById('account-delete-btn').addEventListener('click', async ()
     showFormMessage('account-delete-message', 'Löschen fehlgeschlagen: ' + error.message);
     return;
   }
+  if(window.troForget) troForget();
   await pitwallClient.auth.signOut();
   window.location.href = 'login.html';
 });
