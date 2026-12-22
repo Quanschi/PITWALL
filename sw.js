@@ -1,8 +1,10 @@
-const CACHE_NAME = 'pitwall-shell-v278';
+const CACHE_NAME = 'pitwall-shell-v279';
 const SHELL_FILES = [
   './',
   './index.html',
   './setups.js',
+  './trophies.js',
+  './vendor/trophy3d.js',
   './login.html',
   './reset-password.html',
   './manifest.json',

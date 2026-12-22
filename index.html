@@ -13,7 +13,7 @@
 <link rel="icon" href="icons/pitwall-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@700&display=swap');
 
 :root{
   --carbon:#111317;
@@ -220,21 +220,6 @@ body{
   .bottom-nav-mobile .sidebar-toggle{display:none;}
 }
 
-/* ---- Dashboard ---- */
-.dash-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px;}
-.dash-tile{
-  padding:18px 20px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--panel);
-  box-shadow:var(--shadow-md);
-  cursor:pointer;
-  transition:all .2s var(--ease);
-}
-.dash-tile:hover{border-color:var(--amber); transform:translateY(-2px);}
-.dash-tile-title{font-family:'Rajdhani',sans-serif; font-weight:700; font-size:17px; color:var(--text); margin-bottom:6px;}
-.dash-tile-sub{font-size:13px; color:var(--muted); line-height:1.4;}
-
 /* Compact stat-grid: denser, smaller tiles carrying real numbers/status
    instead of a few large, mostly-empty cards. */
 .dash-stat-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:12px; margin:14px 0;}
@@ -249,7 +234,7 @@ body{
 .dash-mini-row:last-child{border-bottom:none;}
 .dash-mini-row .k{color:var(--muted);}
 .dash-mini-row .v{color:var(--text); font-family:'JetBrains Mono',monospace; font-weight:600;}
-/* ---- "Dein nächstes Event" - shared by Dashboard and Team Events ---- */
+/* ---- "Dein nächstes Event" (Team Events) ---- */
 .ns-wrap{display:flex; flex-direction:column; gap:10px; margin-bottom:22px;}
 .ns-label{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted);}
 /* Fixed meaning per color, the same on every page: --mine (orange) is
@@ -280,7 +265,6 @@ body{
 .ns-btn.primary:hover{filter:brightness(1.08);}
 .ns-btn.ghost{border:1px solid var(--line); background:transparent; color:var(--text);}
 .ns-btn.ghost:hover{border-color:var(--muted);}
-.ns-empty{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:18px 22px; border-radius:14px; background:var(--panel); border:1px dashed var(--line); color:var(--muted); font-size:13.5px;}
 
 /* Stint list: one row per stint with time, driver and spotter. Every
    driver of a team has their own color (you: always --mine), and a stint
@@ -1894,6 +1878,59 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   background:none;
   cursor:pointer;
 }
+/* ---- Trophäenschrank (trophies.js) ---- */
+.tro .fc-btn:disabled{opacity:.4;cursor:not-allowed}
+.tro button:focus-visible,.tro input:focus-visible,.tro textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tro-wrap{position:relative}
+.tro-stage{position:relative;height:var(--tro-h);overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#262a32 0%,#15181d 55%,#0c0e11 100%)}
+.tro-stage canvas{display:block;width:100%;height:100%;outline:none}
+.tro-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;pointer-events:none}
+.tro-ico{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:rgba(27,30,36,.88);color:var(--text);cursor:pointer;padding:0}
+.tro-ico svg{width:20px;height:20px}
+.tro-ico:disabled{opacity:.4}
+.tro-panel{position:absolute;right:16px;top:16px;width:336px;max-height:calc(var(--tro-h) - 32px);overflow-y:auto;scrollbar-width:none;box-sizing:border-box;background:rgba(24,27,32,.96);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow-md)}
+.tro-ph{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+.tro-ph h2{margin:0;font:700 25px/1.1 'Rajdhani',sans-serif;overflow-wrap:anywhere}
+.tro-ph .tro-ico{margin:-6px -6px 0 0;border-color:transparent;background:transparent}
+.tro-meta{font-size:13.5px;color:#aab0ba;margin:8px 0 0}
+.tro-n{font:700 27px/1.12 'Caveat',cursive;margin:16px 0 0;overflow-wrap:anywhere}
+.tro-img{display:block;width:100%;max-height:230px;object-fit:cover;border-radius:10px;margin-top:16px}
+.tro-form{display:flex;flex-direction:column;gap:12px;margin:0}
+.tro-f{display:flex;flex-direction:column;gap:6px;min-width:0;border:0;padding:0;margin:0}
+.tro-f legend{padding:0;margin-bottom:6px}
+.tro-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tro-f input,.tro-f textarea{width:100%;box-sizing:border-box;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--carbon);color:var(--text);padding:0 11px;font:500 14px 'Inter',sans-serif;color-scheme:dark}
+.tro-f textarea{padding:9px 11px;height:60px;resize:none}
+.tro-forms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tro-forms button{min-height:38px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:600 12.5px 'Inter',sans-serif;cursor:pointer;padding:0 2px}
+.tro-forms button[aria-pressed=true]{border-color:var(--amber);background:rgba(255,176,32,.13);color:var(--amber)}
+.tro-lab{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.5px;text-transform:uppercase;color:#9aa0aa}
+.tro-cols{display:flex;justify-content:space-between}
+.tro-cols button{width:32px;height:32px;border-radius:50%;border:2px solid #3b414c;cursor:pointer;padding:0;position:relative}
+.tro-cols button::after{content:'';position:absolute;inset:-6px -3px}
+.tro-cols button[aria-pressed=true]{box-shadow:0 0 0 2px #181b20,0 0 0 4px var(--amber)}
+.tro-foto{display:flex;align-items:center;gap:10px}
+.tro-foto img{width:62px;height:42px;object-fit:cover;border-radius:6px}
+.tro-foto .fc-btn{flex:1}
+.tro-toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 16px;font-size:14px;max-width:calc(100% - 32px);box-shadow:var(--shadow-md)}
+.tro.panel{padding:0}
+.main-content:has(> .tro.active){padding-bottom:0}
+.tro-sr,.tro-key:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0;border:0}
+.tro-key{position:absolute;left:16px;top:16px;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--panel-2);color:var(--text);font:600 14px 'Inter',sans-serif}
+.tro-page{position:absolute;top:50%;margin-top:-22px}
+.tro-f textarea.tro-quote{height:84px;font:700 23px/1.12 'Caveat',cursive}
+.tro-foot{display:flex;align-items:center;gap:4px;margin:16px -8px -8px 0;font-size:13px;color:#aab0ba}
+.tro-foot span{flex:1}
+.tro-foot .tro-ico{border-color:transparent;background:transparent;color:#aab0ba}
+.tro-foot .tro-ico:hover{color:var(--text);background:var(--panel-2)}
+@media(max-width:900px){body:has(.tro.active){padding-bottom:64px}.app-shell:has(.tro.active){min-height:0}}
+@media (max-width:760px){
+.tro-stage.open{height:262px}
+.tro-panel{position:static;width:auto;max-height:none;border-width:1px 0 0;border-radius:0;box-shadow:none;padding:16px}
+.tro-forms button{min-height:44px}.tro-cols button{width:34px;height:34px}
+.tro-toast{width:max-content}
+}
+
 /* ---- Setups tab (setups.js) ---- */
 .sw-ico{display:inline-flex;width:15px;height:15px;flex-shrink:0;}
 .sw-ico svg{width:100%;height:100%;}
@@ -2403,9 +2440,9 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
     <button type="button" class="sidebar-toggle" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Leiste ein-/ausklappen">‹</button>
   </div>
   <nav class="sidebar-nav" id="sidebar-nav">
-    <div class="tab dashboard active" id="tab-dashboard" data-panel="dashboard" onclick="showPanel('dashboard')">
-      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-      <span class="tab-label">Dashboard</span>
+    <div class="tab trophies active" id="tab-trophies" data-panel="trophies" onclick="showPanel('trophies')">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8.5 20h7M9.5 17h5v3h-5z"/></svg>
+      <span class="tab-label">Trophäen</span>
     </div>
     <div class="tab logbook" id="tab-logbook" data-panel="logbook" onclick="showPanel('logbook')">
       <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6M12 3v2"/></svg>
@@ -2439,7 +2476,7 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
         <img class="team-plate-logo" src="icons/scc-logo-128.webp?v=2" alt="Slow Car Club" width="56" height="56">
         <div class="team-plate-text">
           <div class="team-plate-name">SLOW <span>CAR CLUB</span></div>
-          <div class="team-plate-tab" id="team-plate-tab">Dashboard</div>
+          <div class="team-plate-tab" id="team-plate-tab">Trophäen</div>
         </div>
       </div>
     </div>
@@ -2483,16 +2520,19 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
   </div>
 </div>
 
-<!-- DASHBOARD -->
-<div class="panel active" id="panel-dashboard">
-  <div id="dash-next-start"><div class="schedule-empty">Lade dein nächstes Event…</div></div>
-
+<!-- TROPHÄENSCHRANK (trophies.js) -->
+<div class="panel active tro" id="panel-trophies">
+  <h1 class="tro-sr">Trophäenschrank</h1>
+  <div class="tro-wrap">
+    <div class="tro-stage" id="tro-stage"><div class="tro-msg">Schrank wird geladen …</div></div>
+    <div id="tro-panel"></div>
+  </div>
 </div>
 
 <!-- FAHRERVERWALTUNG (nur Admin, über das Profilmenü) -->
 <div class="panel" id="panel-drivers">
   <div class="dv-head">
-    <button type="button" class="dv-back" id="dv-back" aria-label="Zurück zum Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button type="button" class="dv-back" id="dv-back" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
     <div><span class="dv-kicker">ADMIN</span><h2 class="dv-title">Fahrerverwaltung</h2></div>
   </div>
   <div class="dv-bar">
@@ -2894,6 +2934,7 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="setups.js"></script>
+<script src="trophies.js"></script>
 <script>
 // ---- Race data: track/car lists from lmuportal.com's public Supabase (their
 // anon key + open REST API are meant for direct client use), weekly and
@@ -3133,8 +3174,8 @@ const pitwallClient = supabase.createClient(PITWALL_SUPABASE_URL, PITWALL_SUPABA
 // ---- App-wide login gate: Pitwall is for the group only, not something to
 // browse anonymously - no session means straight to login.html, and the
 // overlay never comes off in that case (the redirect happens first). A
-// signed-in visit lands on the Dashboard either way, via login.html's own
-// post-auth redirect to index.html + the showPanel('dashboard') call at the
+// signed-in visit lands on the Trophäenschrank either way, via login.html's own
+// post-auth redirect to index.html + the showPanel('trophies') call at the
 // bottom of this script. Failing the session check (offline, Supabase
 // unreachable) also sends you to login rather than leaving a blank app up -
 // same fail-closed default as having no session at all.
@@ -3280,8 +3321,10 @@ function pitwallPromptText(message, defaultValue){
 // rights SQL exists, my_rights fails and everything stays as before. ----
 let currentRights = null;
 const PITWALL_RIGHT_TABS = [
-  { id: 'dash', label: 'Dashboard', items: [
-    ['tab_dashboard', 'Tab anzeigen', 'Dein nächstes Event', true],
+  // Key from the former Dashboard tab, kept so existing roles stay as they are.
+  { id: 'dash', label: 'Trophäenschrank', items: [
+    ['tab_dashboard', 'Tab anzeigen', 'Trophäen und Erinnerungen des Teams', false],
+    ['trophies_edit', 'Erinnerungen eintragen', 'Anlegen, ändern, verschieben, entfernen', false],
   ] },
   { id: 'laps', label: 'Rundenzeiten', items: [
     ['tab_laptimes', 'Tab anzeigen', 'Referenzzeiten (103 %)', true],
@@ -3325,7 +3368,7 @@ function can(key){
   if(!currentRights) return true; // rights not set up (yet): as before
   return currentRights[key] !== false;
 }
-const PANEL_RIGHT = { dashboard: 'tab_dashboard', logbook: 'tab_laptimes', teamevents: 'tab_teamevents', fuelcalc: 'tab_fuel', setups: 'tab_setups' };
+const PANEL_RIGHT = { trophies: 'tab_dashboard', logbook: 'tab_laptimes', teamevents: 'tab_teamevents', fuelcalc: 'tab_fuel', setups: 'tab_setups' };
 function canPanel(name){
   const key = PANEL_RIGHT[name];
   return !key || can(key);
@@ -4521,7 +4564,7 @@ document.getElementById('account-drivers-btn').addEventListener('click', () => {
   document.getElementById('account-dropdown').hidden = true;
   showPanel('drivers');
 });
-document.getElementById('dv-back').addEventListener('click', () => showPanel('dashboard'));
+document.getElementById('dv-back').addEventListener('click', () => showPanel('trophies'));
 document.querySelectorAll('#panel-drivers .dv-tab').forEach(b => b.addEventListener('click', () => { dvTab = b.dataset.tab; renderDriversView(); }));
 document.getElementById('dv-search').addEventListener('input', () => renderDriverList());
 document.getElementById('dv-new-code').addEventListener('click', () => openCodeDialog(null));
@@ -4774,7 +4817,7 @@ document.addEventListener('input', e => {
 }, true);
 document.addEventListener('change', e => { if(e.target) e.target._liveDirty = false; }, true);
 document.addEventListener('focusout', e => { if(e.target) e.target._liveDirty = false; }, true);
-const LIVE_ROOTS = '#te-list, #te-editor-preview, #dash-next-start, #te-next-start';
+const LIVE_ROOTS = '#te-list, #te-editor-preview, #te-next-start';
 function isBusyInTeamEvents(){
   if(document.querySelector('.stint-tire-menu:not([hidden]), .te-event-menu:not([hidden])')) return true;
   if(document.querySelector('.pitwall-modal-overlay:not([hidden])')) return true;
@@ -4819,7 +4862,6 @@ function runLiveRefresh(){
   if(isBusyInTeamEvents()){ livePending = true; return; }
   livePending = false;
   loadTeamEvents();
-  refreshNextStartHero('dash-next-start', 'message');
 }
 // A waiting update follows quickly once the typing/clicking stops.
 setInterval(() => { if(livePending && !isBusyInTeamEvents()) runLiveRefresh(); }, 700);
@@ -4893,7 +4935,7 @@ function updateAuthUI(session){
   document.getElementById('te-content').hidden = !session;
   if(session) loadTeamEvents();
   if(session) fcLoadPresetsDb();
-  loadDashboardTeamStatus();
+  if(session && window.trOnShow) window.trOnShow();
   if(session) startLiveUpdates(); else stopLiveUpdates();
 }
 
@@ -5382,7 +5424,7 @@ function ref103Seconds(rows, track, classLabels){
   return null;
 }
 // An event's track as the reference sheet names it - exact first, then the
-// same fuzzy match the Dashboard uses for Schedule races.
+// same fuzzy match as for Schedule races.
 function resolveEventRefTrack(ev, rows){
   if(!ev || !ev.track || !rows) return null;
   if(rows.some(r => r.track === ev.track)) return ev.track;
@@ -7498,7 +7540,6 @@ window.addEventListener('resize', () => {
 
 function afterIssueWrite(){
   loadTeamEvents();
-  refreshNextStartHero('dash-next-start', 'message');
 }
 function issEl(tag, cls, text){
   const el = document.createElement(tag);
@@ -9003,7 +9044,7 @@ function tePersonKey(userId, name){
   return userId ? 'u:' + userId : 'n:' + (name || '').trim().toLowerCase();
 }
 // Gives every person in a team a randomly drawn but fixed color (seeded by
-// team + person, so it's the same on Dashboard, Team Events and in the
+// team + person, so it's the same in the hero tile, Team Events and in the
 // stint editor, and doesn't change on reload) - no two people in one team
 // share a color while there are colors left. You are always --mine.
 function teamColorMap(team){
@@ -9729,7 +9770,6 @@ async function tslSaveLink(team, setupId){
   delete tslPickerOpen[team.id];
   tslPickerQuery[team.id] = '';
   loadTeamEvents();
-  refreshNextStartHero('dash-next-start', 'message');
 }
 // Team card (members only): linked setup with download; with tab_setups
 // also change / remove / link, picked from a searchable list.
@@ -10096,8 +10136,7 @@ function renderSlotDetail(ev, slotIso, teamsHere, carData){
           if(error) console.error('Toggle DNF failed:', error.message);
           teDnfRevealed[t.id] = true; // you just did it - no need to cover it from you
           loadTeamEvents();
-          refreshNextStartHero('dash-next-start', 'message');
-        });
+                });
         actionsGroup.appendChild(dnfBtn);
       }
     }
@@ -10857,7 +10896,7 @@ function redrawTeamEvents(){
 }
 async function loadTeamEventsOnce(){
   let view = null;
-  refreshNextStartHero('te-next-start', 'hide');
+  refreshNextStartHero();
   // Auto-creates team events for special races (Discord sync can take
   // seconds). Runs on the side: a new event comes back as a live update.
   fetchScheduleCards('special', 'all').catch(() => {});
@@ -11034,8 +11073,8 @@ function showPanel(name){
     if(!first) return;
     name = first;
   }
-  document.getElementById('panel-dashboard').classList.toggle('active', name==='dashboard');
-  document.getElementById('tab-dashboard').classList.toggle('active', name==='dashboard');
+  document.getElementById('panel-trophies').classList.toggle('active', name==='trophies');
+  document.getElementById('tab-trophies').classList.toggle('active', name==='trophies');
   document.getElementById('panel-logbook').classList.toggle('active', name==='logbook');
   document.getElementById('tab-logbook').classList.toggle('active', name==='logbook');
   document.getElementById('panel-teamevents').classList.toggle('active', name==='teamevents');
@@ -11049,10 +11088,8 @@ function showPanel(name){
   if(name === 'setups' && window.swOnShow) window.swOnShow();
   document.querySelectorAll('#bottom-nav-mobile .tab').forEach(el => el.classList.toggle('active', el.dataset.panel === name));
   const plateTab = document.getElementById('team-plate-tab');
-  if(plateTab) plateTab.textContent = { dashboard: 'Dashboard', logbook: 'Rundenzeiten', teamevents: 'Team Events', fuelcalc: 'Sprit-Rechner', setups: 'Setups', drivers: 'Fahrerverwaltung' }[name] || '';
-  if(name === 'dashboard'){
-    loadDashboardTeamStatus();
-  }
+  if(plateTab) plateTab.textContent = { trophies: 'Trophäen', logbook: 'Rundenzeiten', teamevents: 'Team Events', fuelcalc: 'Sprit-Rechner', setups: 'Setups', drivers: 'Fahrerverwaltung' }[name] || '';
+  if(name === 'trophies' && window.trOnShow) window.trOnShow();
   // Unforced - only actually refetches if the 15min staleness window has
   // passed, so switching back and forth into the tab doesn't spam requests.
   if(name === 'logbook' && !document.getElementById('logbook-section').hidden){
@@ -11136,8 +11173,8 @@ function findReferenceTrackMatch(rows, card){
 
 // ---- "Dein nächstes Event": the soonest team slot you're a member of
 // that hasn't finished yet (a race in progress still counts), across both
-// games and every open, published event. Shared by the Dashboard and the
-// top of the Team Events tab. ----
+// games and every open, published event. Shown at the top of the Team
+// Events tab. ----
 async function loadMyNextStart(){
   if(!currentProfile) return null;
   const { data: events, error } = await pitwallClient
@@ -11304,7 +11341,7 @@ function renderNextStartHero(info){
   return wrap;
 }
 
-// Jumps from the hero tile (Dashboard or Team Events) straight to that
+// Jumps from the hero tile straight to that
 // slot in the Team Events tab - right game, event, day and open slot, and
 // optionally with the team's stint plan expanded.
 async function openTeamEventSlot(ev, slotIso, teamId, openPlan){
@@ -11335,57 +11372,28 @@ async function openTeamEventSlot(ev, slotIso, teamId, openPlan){
   if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// Renders the hero into `containerId`; `emptyMode` 'hide' hides the
-// container when there's no upcoming start (Team Events, where the list
-// below already says enough), 'message' shows a short note instead
-// (Dashboard).
-const nextStartRequestSeq = {};
-async function refreshNextStartHero(containerId, emptyMode){
-  const el = document.getElementById(containerId);
-  // Profile not loaded yet (first paint): keep the loading placeholder -
-  // updateAuthUI() calls this again once it is.
+// Renders the hero above the Team Events list; hidden when there's no
+// upcoming start (the list below already says enough).
+let nextStartRequestSeq = 0;
+async function refreshNextStartHero(){
+  const el = document.getElementById('te-next-start');
+  // Profile not loaded yet (first paint) - updateAuthUI() calls this again
+  // once it is.
   if(!currentProfile) return;
-  // Only the newest request per container may render, so a slow earlier
-  // one can't overwrite a fresher result.
-  const seq = (nextStartRequestSeq[containerId] || 0) + 1;
-  nextStartRequestSeq[containerId] = seq;
+  // Only the newest request may render, so a slow earlier one can't
+  // overwrite a fresher result.
+  const seq = ++nextStartRequestSeq;
   try{
     const info = await loadMyNextStart();
-    if(nextStartRequestSeq[containerId] !== seq) return;
+    if(nextStartRequestSeq !== seq) return;
     el.innerHTML = '';
-    if(info){
-      el.hidden = false;
-      el.appendChild(renderNextStartHero(info));
-    }else if(emptyMode === 'hide'){
-      el.hidden = true;
-    }else{
-      el.hidden = false;
-      const empty = document.createElement('div');
-      empty.className = 'ns-empty';
-      empty.innerHTML = '<span>Du bist für kein kommendes Team-Event angemeldet.</span>';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ns-btn ghost';
-      btn.textContent = 'Team Events öffnen';
-      btn.addEventListener('click', () => showPanel('teamevents'));
-      empty.appendChild(btn);
-      const wrap = document.createElement('div');
-      wrap.className = 'ns-wrap';
-      wrap.innerHTML = '<div class="ns-label">Dein nächstes Event</div>';
-      wrap.appendChild(empty);
-      el.appendChild(wrap);
-    }
+    el.hidden = !info;
+    if(info) el.appendChild(renderNextStartHero(info));
   }catch(err){
-    if(nextStartRequestSeq[containerId] !== seq) return;
+    if(nextStartRequestSeq !== seq) return;
     console.error('Load next start failed:', err.message || err);
-    if(emptyMode === 'hide'){ el.hidden = true; return; }
-    el.hidden = false;
-    el.innerHTML = '<div class="ns-wrap"><div class="ns-label">Dein nächstes Event</div><div class="ns-empty">Dein nächstes Event konnte nicht geladen werden.</div></div>';
+    el.hidden = true;
   }
-}
-
-async function loadDashboardTeamStatus(){
-  await refreshNextStartHero('dash-next-start', 'message');
 }
 
 // ---- Sprit tab: standalone fuel/VE calculator, not tied to any team or
@@ -11654,7 +11662,7 @@ function updateFuelCalcCore(){
   html += '</div>';
 
   // Compact stat tiles instead of a wall of <br>-joined text lines - same
-  // numbers, actually scannable at a glance (matches the Dashboard's own
+  // numbers, actually scannable at a glance (formerly the Dashboard's own
   // stat-grid tiles, reused here rather than reinvented).
   html += '<div class="dash-stat-grid">';
   html += `<div class="dash-mini-tile"><div class="dash-mini-title">Gesamt</div><div class="dash-mini-body">
@@ -12785,7 +12793,7 @@ fcPopulateClasses();
 fcPopulateTracks('');
 fcInitPresetUi();
 
-showPanel('dashboard');
+showPanel('trophies');
 
 if('serviceWorker' in navigator){
   // A new version takes over right away (skipWaiting + clients.claim in
@@ -12798,6 +12806,7 @@ if('serviceWorker' in navigator){
     const a = document.activeElement;
     if(a && a.matches && a.matches('input, textarea, select, [contenteditable="true"]')) return true;
     if(document.querySelector('.pitwall-modal-overlay:not([hidden])')) return true;
+    if(document.querySelector('form.tro-panel')) return true;
     const editor = document.getElementById('te-editor-view');
     return !!(editor && !editor.hidden);
   };
