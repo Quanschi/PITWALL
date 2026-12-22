@@ -458,8 +458,8 @@ Object.assign(build, {
     if (pts) o.add(pr(.0215, 0)); else { const f = new T.ShapeGeometry(sh, 12), a = f.attributes.position, u = f.attributes.uv; for (let i = 0; i < a.count; i++) u.setXY(i, a.getX(i) / w + .5, a.getY(i) / k); const q = pr(.0215, 0); q.geometry = f; q.position.y = 0; o.add(q); } o.position.y = .1 - min; g.add(o); return g;
   },
   eigen(it, tex, scene) {
-    const g = base(it, .52, .12, .44); if (!scene) { const q = mesh(new T.BoxGeometry(.42, .42, .42), P(it), 0, .36); g.add(q, new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(.43, .43, .43)), new T.LineBasicMaterial({ color: '#FFB020' }))); g.children.at(-1).position.y = .36; return g; }
-    const o = scene.clone(true), bb = new T.Box3().setFromObject(o, true), s = bb.getSize(new T.Vector3()), c = bb.getCenter(new T.Vector3()), k = Math.min(.95 / Math.max(s.x, s.z), .92 / s.y), h = new T.Group(); o.traverse(n => { if (n.isMesh) { n.castShadow = n.receiveShadow = true; n.geometry = n.geometry.clone(); if (n.material.name === 'pitwall-lack') n.material = P(it); else n.material = n.material.clone(); n.userData.lib = true; } });
+    const g = base(it, .56, .12, .62); if (!scene) { const q = mesh(new T.BoxGeometry(.42, .42, .42), P(it), 0, .36); g.add(q, new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(.43, .43, .43)), new T.LineBasicMaterial({ color: '#FFB020' }))); g.children.at(-1).position.y = .36; return g; }
+    const o = scene.clone(true), bb = new T.Box3().setFromObject(o, true), s = bb.getSize(new T.Vector3()), c = bb.getCenter(new T.Vector3()), k = Math.min(.95 / s.x, .6 / s.z, .92 / s.y), h = new T.Group(); o.traverse(n => { if (n.isMesh) { n.castShadow = n.receiveShadow = true; n.geometry = n.geometry.clone(); if (n.material.name === 'pitwall-lack') n.material = P(it); else n.material = n.material.clone(); n.userData.lib = true; } });
     o.position.sub(new T.Vector3(c.x, bb.min.y, c.z)); h.add(o); h.scale.setScalar(k); h.position.y = .125; g.add(h); return g;
   },
 });

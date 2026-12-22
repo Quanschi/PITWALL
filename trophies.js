@@ -98,7 +98,7 @@ function troFile(path){
     }
     troFiles.set(path, path.endsWith('.glb') ? await blob.arrayBuffer() : URL.createObjectURL(blob));
     troRender();
-  })().catch(() => { troFiles.delete(path); }));
+  })().catch(() => { setTimeout(() => troFiles.delete(path), 20000); })); // not on every render again
   return undefined;
 }
 // Longest side 800 px; Safari can't write WebP and gives JPEG instead.
@@ -314,6 +314,12 @@ function troSync(){
 }
 
 // ---- Choosing a model ----
+// Own models with their own colours can't be painted, plain ones (STL) can.
+const troPaintable = d => {
+  if(d.form !== 'eigen') return true;
+  const glb = d.glb || troFile(d.model);
+  return !!glb && new TextDecoder().decode(new Uint8Array(glb).subarray(0, 100000)).includes('pitwall-lack');
+};
 const troModelInfo = key => {
   const c = window.PitwallTrophy && PitwallTrophy.CATALOG.find(x => x[0] === key);
   return c && { key, name: c[1], group: c[2], words: c[3], options: c[4], look: c[5] };
@@ -557,9 +563,9 @@ function troFormPanel(){
       swEl('button', { type: 'button', class: 'tro-model', onclick: troGallery }, thumb && swEl('img', { src: thumb, alt: '' }), swEl('span', { text: info.name }), swEl('span', { text: 'Ändern' })),
       d.form === 'eigen' && swEl('button', { type: 'button', class: 'fc-btn ghost small', style: 'min-height:42px', text: d.glb || d.model ? 'Andere 3D-Datei (GLB, STL)' : '3D-Datei auswählen (GLB, STL)', onclick: troPickModel }),
       has('b') && labelled('Bild auf dem Modell', picture(true), picked && !troPictureModel(d.form) && swEl('label', { class: 'tro-auf' }, onModel, 'Auf dem Modell zeigen')),
-      colors('Farbe', 'color'),
+      troPaintable(d) && colors('Farbe', 'color'),
       has('2') && colors('Zweite Farbe', 'color2'),
-      swEl('div', { class: 'tro-two' }, has('p') && select('Muster', 'pattern', PitwallTrophy.PATTERNS), finish),
+      swEl('div', { class: 'tro-two' }, has('p') && select('Muster', 'pattern', PitwallTrophy.PATTERNS), troPaintable(d) && finish),
       swEl('div', { class: 'tro-two' }, slider('Größe', 'size', 70, 110, 1), slider('Drehung', 'yaw', 0, 355, 5)),
       has('k') && field('Nummer', 'number', { type: 'text', maxlength: 3 }),
     ];
