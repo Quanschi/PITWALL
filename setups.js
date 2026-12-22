@@ -27,6 +27,7 @@ const SW_TRACK_LABELS = {
   'Watkins Glen International': 'Watkins Glen', 'Watkinsglen Short': 'Watkins Glen Short'
 };
 const SW_IGNORED_FOLDERS = /^(settings|player|userdata|showroom)$/i;
+const SW_LMU_NAME_MAX = 38;               // longest name (without .svm) known to show up in LMU's setup list
 const SW_BAD_NAME_CHARS = /[\\/:*?"<>|\u0000-\u001f\u007f]/g;
 
 // ---------------------------------------------------------------------------
@@ -210,6 +211,16 @@ function swSafeFileName(name){
   base = base.replace(/^\.+/, '').slice(0, 110) || 'Setup';
   return base + '.svm';
 }
+// File name for LMU's setup folder: the original name; the uploader's name only
+// if there is none. Long names went missing in LMU, so the middle is cut and the
+// end stays ("… Q Safe", "… R Wet"). suffix: " (2)" for doubles in one batch.
+function swLmuFileName(fileName, owner, suffix = ''){
+  let base = swSafeFileName(fileName).replace(/\.svm$/i, '');
+  if(base === 'Setup' && owner) base = swSafeFileName(owner).replace(/\.svm$/i, '');
+  const max = SW_LMU_NAME_MAX - suffix.length;
+  if(base.length > max) base = base.slice(0, max - 16).trim() + '_' + base.slice(-15).trim();
+  return base + suffix + '.svm';
+}
 // Track folder from a relative path like "Settings/Spa/x.svm" or "Spa/x.svm".
 function swTrackFromPath(relPath){
   const parts = String(relPath || '').split(/[\\/]/).filter(Boolean);
@@ -236,7 +247,7 @@ function swKeyValues(parsed){
 }
 
 if(typeof module !== 'undefined' && module.exports){
-  module.exports = { swParse, swHash, swSanitizeContent, swGuessPurpose, swGuessTrackFromName, swGuessGame, swParseGameVersionFile, swSafeFileName, swTrackFromPath, swKeyValues, swCompareVersions, swTrackLabel };
+  module.exports = { swParse, swHash, swSanitizeContent, swGuessPurpose, swGuessTrackFromName, swGuessGame, swParseGameVersionFile, swSafeFileName, swLmuFileName, swTrackFromPath, swKeyValues, swCompareVersions, swTrackLabel };
 }
 
 // ---------------------------------------------------------------------------
@@ -979,10 +990,8 @@ async function swDeleteRow(row){
 }
 
 // ---- Download / save into LMU ---------------------------------------------
-function swTargetFileName(row){
-  // Own setups keep their name; others get "Fahrer – " in front, so two
-  // drivers' "R Wet.svm" do not overwrite each other.
-  return swSafeFileName(swIsMine(row) ? row.file_name : swOwnerName(row) + ' – ' + row.file_name);
+function swTargetFileName(row, n = 1){
+  return swLmuFileName(row.file_name, swOwnerName(row), n > 1 ? ` (${n})` : '');
 }
 function swDownloadOne(row){
   swDownloadBlob(new Blob([row.content], { type: 'application/octet-stream' }), swTargetFileName(row));
@@ -993,9 +1002,8 @@ async function swDownloadZip(rows, label){
   try{ fflate = await swLoadFflate(); }catch(e){ await pitwallAlert(e.message); return; }
   const files = {};
   rows.forEach(r => {
-    let name = swTargetFileName(r);
-    let path = r.track + '/' + name;
-    for(let i = 2; files[path]; i++) path = r.track + '/' + name.replace(/\.svm$/i, ` (${i}).svm`);
+    let path = r.track + '/' + swTargetFileName(r);
+    for(let i = 2; files[path]; i++) path = r.track + '/' + swTargetFileName(r, i);
     files[path] = fflate.strToU8(r.content);
   });
   const zip = fflate.zipSync(files, { level: 6 });
@@ -1015,7 +1023,7 @@ async function swSaveToLmu(rows){
     doneHashes.add(row.content_hash);
     // Two setups of this batch with the same file name for one track: number them.
     let name = swTargetFileName(row);
-    for(let i = 2; planned.has((row.track + '\\' + name).toLowerCase()); i++) name = swTargetFileName(row).replace(/\.svm$/i, ` (${i}).svm`);
+    for(let i = 2; planned.has((row.track + '\\' + name).toLowerCase()); i++) name = swTargetFileName(row, i);
     planned.add((row.track + '\\' + name).toLowerCase());
     let dir;
     if(!row.track || /[\\/:]|^\.+$/.test(row.track)){ failed++; continue; }
