@@ -1818,14 +1818,11 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
 /* Admin: open Discord/racecontrol alerts - visible before opening the menu. */
 .account-profile-btn.has-alerts{position:relative; border-color:var(--amber); box-shadow:0 0 0 2px rgba(255,176,32,0.25);}
 .account-profile-btn.has-alerts::after{content:attr(data-alerts); position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; padding:0 5px; box-sizing:border-box; border-radius:999px; background:var(--amber); color:#2A1A00; font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid var(--carbon);}
-.account-avatar, .account-avatar-fallback{
+.account-initial{
   width:26px;
   height:26px;
   border-radius:50%;
-  object-fit:cover;
   flex-shrink:0;
-}
-.account-avatar-fallback{
   background:var(--violet);
   color:var(--carbon);
   display:flex;
@@ -2512,16 +2509,12 @@ select.fc-missing, select.fc-missing:focus{outline:none;border-color:var(--red);
         <a class="header-rc-link" href="https://racecontrol.gg/schedule" target="_blank" rel="noopener noreferrer" title="Offizieller LMU-Schedule auf racecontrol.gg (neuer Tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span class="header-rc-text">Schedule</span><span aria-hidden="true">↗</span></a>
         <div id="account-profile" hidden>
           <button type="button" id="account-profile-btn" class="account-profile-btn">
-            <img id="account-avatar-img" class="account-avatar" hidden alt="">
-            <span id="account-avatar-fallback" class="account-avatar-fallback"></span>
+            <span id="account-initial" class="account-initial"></span>
             <span id="account-username-label"></span>
             <span id="account-notif-dot" class="account-notif-dot" hidden></span>
           </button>
           <div id="account-dropdown" class="account-dropdown" hidden>
             <div id="account-leave-requests" hidden></div>
-            <label class="account-dropdown-item" for="account-avatar-input">Profilbild ändern</label>
-            <input type="file" id="account-avatar-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-            <div class="form-message" id="account-avatar-message" hidden></div>
             <button type="button" class="account-dropdown-item" id="account-username-toggle">Nutzernamen ändern</button>
             <div id="account-username-form" class="account-username-form" hidden>
               <input type="text" id="account-username-input" maxlength="32" placeholder="Neuer Nutzername">
@@ -3219,7 +3212,7 @@ const pitwallClient = supabase.createClient(PITWALL_SUPABASE_URL, PITWALL_SUPABA
   }
 })();
 
-let currentProfile = null; // { id, username, avatar_url }
+let currentProfile = null; // { id, username, is_admin }
 
 // Safe for text AND quoted attribute values (option value="...").
 function escapeText(str){
@@ -3420,7 +3413,7 @@ function applyTabRights(){
 }
 
 async function loadOwnProfile(userId){
-  const { data } = await pitwallClient.from('profiles').select('id,username,avatar_url,is_admin').eq('id', userId).maybeSingle();
+  const { data } = await pitwallClient.from('profiles').select('id,username,is_admin').eq('id', userId).maybeSingle();
   return data;
 }
 
@@ -4680,52 +4673,7 @@ document.getElementById('account-email-save').addEventListener('click', async ()
   showFormMessage('account-email-message', 'Neue Anmelde-E-Mail: ' + email.toLowerCase(), true);
 });
 
-document.getElementById('account-avatar-input').addEventListener('change', async () => {
-  const file = document.getElementById('account-avatar-input').files[0];
-  if(!file) return;
-  hideFormMessage('account-avatar-message');
-  if(!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)){
-    showFormMessage('account-avatar-message', 'Bitte ein PNG-, JPG-, WebP- oder GIF-Bild wählen.');
-    return;
-  }
-  if(file.size > 3 * 1024 * 1024){
-    showFormMessage('account-avatar-message', 'Bild darf höchstens 3 MB groß sein.');
-    return;
-  }
-  const { data: { session } } = await pitwallClient.auth.getSession();
-  if(!session) return;
-  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-  const path = `${session.user.id}/avatar.${ext}`;
-  const { error: uploadError } = await pitwallClient.storage.from('avatars').upload(path, file, { upsert: true });
-  if(uploadError){
-    showFormMessage('account-avatar-message', 'Hochladen fehlgeschlagen: ' + uploadError.message);
-    return;
-  }
-  const { error: updateError } = await pitwallClient.from('profiles').update({ avatar_url: path }).eq('id', session.user.id);
-  if(updateError){
-    showFormMessage('account-avatar-message', 'Speichern fehlgeschlagen: ' + updateError.message);
-    return;
-  }
-  currentProfile = { ...currentProfile, avatar_url: path };
-  updateAccountArea();
-  showFormMessage('account-avatar-message', 'Profilbild aktualisiert.', true);
-});
-
-// avatar_url may still hold an old full public URL from before the avatars
-// bucket became private - pull out just the storage path either way, since
-// a signed URL request needs the bare path.
-function extractAvatarPath(value){
-  if(!value) return null;
-  let path = value;
-  const marker = '/avatars/';
-  const idx = path.indexOf(marker);
-  if(idx !== -1) path = path.slice(idx + marker.length);
-  const qIdx = path.indexOf('?');
-  if(qIdx !== -1) path = path.slice(0, qIdx);
-  return path;
-}
-
-async function updateAccountArea(){
+function updateAccountArea(){
   const profileArea = document.getElementById('account-profile');
   if(!currentProfile){
     profileArea.hidden = true;
@@ -4733,22 +4681,8 @@ async function updateAccountArea(){
   }
   profileArea.hidden = false;
   document.getElementById('account-username-label').textContent = currentProfile.username;
+  document.getElementById('account-initial').textContent = (currentProfile.username || '?').charAt(0).toUpperCase();
   refreshLeaveRequests();
-  const img = document.getElementById('account-avatar-img');
-  const fallback = document.getElementById('account-avatar-fallback');
-  const path = extractAvatarPath(currentProfile.avatar_url);
-  if(path){
-    const { data, error } = await pitwallClient.storage.from('avatars').createSignedUrl(path, 3600);
-    if(!error && data){
-      img.src = data.signedUrl;
-      img.hidden = false;
-      fallback.hidden = true;
-      return;
-    }
-  }
-  img.hidden = true;
-  fallback.hidden = false;
-  fallback.textContent = (currentProfile.username || '?').charAt(0).toUpperCase();
 }
 
 // Notifies a team creator when a member wants out of a locked (finalized)
